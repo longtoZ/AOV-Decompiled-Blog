@@ -1,0 +1,125 @@
+<figure class="arch-fig" data-fog-demo>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 220" class="arch-svg" role="img" aria-label="Fog of War sight circles and brush stealth">
+      <defs>
+        <pattern id="fg-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.65" />
+        </pattern>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="220" fill="url(#fg-dots)" />
+
+      <!-- Grass brush -->
+      <rect x="370" y="65" width="110" height="90" rx="14" class="fg-brush" />
+      <text x="425" y="88" text-anchor="middle" class="fg-brush-lbl">Grass Brush</text>
+
+      <!-- Blue sight circle (7000 units) -->
+      <circle cx="170" cy="110" r="130" class="fg-sight-blue" />
+      <!-- Orange sight circle -->
+      <circle cx="650" cy="110" r="130" class="fg-sight-orange" data-fg-orange-sight />
+
+      <!-- Blue hero -->
+      <circle cx="170" cy="110" r="11" class="fg-hero-blue" />
+      <text x="170" y="138" text-anchor="middle" class="fg-lbl">Blue (You &middot; iSightR 7000)</text>
+
+      <!-- Orange hero -->
+      <g data-fg-orange-group>
+        <circle cx="650" cy="110" r="11" class="fg-hero-orange" data-fg-orange-dot />
+        <text x="650" y="138" text-anchor="middle" class="fg-lbl" data-fg-orange-lbl>Orange Enemy</text>
+      </g>
+    </svg>
+
+    <div class="fg-bar">
+      <label class="fg-slider-lbl">
+        <span>Move Enemy</span>
+        <input type="range" min="185" max="700" value="650" data-fg-slider />
+      </label>
+      <label class="fg-check">
+        <input type="checkbox" data-fg-mem />
+        <span>Peek Inside RAM</span>
+      </label>
+    </div>
+  </div>
+  <figcaption class="arch-caption" data-fg-status></figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .fg-brush { fill: rgba(44, 110, 99, 0.16); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .fg-brush-lbl { fill: var(--accent); font-size: 11px; font-weight: 700; }
+  .fg-sight-blue { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .fg-sight-orange { fill: rgba(196, 107, 59, 0.08); stroke: #c46b3b; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .fg-hero-blue { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+  .fg-hero-orange { fill: #c46b3b; stroke: #fff; stroke-width: 2; }
+  .fg-lbl { fill: var(--ink); font-size: 11.5px; font-weight: 600; }
+  .fg-bar {
+    border-top: 1px solid var(--rule);
+    background: var(--paper);
+    padding: 0.7rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.84rem;
+  }
+  .fg-slider-lbl { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 240px; }
+  .fg-slider-lbl input { flex: 1; }
+  .fg-check { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-weight: 500; }
+  .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; }
+</style>
+
+<script>
+  const init = () => {
+    for (const root of document.querySelectorAll('[data-fog-demo]')) {
+      if (root.hasAttribute('data-bound')) continue;
+      root.setAttribute('data-bound', '1');
+      const slider = root.querySelector('[data-fg-slider]') as HTMLInputElement | null;
+      const memBox = root.querySelector('[data-fg-mem]') as HTMLInputElement | null;
+      const oSight = root.querySelector('[data-fg-orange-sight]');
+      const oDot = root.querySelector('[data-fg-orange-dot]');
+      const oLbl = root.querySelector('[data-fg-orange-lbl]');
+      const oGroup = root.querySelector('[data-fg-orange-group]') as SVGGElement | null;
+      const status = root.querySelector('[data-fg-status]') as HTMLElement | null;
+
+      const update = () => {
+        const ox = Number(slider?.value || 650);
+        const mem = !!memBox?.checked;
+        const dist = Math.abs(ox - 170);
+        const inBrush = ox >= 370 && ox <= 480;
+        const spotted = dist <= 130 && !inBrush;
+
+        oSight?.setAttribute('cx', String(ox));
+        oDot?.setAttribute('cx', String(ox));
+        oLbl?.setAttribute('x', String(ox));
+
+        if (oGroup) oGroup.style.opacity = spotted ? '1' : mem ? '0.45' : '0.08';
+        if (oSight) (oSight as SVGElement).style.opacity = spotted || mem ? '1' : '0.12';
+
+        if (status) {
+          if (spotted) {
+            status.textContent = 'SPOTTED: Inside your 7,000-unit sight circle—drawn on screen.';
+            status.style.color = 'var(--accent)';
+          } else if (inBrush) {
+            status.textContent = mem
+              ? 'IN BRUSH (RAM Peek): Hidden from screen, yet coordinates still update in RAM.'
+              : 'HIDDEN IN BRUSH: Grass hides the enemy model from your screen.';
+            status.style.color = 'var(--callout-border)';
+          } else {
+            status.textContent = mem
+              ? 'IN FOG (RAM Peek): Outside sight circle, yet RAM still tracks exact position.'
+              : 'HIDDEN IN FOG: Outside your sight circle—the 3D model is hidden.';
+            status.style.color = 'var(--ink-muted)';
+          }
+        }
+      };
+
+      slider?.addEventListener('input', update);
+      memBox?.addEventListener('change', update);
+      update();
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

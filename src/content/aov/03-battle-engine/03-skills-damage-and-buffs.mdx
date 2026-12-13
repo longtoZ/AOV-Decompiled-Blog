@@ -1,0 +1,35 @@
+---
+title: "Skills, Cooldowns, Damage, and Buffs"
+section: "Battle Engine"
+order: 3
+summary: "How LSkillComponent and 5 SkillSlots track cooldowns and charges, and how 100 ms quantization shrinks live updates."
+status: "draft"
+sources:
+  - "docs/architecture/09-skills-and-projectiles.md"
+  - "docs/architecture/10-damage-buffs-and-status-effects.md"
+  - "memwatch/README.md"
+---
+
+import SkillCooldownDemo from '../../../components/SkillCooldownDemo.astro';
+
+# Skills, Cooldowns, Damage, and Buffs
+
+Walking gets your hero to the fight, but abilities decide who wins it. Every tap of an ability button triggers a chain of timers, projectile checks, shield math, and temporary status effects inside the battle engine.
+
+## Inside the Five `SkillSlot`s
+
+Attached to every hero container is **`LSkillComponent`**, which holds an array of **`SkillSlot`** objects. Slots `0–3` represent your hero's main abilities (`S1`, `S2`, `S3`, and passive/extra), while higher slots hold **Heal** and **Summoner Spells** (such as *Flicker* or *Punish*).
+
+Rather than storing a simple "ready or not" flag, each slot tracks live data directly usable for a HUD:
+- **Skill Level & Millisecond Cooldown:** Tracks points invested plus exact milliseconds remaining and total max cooldown (derived from base CD and per-level scaling in the skill config).
+- **Skill Charges:** Tracks current and max stacks for multi-charge dashes or traps.
+
+To keep live streaming lightweight, our streamer quantizes cooldowns to **100 ms** and only includes cooldown arrays when a hero's state changes (plus a full refresh every 2 seconds)—shrinking quiet frames from **~2 KB** down to **~500 bytes**. We even regression-test this parser offline in WSL using a synthetic C fixture (`work/fake_actor.c`) emitting **3,200 / 3,600 HP**, **900 / 1,000 mana**, **300 gold**, and **Lv. 3** cooldowns.
+
+## How Damage & Shields Resolve
+
+When a projectile or basic attack lands, armor or magic defense reduces the raw hit first. Next, any active **shield** on `ValuePropertyComponent` absorbs incoming damage before leftover damage subtracts from green **HP**. Meanwhile, **buffs** and crowd control (stuns, roots, slows) temporarily modify movement speed or lock skill slots.
+
+<SkillCooldownDemo />
+
+Next, let's see how **Fog of War** decides which heroes you are allowed to see on screen.

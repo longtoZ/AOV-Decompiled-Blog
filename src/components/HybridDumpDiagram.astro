@@ -1,0 +1,155 @@
+<figure class="arch-fig" data-hybrid-dump>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 265" class="arch-svg" role="img" aria-label="Hybrid Static Dump and GhidraMCP pipeline">
+      <defs>
+        <pattern id="hd-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.65" />
+        </pattern>
+        <marker id="hd-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--ink-muted)" />
+        </marker>
+        <marker id="hd-arr-hi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="265" fill="url(#hd-dots)" />
+      <rect x="18" y="18" width="235" height="228" rx="12" class="zone-box" />
+      <text x="32" y="38" class="zone-lbl">STATIC + MEMORY INPUTS</text>
+
+      <rect x="295" y="18" width="506" height="228" rx="12" class="zone-box zone-server" />
+      <text x="310" y="38" class="zone-lbl zone-lbl-accent">OFFLINE RECOVERY &amp; ANALYSIS</text>
+
+      <!-- Edges -->
+      <g class="arch-edge" data-edge="e1" data-nodes="n-meta,n-anchor">
+        <path id="hd-p1" d="M 232 92 C 266 92, 272 136, 314 136" class="edge-line" marker-end="url(#hd-arr)" />
+        <circle r="3.8" class="edge-pulse"><animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#hd-p1" /></animateMotion></circle>
+      </g>
+      <g class="arch-edge" data-edge="e2" data-nodes="n-mem,n-anchor">
+        <path id="hd-p2" d="M 232 188 C 266 188, 272 152, 314 152" class="edge-line" marker-end="url(#hd-arr)" />
+        <circle r="3.8" class="edge-pulse"><animateMotion dur="1.7s" begin="0.3s" repeatCount="indefinite"><mpath href="#hd-p2" /></animateMotion></circle>
+      </g>
+      <g class="arch-edge" data-edge="e3" data-nodes="n-anchor,n-dump">
+        <path id="hd-p3" d="M 482 144 L 528 144" class="edge-line" marker-end="url(#hd-arr)" />
+        <circle r="3.8" class="edge-pulse"><animateMotion dur="1.4s" begin="0.6s" repeatCount="indefinite"><mpath href="#hd-p3" /></animateMotion></circle>
+      </g>
+      <g class="arch-edge" data-edge="e4" data-nodes="n-dump,n-ghidra">
+        <path id="hd-p4" d="M 655 110 L 655 72 L 655 110" style="display:none" />
+        <path id="hd-p4b" d="M 622 180 L 622 204" class="edge-line" style="display:none" />
+      </g>
+
+      <!-- Nodes -->
+      <g class="arch-node" data-node="n-meta" tabindex="0">
+        <rect x="34" y="58" width="198" height="68" rx="10" class="node-card" />
+        <text x="50" y="86" class="node-title">global-metadata.dat</text>
+        <text x="50" y="106" class="node-sub">Header unmasked (88 modules)</text>
+      </g>
+
+      <g class="arch-node" data-node="n-mem" tabindex="0">
+        <rect x="34" y="152" width="198" height="68" rx="10" class="node-card" />
+        <text x="50" y="180" class="node-title">Read-Only RAM Snapshot</text>
+        <text x="50" y="200" class="node-sub">/proc/&lt;pid&gt;/mem (no hooks)</text>
+      </g>
+
+      <g class="arch-node" data-node="n-anchor" tabindex="0">
+        <rect x="314" y="106" width="168" height="76" rx="10" class="node-card node-accent" />
+        <text x="330" y="138" class="node-title">Pointer Anchor</text>
+        <text x="330" y="158" class="node-sub">Finds "mscorlib.dll"</text>
+      </g>
+
+      <g class="arch-node" data-node="n-dump" tabindex="0">
+        <rect x="530" y="60" width="252" height="74" rx="10" class="node-card" />
+        <text x="546" y="90" class="node-title">dump.cs + script.json</text>
+        <text x="546" y="110" class="node-sub">34,370 types &middot; 255,534 methods</text>
+      </g>
+
+      <g class="arch-node" data-node="n-ghidra" tabindex="0">
+        <rect x="530" y="154" width="252" height="74" rx="10" class="node-card" />
+        <text x="546" y="184" class="node-title">Ghidra + GhidraMCP</text>
+        <text x="546" y="204" class="node-sub">AI-assisted code reading</text>
+      </g>
+
+      <g class="arch-edge" data-edge="e5" data-nodes="n-dump,n-ghidra">
+        <path id="hd-p5" d="M 656 134 L 656 154" class="edge-line" marker-end="url(#hd-arr)" />
+      </g>
+    </svg>
+  </div>
+  <figcaption class="arch-caption" data-hd-cap>
+    Hover any step to see how read-only RAM + unmasked metadata produce a readable map of 34,370 classes.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .zone-box { fill: var(--paper); fill-opacity: 0.6; stroke: var(--rule); stroke-width: 1.3; stroke-dasharray: 6 5; }
+  .zone-server { fill: var(--accent-soft); fill-opacity: 0.25; stroke: var(--accent); stroke-opacity: 0.45; }
+  .zone-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; fill: var(--ink-muted); }
+  .zone-lbl-accent { fill: var(--accent); }
+  .edge-line { fill: none; stroke: var(--ink-muted); stroke-width: 1.8; opacity: 0.55; transition: opacity 0.18s ease, stroke 0.18s ease; }
+  .edge-pulse { fill: var(--accent); }
+  .arch-node { cursor: pointer; transition: opacity 0.18s ease; }
+  .node-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: stroke 0.18s ease, stroke-width 0.18s ease; }
+  .node-accent { stroke: var(--accent); }
+  .node-title { fill: var(--ink); font-size: 12.5px; font-weight: 700; }
+  .node-sub { fill: var(--ink-muted); font-size: 10.5px; }
+  .arch-node.is-dim, .arch-edge.is-dim { opacity: 0.22; }
+  .arch-edge.is-dim .edge-pulse { display: none; }
+  .arch-edge.is-hi .edge-line { stroke: var(--accent); stroke-width: 2.4; opacity: 1; }
+  .arch-node.is-hi .node-card { stroke: var(--accent); stroke-width: 2.2; }
+  .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; min-height: 1.4em; }
+</style>
+
+<script>
+  const DEF = 'Hover any step to see how read-only RAM + unmasked metadata produce a readable map of 34,370 classes.';
+  const CAPS: Record<string, string> = {
+    'n-meta': 'global-metadata.dat: Its scrambled 256-byte header is restored offline to expose all 88 modules.',
+    'n-mem': 'Read-Only RAM Snapshot: Captures assembled memory tables via /proc/<pid>/mem without injecting code.',
+    'n-anchor': 'Pointer Anchor: Traces "mscorlib.dll" offline to locate CodeRegistration and MetadataRegistration.',
+    'n-dump': 'dump.cs + script.json: Maps 34,370 classes, 323,721 fields, and 255,534 method addresses.',
+    'n-ghidra': 'Ghidra + GhidraMCP: Imports all 255k method names so AI can decompile specific game logic.',
+  };
+
+  const init = () => {
+    for (const fig of document.querySelectorAll('[data-hybrid-dump]')) {
+      if (fig.hasAttribute('data-bound')) continue;
+      fig.setAttribute('data-bound', '1');
+      const nodes = fig.querySelectorAll('[data-node]');
+      const edges = fig.querySelectorAll('[data-edge]');
+      const cap = fig.querySelector('[data-hd-cap]');
+      const reset = () => {
+        nodes.forEach((n) => n.classList.remove('is-dim', 'is-hi'));
+        edges.forEach((e) => {
+          e.classList.remove('is-dim', 'is-hi');
+          e.querySelector('.edge-line')?.setAttribute('marker-end', 'url(#hd-arr)');
+        });
+        if (cap) cap.textContent = DEF;
+      };
+      nodes.forEach((n) => {
+        const id = n.getAttribute('data-node') || '';
+        const focus = () => {
+          const conn = new Set([id]);
+          edges.forEach((e) => {
+            const pair = (e.getAttribute('data-nodes') || '').split(',');
+            const hit = pair.includes(id);
+            e.classList.toggle('is-hi', hit);
+            e.classList.toggle('is-dim', !hit);
+            e.querySelector('.edge-line')?.setAttribute('marker-end', hit ? 'url(#hd-arr-hi)' : 'url(#hd-arr)');
+            if (hit) pair.forEach((x) => conn.add(x));
+          });
+          nodes.forEach((x) => {
+            const xid = x.getAttribute('data-node') || '';
+            x.classList.toggle('is-hi', xid === id);
+            x.classList.toggle('is-dim', !conn.has(xid));
+          });
+          if (cap) cap.textContent = CAPS[id] || DEF;
+        };
+        n.addEventListener('mouseenter', focus);
+        n.addEventListener('click', focus);
+      });
+      fig.addEventListener('mouseleave', reset);
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

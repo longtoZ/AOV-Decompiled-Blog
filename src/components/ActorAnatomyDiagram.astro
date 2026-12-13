@@ -1,0 +1,127 @@
+<figure class="arch-fig" data-actor-radial>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 280" class="arch-svg" role="img" aria-label="Radial blueprint of LActorRoot and components">
+      <defs>
+        <pattern id="ar-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.6" />
+        </pattern>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="280" fill="url(#ar-dots)" />
+
+      <!-- Spawn Timeline Header -->
+      <rect x="24" y="14" width="772" height="30" rx="6" class="ar-strip" />
+      <text x="40" y="33" class="ar-strip-lbl">FRAME 0: EMPTY SHELLS</text>
+      <text x="410" y="33" text-anchor="middle" class="ar-strip-lbl">&rarr;</text>
+      <text x="780" y="33" text-anchor="end" class="ar-strip-lbl ar-strip-accent">FRAME 54: HEROES SPAWN &amp; MODULES SNAP ON</text>
+
+      <!-- Radial Leader Lines -->
+      <line x1="346" y1="138" x2="242" y2="96" class="ar-spoke" data-spoke="n-mgr" />
+      <line x1="346" y1="190" x2="242" y2="226" class="ar-spoke" data-spoke="n-pos" />
+      <line x1="474" y1="138" x2="578" y2="96" class="ar-spoke" data-spoke="n-vitals" />
+      <line x1="474" y1="190" x2="578" y2="226" class="ar-spoke" data-spoke="n-skills" />
+
+      <!-- Center Hub: LActorRoot -->
+      <g class="ar-node" data-node="n-root" tabindex="0">
+        <circle cx="410" cy="164" r="66" class="ar-hub" />
+        <text x="410" y="158" text-anchor="middle" class="node-title">LActorRoot</text>
+        <text x="410" y="176" text-anchor="middle" class="node-sub">Unit Container</text>
+      </g>
+
+      <!-- 4 Corner Blueprint Callouts -->
+      <g class="ar-node" data-node="n-mgr" tabindex="0">
+        <rect x="26" y="64" width="216" height="62" rx="10" class="node-card" />
+        <text x="42" y="90" class="node-title">LGameActorMgr</text>
+        <text x="42" y="108" class="node-sub">Master registry of all units</text>
+      </g>
+
+      <g class="ar-node" data-node="n-pos" tabindex="0">
+        <rect x="26" y="194" width="216" height="62" rx="10" class="node-card" />
+        <text x="42" y="220" class="node-title">Identity &amp; Position</text>
+        <text x="42" y="238" class="node-sub">objid, camp, (X, Y, Z)</text>
+      </g>
+
+      <g class="ar-node" data-node="n-vitals" tabindex="0">
+        <rect x="578" y="64" width="216" height="62" rx="10" class="node-card" />
+        <text x="594" y="90" class="node-title">ValuePropertyComponent</text>
+        <text x="594" y="108" class="node-sub">HP, mana, shield, gold, level</text>
+      </g>
+
+      <g class="ar-node" data-node="n-skills" tabindex="0">
+        <rect x="578" y="194" width="216" height="62" rx="10" class="node-card" />
+        <text x="594" y="220" class="node-title">LSkillComponent</text>
+        <text x="594" y="238" class="node-sub">5 SkillSlots &amp; cooldowns</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="arch-caption" data-ar-cap>
+    Hover any callout on the blueprint to see how LActorRoot snaps modules onto every hero, tower, and monster.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .ar-strip { fill: var(--paper); stroke: var(--rule); stroke-width: 1.2; }
+  .ar-strip-lbl { font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; fill: var(--ink-muted); }
+  .ar-strip-accent { fill: var(--accent); }
+  .ar-spoke { stroke: var(--rule); stroke-width: 1.8; transition: stroke 0.18s ease, opacity 0.18s ease; }
+  .ar-hub { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; transition: stroke-width 0.18s ease; }
+  .ar-node { cursor: pointer; transition: opacity 0.18s ease; }
+  .node-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: stroke 0.18s ease, stroke-width 0.18s ease; }
+  .node-title { fill: var(--ink); font-size: 12.5px; font-weight: 700; }
+  .node-sub { fill: var(--ink-muted); font-size: 10.5px; }
+  .ar-node.is-dim, .ar-spoke.is-dim { opacity: 0.22; }
+  .ar-spoke.is-hi { stroke: var(--accent); stroke-width: 2.4; opacity: 1; }
+  .ar-node.is-hi .node-card { stroke: var(--accent); stroke-width: 2.2; }
+  .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; min-height: 1.4em; }
+</style>
+
+<script>
+  const DEF = 'Hover any callout on the blueprint to see how LActorRoot snaps modules onto every hero, tower, and monster.';
+  const CAPS: Record<string, string> = {
+    'n-root': 'LActorRoot: Created as an empty shell at Frame 0, then receives its modules when heroes spawn at Frame 54.',
+    'n-mgr': 'LGameActorMgr: Tracks every active unit in the match—heroes, towers, minions, and jungle monsters.',
+    'n-pos': 'Identity & Position: Stores unique objid, player ID, team camp, and live (X, Y, Z) map coordinates.',
+    'n-vitals': 'ValuePropertyComponent: Holds scrambled HP, max HP, mana, shields, level, and battle gold.',
+    'n-skills': 'LSkillComponent: Holds the hero’s 5 SkillSlots, millisecond cooldown timers, and charge counts.',
+  };
+
+  const init = () => {
+    for (const fig of document.querySelectorAll('[data-actor-radial]')) {
+      if (fig.hasAttribute('data-bound')) continue;
+      fig.setAttribute('data-bound', '1');
+      const nodes = fig.querySelectorAll('[data-node]');
+      const spokes = fig.querySelectorAll('[data-spoke]');
+      const cap = fig.querySelector('[data-ar-cap]');
+      const reset = () => {
+        nodes.forEach((n) => n.classList.remove('is-dim', 'is-hi'));
+        spokes.forEach((s) => s.classList.remove('is-dim', 'is-hi'));
+        if (cap) cap.textContent = DEF;
+      };
+      nodes.forEach((n) => {
+        const id = n.getAttribute('data-node') || '';
+        const focus = () => {
+          nodes.forEach((x) => {
+            const xid = x.getAttribute('data-node') || '';
+            const active = xid === id || xid === 'n-root';
+            x.classList.toggle('is-hi', xid === id);
+            x.classList.toggle('is-dim', !active);
+          });
+          spokes.forEach((s) => {
+            const sid = s.getAttribute('data-spoke') || '';
+            const hit = id === 'n-root' || sid === id;
+            s.classList.toggle('is-hi', hit);
+            s.classList.toggle('is-dim', !hit);
+          });
+          if (cap) cap.textContent = CAPS[id] || DEF;
+        };
+        n.addEventListener('mouseenter', focus);
+        n.addEventListener('click', focus);
+      });
+      fig.addEventListener('mouseleave', reset);
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

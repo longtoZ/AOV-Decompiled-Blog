@@ -1,0 +1,75 @@
+---
+title: "Inside the App: XAPK, Oodle Compression, and IL2CPP"
+section: "Inside the App"
+order: 1
+summary: "How AoV packs 179.8 MB of IL2CPP code inside Oodle chunks and how the Hybrid Static Dump recovers 34,370 classes."
+status: "draft"
+sources:
+  - "JOURNEY-SUMMARY.md"
+  - "py_dump.py"
+  - "extracted_regs.json"
+---
+
+import UnpackLayersDiagram from '../../../components/UnpackLayersDiagram.astro';
+import HybridDumpDiagram from '../../../components/HybridDumpDiagram.astro';
+import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
+
+# Inside the App: XAPK, Oodle Compression, and IL2CPP
+
+When you install a small app from the Play Store, everything fits in one `.apk` file. Large 3D games like Arena of Valor quickly outgrow store size limits, so they ship as an **XAPK** bundle: a base Android app paired with gigabytes of **OBB** expansion files holding 3D models, maps, skins, and audio.
+
+Opening that package reveals how the game's brain is built. AoV runs on Unity's **IL2CPP** backend, which uses **Ahead-of-Time (AOT)** compilation rather than **Just-in-Time (JIT)** compilation:
+
+| Feature | AOT (IL2CPP — Used by AoV) | JIT (Just-in-Time) |
+| :--- | :--- | :--- |
+| **When code is compiled** | Before release, during the build | At runtime while the app launches |
+| **App startup speed** | Fast (already native ARM64 code) | Slower (must compile on the fly) |
+| **Reverse-engineering** | Hard (class & method names stripped) | Easier to decompile back to C# |
+
+To keep the binary fast and lean, Unity splits the game into two separate files: **`libil2cpp.so`** (**179.8 MB** of raw ARM64 machine code with no readable names) and **`global-metadata.dat`** (**41.3 MB** holding the dictionary that maps numbers back to class names, fields, and methods).
+
+<div class="stat-strip">
+  <div class="stat-cell"><span class="stat-num">56.5 MB &rarr; 305 MB</span><span class="stat-lbl">6 Oodle chunks unpacked</span></div>
+  <div class="stat-cell"><span class="stat-num">88</span><span class="stat-lbl">Assemblies recovered</span></div>
+  <div class="stat-cell"><span class="stat-num">34,370</span><span class="stat-lbl">Classes &amp; types mapped</span></div>
+  <div class="stat-cell"><span class="stat-num">255,534</span><span class="stat-lbl">Method addresses resolved</span></div>
+</div>
+
+## The Disguised 56.5 MB Archive (`libResources.so`)
+
+In a standard Unity game, `libil2cpp.so` sits inside `lib/arm64-v8a/` and `global-metadata.dat` sits inside `assets/bin/Data/Managed/Metadata/`. In Arena of Valor, neither folder has them.
+
+Sorting the app's native libraries by file size immediately flags one suspicious **56.5 MB** file: `libResources.so`. Checking its opening bytes proves it is not a code library at all—it is a **disguised `.7z` archive** compressed with a custom method tag (`0x22`): **Oodle Leviathan**.
+
+<UnpackLayersDiagram />
+
+Standard 7-Zip can read the names of the **21 files** waiting inside, yet throws an *"Unsupported Method"* error on extraction. By splitting the 57 MB archive into its **6 sequential chunks** (each starting with a 12-byte header) and decompressing each chunk with `unoodle`, the archive expands to **305 MB** of raw data. Stitching those 6 chunks together and slicing them by the sizes in the 7z header recovers all **21 files**—every single one verified 100% intact with CRC32 checksums.
+
+```text
+AOV.xapk
+└── base.apk/lib/arm64-v8a/libResources.so   (56.5 MB disguised .7z)
+    └── 6 Oodle Leviathan chunks  ──unoodle──▶  305 MB raw stream
+        ├── libil2cpp.so          (179.8 MB native code)
+        ├── global-metadata.dat   (41.3 MB name dictionary)
+        └── 19 other .so libraries
+```
+
+## The Hybrid Static Dump & GhidraMCP
+
+Even after unpacking, `global-metadata.dat` is still locked: its opening signature is shifted (`FA` to `EA`) and its first **256 bytes** are scrambled. Reversing that XOR and subtraction math restores the header and exposes all **88 internal assemblies**.
+
+> **Why the obvious approach didn't work:** Standard `Il2CppDumper` crashes on AoV's modified registration structs, and live Android injectors (`Zygisk-Il2CppDumper`, `AOVDumper2026`) either hit a 10-second load timeout or fail with `Remote mmap failed` because ARM64 injectors cannot manipulate registers inside an x86-64 PC emulator's translation layer.
+
+Instead, our **Hybrid Static Dump** pairs the unmasked metadata on disk with a **read-only** snapshot of `/proc/<pid>/mem`. Tracing text anchors like `"mscorlib.dll"` offline locates the exact `CodeRegistration` and `MetadataRegistration` tables and decodes AoV's customized IL2CPP v29 structs—such as an **88-byte** `Il2CppTypeDefinition` (standard is 92 bytes).
+
+<HybridDumpDiagram />
+
+<ImagePlaceholder
+  title="Decompiling libil2cpp.so in Ghidra + GhidraMCP"
+  caption="Screenshot of Ghidra showing recovered class/method names alongside AI-assisted decompilation."
+  filename="01-ghidra-mcp.png"
+/>
+
+That single step recovers **88 assemblies**, **34,370 types**, **323,721 fields**, and **255,534 method addresses** for build `178952564`. Loading those names into **Ghidra** and connecting **GhidraMCP** lets an AI assistant decompile and explain specific battle functions in minutes instead of reading 180 MB of assembly by hand.
+
+With the game's code mapped out, let's look at the 316 data tables and 140 art bundles that store every hero's stats and portraits.

@@ -1,0 +1,132 @@
+---
+title: "The 5-Week Journey: From Blank APK to Live Minimap"
+section: "Journey & Lab"
+order: 1
+summary: "The full story of five weeks of dead ends, bans, pivots, and breakthroughs between November 5 and December 13, 2026."
+status: "draft"
+sources:
+  - "JOURNEY-SUMMARY.md"
+  - "HANDOFF.md"
+---
+
+import JourneyTimelineDiagram from '../../components/JourneyTimelineDiagram.astro';
+
+# The 5-Week Journey: From Blank APK to Live Minimap
+
+Every technical blog makes a project look neat in hindsight. You read Chapter 1, then Chapter 2, and it feels as if the author walked straight down a well-lit hallway from start to finish.
+
+Real reverse engineering never looks like that. It looks like five weeks of late-night guesses, broken tools, unexpected bans, and sudden pivots where a dead end forces you to ask a much better question.
+
+Our journey began with one deceptively simple goal: **turn Arena of Valor network packets into exact, real-time positions of all ten heroes on a Windows PC**. Between the first `frida-server` probe on **October 29** and the live minimap breakthrough on **December 13, 2026**, chasing that single goal took us through five very different acts.
+
+<JourneyTimelineDiagram />
+
+## Act I — Oct 29–Nov 9: Bans, Dead Ends, and the Disguised 56.5 MB File
+
+### Oct 29–Nov 3: Frida, Bans, and the Computer Vision Detour
+
+Like almost everyone starting on a Unity Android game, we tried the obvious path first. On **October 29**, without a rooted physical phone on hand, we spun up **LDPlayer 9**, enabled root, pushed `frida-server`, and ran `frida-il2cpp-bridge` to dump the game's classes straight from live memory.
+
+The game crashed instantly. Worse, the anti-cheat flagged the emulator and handed out a **1-hour ban**—with a warning that the next strike would be **3 days**.
+
+That kicked off a stubborn detour. We tried public Frida bypass scripts, and both triggered another 1-hour ban. We set up **Kitsune Mask** and **LSPosed**, tested **Shamiko**, and even patched **Hide My Emulator** with Morphe Desktop (after installing OpenJDK 21 to clear a Java security error)—only to unlock the settings screen without bypassing the core check.
+
+For a brief moment, we even priced out an external **Computer Vision** setup (`scrcpy` + **YOLO** on an RTX 3050) that would never touch game memory at all. The math talked us out of it: USB 2.0 capped latency at **50–120 ms**, and **1,000+ hero skins** would confuse any visual classifier.
+
+### Nov 4 Evening: Cracking `libResources.so` and the Metadata Header
+
+So we stopped fighting the running app and went back to the installer files on disk. Pulling the **XAPK** gave us the base app and **OBB** data, yet the two files every Unity researcher expects—`libil2cpp.so` and `global-metadata.dat`—were nowhere to be found.
+
+Sorting the native libraries by size revealed one suspicious **56.5 MB** file pretending to be code: `libResources.so`. On the evening of **November 4 (7:14 PM)**, peeking at its opening bytes showed it was actually a **disguised `.7z` archive**—we renamed it `libResources.7z`. Standard 7-Zip could read the names of the **21 files** inside, but threw an error on a mysterious compression tag (`0x22`): **Oodle Leviathan**.
+
+An hour later, we compiled `oozextract` (`unoodle`), tested it on `first-block.raw` (**256 KB**) and `frame0-smoke.raw` (**64 MB**) to prove the decoder worked, and then unpacked all **6 sequential chunks** one by one—expanding **57 MB** into **305 MB** of raw data and slicing out all **21 files**, each verified 100% intact with **CRC32** checksums.
+
+That victory lasted about ten minutes. Standard `Il2CppDumper` refused to run on the extracted files, kicking off a late-night investigation (`inspect_metadata_transform.js`, `restore_metadata.js`, `check_recovered_metadata.js`, documented in `MANUAL_ATTEMPT.md` and `INVESTIGATION.md`). By midnight, we had reversed the scrambled 256-byte metadata header (`EA` back to `FA`)—yet `libil2cpp.so`'s own registration tables were still altered, crashing static dumpers.
+
+### Nov 5 Morning to Noon: Zygisk, `AOVDumper2026`, and the Hybrid Static Dump
+
+Through the early morning of **November 5**, we threw live-dumping tools at the problem: `Zygisk-il2cppdumper` timed out at its 10-second limit before `libil2cpp.so` finished loading, `Zygisk-codehasan-research` hit the same wall, and `AOVDumper2026` (`dump_kgvn` / `injector.cpp`) failed with `Remote mmap failed` because its injector targeted physical ARM64 registers on an x86-64 emulator Native Bridge. Even in failure, `AOVDumper2026`'s `UnityInline.h` gave us a huge confidence boost: its metadata recovery math matched our `restore_metadata.js` byte-for-byte.
+
+By **noon on November 5**, we abandoned injection completely and wrote `py_dump.py`: pairing our unmasked `global-metadata.dat` with a **read-only** `/proc/<pid>/mem` snapshot and tracing `"mscorlib.dll"` pointers offline. That **Hybrid Static Dump** finally worked—recovering **88 assemblies**, **34,370 types**, **323,721 fields**, and **255,534 methods**, all logged in `SESSION-LOG.md` and `APPROACH.md`.
+
+### First Real Code Dive: Fog of War in Ghidra (Nov 7–8)
+
+With a clean code map in hand, we opened `libil2cpp.so` in **Ghidra** and wired up **GhidraMCP** so we could inspect functions conversationally. Running `AovFogOfWarRename.java` (a dependency-free Java replacement for our earlier `ghidra.py`) labeled the vision system across the binary.
+
+That weekend (`Nov 7–8`), we traced `Kyrios_VFowMgr_Update` and `UpdateUnitVision`, writing up `UPDATE_UNIT_VISION_PSEUDOCODE.md` and `FOG_OF_WAR_ADDRESSES.md`. Seeing how the game checks line-of-sight and hiding bushes gave us our first real proof that the client computes—and holds—all ten hero positions locally.
+
+---
+
+## Act II — Nov 24–Dec 2: Mapping the Architecture, Cracking the Wire, and Building the Floor
+
+### Mapping the Whole Game in One Evening (Nov 24)
+
+Before chasing packets, we needed to know how the entire game fit together. On November 24, we sat down with the 34,370-type dump and turned it into `GAME_ARCHITECTURE.md` alongside **20 focused architecture notes** covering startup, lobbies, heroes, movement, skills, damage, objectives, gold, and UI. That single evening turned an overwhelming codebase into a readable map.
+
+### The Packet-Decoding Sprint (Nov 30)
+
+Six days later, on the night of November 30, we turned to the network. Capturing a match with **PCAPdroid** initially looked like encrypted noise, so we built a rapid string of Python probes—`gcloud_xrefs.py`, `probe_tgcp.py`, `locate_tdr_methods.py`, `check_zstd.py`, and finally `decode_aov_pcap.py`—to trace the game's networking functions and peel off the **UDP** reliability layer and session encryption.
+
+Suddenly, the match opened up. We rebuilt **11,676 consecutive frames** with zero gaps, decoded the 10-player roster, walk, stop, attack, and skill commands, and noticed the **66 ms** heartbeat. Even better, comparing decrypted live packets against saved `.abc` / `.abch` replay files proved they were **byte-for-byte identical** across **11,670 frames** and **84,071 events**. We didn't have to play live matches anymore—we had a repeatable lab rat on disk.
+
+### Spawn Points and the 956-Triangle Floor (Dec 1–2)
+
+On December 1, we decoded the pre-match lobby setup (`decode_lobby_tcp.py`, `parse_scene_nodes.py`, `extract_initial_position_resources.py`) so our simulator knew exact hero spawn coordinates before frame 1 even started.
+
+Excited, we wrote a pure-Python walking simulator to turn movement commands into `(X, Y, Z)` coordinates. It was a humbling reality check: without map walls, heroes walked straight off the arena on **10,283 out of 11,677 frames**.
+
+So on December 2, we extracted the real 5v5 **Navmesh**—**860 corner points** stitched into **956 triangles**—and implemented wall-sliding. Out-of-map frames dropped from **10,283** straight to **0**. For the first 40 seconds of a match, the simulated heroes moved cleanly down the lanes. Then combat started—skills fired, slows landed, heroes chased targets—and positions began drifting apart.
+
+---
+
+## Act III — Dec 3–7: The Two Big Emulation Walls (`Unicorn` & `QEMU`)
+
+### The 33-Second Lockstep Checksum & Unicorn (Dec 3–5)
+
+On December 3, we found out *why* even tiny mismatches mattered so much. Every **33 seconds**, the game runs `CalcuBattleHash` across **82 battle values** to verify **Lockstep** sync. We also discovered that the early **+5,000** fountain speed boost is applied locally by the client and never sent in packets.
+
+Rewriting hundreds of combat classes in Python looked hopeless, so we tried a bold shortcut: **run AoV's own compiled ARM64 walking code inside Unicorn**, a lightweight CPU emulator. It took ~850 lines of harness code and 8–10 minutes per match—and when we checked it against `CalcuBattleHash`, it matched **0 out of 24** checkpoints.
+
+Still determined to run the real engine, we tried building fake Android and C++ layers (`libc`, `pthread`, `RapidXml`, `Databin`) inside **Unicorn** so `NucleusDrive.Logic` could run offline. There were simply too many hand-wired classes. We retired that path and pivoted to **QEMU** inside WSL2 instead.
+
+### Booting `libil2cpp.so` in QEMU — and Hitting the Unity Wall (Dec 6–7)
+
+For a brief moment on December 6–7, QEMU felt like magic. Using `sparse2img.py`, `build_sysroot_v2.py`, and `make_decrypted_so.py` alongside small C drivers (`bqccs_stub.c` and `aovdriver.c`), `libil2cpp.so` loaded directly, `il2cpp_init` booted cleanly in **2.2 seconds**, all **88 assemblies** initialized, and we created real `LMobaGame` and `LMainBattleLogic` objects.
+
+Then we hit a brick wall: none of the 88 assemblies had a managed entry point, and creating the 12 core battle managers (`LTimerMgr`, `LGameActorMgr`, `LFrameRandom`) crashed because Unity's native `libunity.so` runtime was an empty stub. Rebuilding the entire Unity engine was out of the question.
+
+---
+
+## Act IV — Dec 9: Ground Truth (`mem_watch`) & The Bittersweet Scoreboard
+
+### Reading Real Memory Without Frida
+
+If we couldn't rebuild the engine offline, we needed to see what the real game itself was computing frame by frame (`position-oracle-approaches.md`). Because **Frida** was blocked by both the game and LDPlayer's `houdini` ARM translation layer, we wrote a small, strictly read-only C program (`mem_watch.c`) that opened `/proc/<pid>/mem` and recorded all 10 heroes during a real **8,012-frame** replay on `ldplayer9`.
+
+### The 8,012-Frame Verdict
+
+Comparing our offline simulator against `mem_watch` (`diff_ground_truth.py`, `test_m4full.py`, `G4-STATUS-AND-PLAN.md`) gave us both a triumph and a final verdict:
+- **Walking was proven exact:** Hero 141 passed the entire **8,012-frame** match with a max error of **995** raw units (under the 1,000-unit limit).
+- **Combat snowballed everywhere else:** Seven heroes still failed with errors from **1,290** up to **94,517**. Inspecting `BEGINLOAD` proved arcana and gear were all zeros in the start packet, and a 112 MB v2 memory dump showed zero pointer chains matching the fountain speed drop.
+
+In a deterministic **Lockstep** game, one tiny missing rule snowballs over thousands of frames. As we wrote in `HANDOFF.md`, full-match accuracy without rebuilding Unity meant the real game had to play the match itself.
+
+---
+
+## Act V — Dec 11–13: The Zero-Touch Breakthrough (`pos_stream` + `live_view.py`)
+
+### From One-Shot Watcher to 60 Hz Streamer (Dec 11–12)
+
+That realization changed everything. Instead of fighting to *simulate* the game from packets, we pivoted to **reading the live match state passively** from the running emulator.
+
+Between December 11 and 12, `mem_watch.c` evolved into **`pos_stream.c`**—a lightweight, read-only C streamer (`O_RDONLY` + `pread`, zero hooks or writes) with `--auto` actor discovery (`make_roster.py`). Using `dis_so.py` and `scan_off.py` to re-derive exact runtime getters in `libil2cpp.so`, we uncovered a crucial trap: live objects in memory sat **`0x10` bytes** further along than static `dump.cs` offsets predicted.
+
+Once we adjusted for that shift, we unscrambled **`CrypticInt32`** HP, max HP, shields, mana, gold, level, and all five `SkillSlot` cooldowns at **60 Hz** (`~15–40 KB/s`)—and even built `fake_actor.c` so we could test the streamer safely without launching a full match.
+
+### Bringing the Minimap to Life (Dec 13)
+
+On December 13, everything came together on the Windows side. **`live_view.py`** (verified by `test_live_view.py` and documented in `POS_STREAM.md`) rendered all ten heroes, towers, and jungle camps from `LGameActorMgr` onto a live **Navmesh** minimap.
+
+To give the viewer real names, stats, and portraits instead of raw IDs, we wrote `databin_to_json.py` to convert **316 Databin** tables into clean JSON, and `extract_asset_pngs.py` to unpack **140 Unity AssetBundles** into PNG icons.
+
+Five weeks after getting banned on day one, we finally had a clean, zero-touch window into every heartbeat of a 5v5 match.

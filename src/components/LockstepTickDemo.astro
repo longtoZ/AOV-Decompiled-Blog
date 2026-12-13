@@ -1,0 +1,113 @@
+<figure class="arch-fig" data-lockstep-demo>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 220" class="arch-svg" role="img" aria-label="66 ms lockstep tick sync between two phones">
+      <defs>
+        <pattern id="ls-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.65" />
+        </pattern>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="220" fill="url(#ls-dots)" />
+
+      <!-- Relay node -->
+      <rect x="26" y="64" width="170" height="92" rx="10" class="node-card node-accent" />
+      <text x="44" y="96" class="node-title">Relay Server</text>
+      <text x="44" y="116" class="node-sub">Broadcasts 66 ms</text>
+      <text x="44" y="132" class="node-sub">input batches</text>
+
+      <!-- Wires -->
+      <path id="ls-w1" d="M 196 92 L 284 68" class="edge-line" />
+      <path id="ls-w2" d="M 196 128 L 284 152" class="edge-line" />
+      <circle r="3.6" class="edge-pulse"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#ls-w1" /></animateMotion></circle>
+      <circle r="3.6" class="edge-pulse"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#ls-w2" /></animateMotion></circle>
+
+      <!-- Phone A Board -->
+      <rect x="286" y="24" width="510" height="78" rx="10" class="node-card" />
+      <text x="304" y="48" class="node-title">Phone A (Exact)</text>
+      <line x1="440" y1="62" x2="765" y2="62" class="ls-track" />
+      <circle cx="440" cy="62" r="7" fill="var(--accent)" data-ls-a />
+
+      <!-- Phone B Board -->
+      <rect x="286" y="118" width="510" height="78" rx="10" class="node-card" />
+      <text x="304" y="142" class="node-title" data-ls-b-title>Phone B (In Sync)</text>
+      <line x1="440" y1="156" x2="765" y2="156" class="ls-track" />
+      <circle cx="440" cy="156" r="7" fill="#c46b3b" data-ls-b />
+    </svg>
+  </div>
+  <figcaption class="arch-caption ls-cap-row">
+    <span data-ls-status>Both phones simulate the exact same hero path every 66 ms.</span>
+    <label class="ls-toggle">
+      <input type="checkbox" data-ls-drift />
+      <span>Show 1-frame drift</span>
+    </label>
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .edge-line { fill: none; stroke: var(--ink-muted); stroke-width: 1.8; opacity: 0.55; }
+  .edge-pulse { fill: var(--accent); }
+  .node-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; }
+  .node-accent { stroke: var(--accent); }
+  .node-title { fill: var(--ink); font-size: 12.5px; font-weight: 700; }
+  .node-sub { fill: var(--ink-muted); font-size: 10.5px; }
+  .ls-track { stroke: var(--rule); stroke-width: 2; stroke-dasharray: 4 4; }
+  .ls-cap-row {
+    margin-top: 0.55rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ls-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    color: var(--ink);
+    font-weight: 500;
+  }
+</style>
+
+<script>
+  const init = () => {
+    for (const root of document.querySelectorAll('[data-lockstep-demo]')) {
+      if (root.hasAttribute('data-bound')) continue;
+      root.setAttribute('data-bound', '1');
+      const driftBox = root.querySelector('[data-ls-drift]') as HTMLInputElement | null;
+      const dotA = root.querySelector('[data-ls-a]');
+      const dotB = root.querySelector('[data-ls-b]');
+      const bTitle = root.querySelector('[data-ls-b-title]');
+      const status = root.querySelector('[data-ls-status]');
+
+      let t = 0;
+      const draw = () => {
+        const drift = !!driftBox?.checked;
+        const uA = (t % 100) / 100;
+        const uB = drift ? ((t * 1.15) % 100) / 100 : uA;
+        const xA = 440 + 325 * uA;
+        const xB = 440 + 325 * uB;
+        const yB = drift ? 156 + Math.sin(uB * Math.PI) * 14 : 156;
+        dotA?.setAttribute('cx', xA.toFixed(1));
+        dotB?.setAttribute('cx', xB.toFixed(1));
+        dotB?.setAttribute('cy', yB.toFixed(1));
+        if (bTitle) bTitle.textContent = drift ? 'Phone B (Snowballing Drift)' : 'Phone B (In Sync)';
+        if (status) {
+          status.textContent = drift
+            ? 'Even a 1-frame speed mismatch snowballs into completely different positions.'
+            : 'Both phones simulate the exact same hero path every 66 ms.';
+        }
+      };
+      const timer = window.setInterval(() => { t += 1.4; draw(); }, 66);
+      document.addEventListener('astro:before-swap', () => clearInterval(timer), { once: true });
+      driftBox?.addEventListener('change', draw);
+      draw();
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

@@ -1,0 +1,358 @@
+<figure class="arch-fig" data-arch-pipeline>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 385" class="arch-svg" role="img" aria-label="Lockstep client and server architecture">
+      <defs>
+        <pattern id="arch-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.65" />
+        </pattern>
+        <marker id="arch-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--ink-muted)" />
+        </marker>
+        <marker id="arch-arrow-hi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--accent)" />
+        </marker>
+        <marker id="arch-arrow-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--callout-border)" />
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="385" fill="url(#arch-dots)" />
+
+      <!-- Boundary Zones -->
+      <rect x="18" y="18" width="236" height="348" rx="14" class="zone-box" />
+      <text x="32" y="40" class="zone-lbl">YOUR PHONE &middot; CLIENT</text>
+
+      <rect x="304" y="18" width="226" height="348" rx="14" class="zone-box zone-server" />
+      <text x="318" y="40" class="zone-lbl zone-lbl-accent">GAME SERVER</text>
+
+      <rect x="580" y="18" width="222" height="348" rx="14" class="zone-box" />
+      <text x="594" y="40" class="zone-lbl">OTHER 9 PHONES</text>
+
+      <!-- Edges -->
+      <g class="arch-edge" data-edge="e-input" data-nodes="n-touch,n-relay">
+        <path id="path-input" d="M 236 92 C 272 92, 278 106, 323 106" class="edge-line" marker-end="url(#arch-arrow)" />
+        <rect x="243" y="68" width="72" height="18" rx="9" class="edge-pill" />
+        <text x="279" y="80" text-anchor="middle" class="edge-txt">Tap Cmd</text>
+        <circle r="4" class="edge-pulse">
+          <animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#path-input" /></animateMotion>
+        </circle>
+      </g>
+
+      <g class="arch-edge" data-edge="e-bcast-self" data-nodes="n-relay,n-engine">
+        <path id="path-bcast-self" d="M 323 128 C 282 128, 275 198, 236 198" class="edge-line" marker-end="url(#arch-arrow)" />
+        <rect x="240" y="144" width="74" height="18" rx="9" class="edge-pill" />
+        <text x="277" y="156" text-anchor="middle" class="edge-txt">66 ms Batch</text>
+        <circle r="4" class="edge-pulse">
+          <animateMotion dur="1.7s" begin="0.45s" repeatCount="indefinite"><mpath href="#path-bcast-self" /></animateMotion>
+        </circle>
+      </g>
+
+      <g class="arch-edge" data-edge="e-bcast-allies" data-nodes="n-relay,n-allies">
+        <path id="path-bcast-allies" d="M 512 106 C 546 106, 554 114, 598 114" class="edge-line" marker-end="url(#arch-arrow)" />
+        <rect x="520" y="84" width="72" height="18" rx="9" class="edge-pill" />
+        <text x="556" y="96" text-anchor="middle" class="edge-txt">66 ms Batch</text>
+        <circle r="4" class="edge-pulse">
+          <animateMotion dur="1.7s" begin="0.45s" repeatCount="indefinite"><mpath href="#path-bcast-allies" /></animateMotion>
+        </circle>
+      </g>
+
+      <g class="arch-edge" data-edge="e-bcast-enemies" data-nodes="n-relay,n-enemies">
+        <path id="path-bcast-enemies" d="M 512 126 C 556 126, 552 246, 598 246" class="edge-line" marker-end="url(#arch-arrow)" />
+        <circle r="4" class="edge-pulse">
+          <animateMotion dur="1.7s" begin="0.55s" repeatCount="indefinite"><mpath href="#path-bcast-enemies" /></animateMotion>
+        </circle>
+      </g>
+
+      <g class="arch-edge" data-edge="e-ram" data-nodes="n-engine,n-ram">
+        <path id="path-ram" d="M 137 236 L 137 278" class="edge-line" marker-end="url(#arch-arrow)" />
+        <rect x="82" y="246" width="110" height="18" rx="9" class="edge-pill" />
+        <text x="137" y="258" text-anchor="middle" class="edge-txt">Update 10 Heroes</text>
+        <circle r="3.8" class="edge-pulse">
+          <animateMotion dur="1.4s" begin="0.2s" repeatCount="indefinite"><mpath href="#path-ram" /></animateMotion>
+        </circle>
+      </g>
+
+      <g class="arch-edge" data-edge="e-hash" data-nodes="n-engine,n-auth">
+        <path id="path-hash" d="M 236 212 C 282 212, 276 296, 323 296" class="edge-line edge-warn" marker-end="url(#arch-arrow-warn)" />
+        <rect x="235" y="272" width="84" height="18" rx="9" class="edge-pill" />
+        <text x="277" y="284" text-anchor="middle" class="edge-txt">33s Sync Hash</text>
+        <circle r="3.8" class="edge-pulse edge-pulse-warn">
+          <animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#path-hash" /></animateMotion>
+        </circle>
+      </g>
+
+      <!-- Nodes -->
+      <g class="arch-node" data-node="n-touch" tabindex="0">
+        <rect x="36" y="62" width="200" height="62" rx="10" class="node-card" />
+        <rect x="46" y="74" width="36" height="36" rx="8" class="node-icon-bg" />
+        <g transform="translate(54, 82)" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="1" width="12" height="18" rx="2" />
+          <line x1="9" y1="16" x2="11" y2="16" />
+        </g>
+        <text x="92" y="88" class="node-title">Touch &amp; Input</text>
+        <text x="92" y="106" class="node-sub">Joystick &amp; skill taps</text>
+      </g>
+
+      <g class="arch-node" data-node="n-engine" tabindex="0">
+        <rect x="36" y="168" width="200" height="68" rx="10" class="node-card" />
+        <rect x="46" y="182" width="36" height="36" rx="8" class="node-icon-bg" />
+        <g transform="translate(54, 190)" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10" cy="10" r="3" />
+          <path d="M10 2v2m0 12v2M2 10h2m12 0h2m-2.3-5.7l-1.4 1.4M5.7 14.3l-1.4 1.4m0-11.4l1.4 1.4m8.6 8.6l1.4 1.4" />
+        </g>
+        <text x="92" y="196" class="node-title">Battle Engine</text>
+        <text x="92" y="214" class="node-sub">Runs 66 ms ticks</text>
+      </g>
+
+      <g class="arch-node" data-node="n-ram" tabindex="0">
+        <rect x="36" y="282" width="200" height="66" rx="10" class="node-card" />
+        <rect x="46" y="296" width="36" height="36" rx="8" class="node-icon-bg" />
+        <g transform="translate(54, 304)" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="12" height="12" rx="2" />
+          <path d="M8 1v3m4-3v3M8 16v3m4-3v3M1 8h3m-3 4h3m12-4h3m-3 4h3" />
+        </g>
+        <text x="92" y="310" class="node-title">Device RAM</text>
+        <text x="92" y="328" class="node-sub">Positions, Fog, Cooldowns</text>
+      </g>
+
+      <g class="arch-node" data-node="n-relay" tabindex="0">
+        <rect x="324" y="76" width="188" height="72" rx="10" class="node-card node-accent" />
+        <rect x="334" y="92" width="36" height="36" rx="8" class="node-icon-bg" />
+        <g transform="translate(342, 100)" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10" cy="12" r="2" />
+          <path d="M6.5 8.5a5 5 0 0 1 7 0M3.8 5.8a9 9 0 0 1 12.4 0M10 14v5" />
+        </g>
+        <text x="380" y="106" class="node-title">UDP Relay Hub</text>
+        <text x="380" y="124" class="node-sub">Bundles 10 inputs</text>
+      </g>
+
+      <g class="arch-node" data-node="n-auth" tabindex="0">
+        <rect x="324" y="260" width="188" height="72" rx="10" class="node-card node-warn" />
+        <rect x="334" y="276" width="36" height="36" rx="8" class="node-icon-warn" />
+        <g transform="translate(342, 284)" fill="none" stroke="var(--callout-border)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 2l7 3v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V5l7-3z" />
+          <path d="M7.5 10.5l1.8 1.8 3.5-3.8" />
+        </g>
+        <text x="380" y="290" class="node-title">Server Authority</text>
+        <text x="380" y="308" class="node-sub">33s Hash, Gold, Rank</text>
+      </g>
+
+      <g class="arch-node" data-node="n-allies" tabindex="0">
+        <rect x="600" y="82" width="184" height="66" rx="10" class="node-card" />
+        <rect x="610" y="96" width="36" height="36" rx="8" class="node-icon-bg" />
+        <g transform="translate(618, 104)" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="7" cy="7" r="3" />
+          <path d="M2 17c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5" />
+          <circle cx="14.5" cy="8" r="2.2" />
+          <path d="M14.5 12.5c2 0 3.5 1.2 3.5 3.5" />
+        </g>
+        <text x="656" y="110" class="node-title">Allies &middot; Phones 2–5</text>
+        <text x="656" y="128" class="node-sub">Same simulation</text>
+      </g>
+
+      <g class="arch-node" data-node="n-enemies" tabindex="0">
+        <rect x="600" y="214" width="184" height="66" rx="10" class="node-card" />
+        <rect x="610" y="228" width="36" height="36" rx="8" class="node-icon-warn" />
+        <g transform="translate(618, 236)" fill="none" stroke="var(--callout-border)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="7" cy="7" r="3" />
+          <path d="M2 17c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5" />
+          <circle cx="14.5" cy="8" r="2.2" />
+          <path d="M14.5 12.5c2 0 3.5 1.2 3.5 3.5" />
+        </g>
+        <text x="656" y="242" class="node-title">Enemies &middot; Phones 6–10</text>
+        <text x="656" y="260" class="node-sub">Same simulation</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="arch-caption" data-arch-caption>
+    Hover any node to trace its connections—your phone and the server split the work every 66 ms.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig {
+    margin: 1.75rem 0;
+    font-family: var(--font-sans);
+  }
+  .arch-canvas {
+    background: var(--paper-elevated);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .arch-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+  .zone-box {
+    fill: var(--paper);
+    fill-opacity: 0.6;
+    stroke: var(--rule);
+    stroke-width: 1.3;
+    stroke-dasharray: 6 5;
+  }
+  .zone-server {
+    fill: var(--accent-soft);
+    fill-opacity: 0.25;
+    stroke: var(--accent);
+    stroke-opacity: 0.45;
+  }
+  .zone-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    fill: var(--ink-muted);
+  }
+  .zone-lbl-accent {
+    fill: var(--accent);
+  }
+  .edge-line {
+    fill: none;
+    stroke: var(--ink-muted);
+    stroke-width: 1.8;
+    opacity: 0.55;
+    transition: opacity 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+  }
+  .edge-warn {
+    stroke: var(--callout-border);
+    stroke-dasharray: 4 4;
+  }
+  .edge-pill {
+    fill: var(--paper);
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .edge-txt {
+    font-size: 9.5px;
+    font-weight: 600;
+    fill: var(--ink-muted);
+  }
+  .edge-pulse {
+    fill: var(--accent);
+  }
+  .edge-pulse-warn {
+    fill: var(--callout-border);
+  }
+  .arch-node {
+    cursor: pointer;
+    transition: opacity 0.18s ease;
+  }
+  .node-card {
+    fill: var(--paper);
+    stroke: var(--rule);
+    stroke-width: 1.5;
+    transition: stroke 0.18s ease, stroke-width 0.18s ease;
+  }
+  .node-accent {
+    stroke: var(--accent);
+  }
+  .node-warn {
+    stroke: var(--callout-border);
+  }
+  .node-icon-bg {
+    fill: var(--accent-soft);
+  }
+  .node-icon-warn {
+    fill: var(--callout-bg);
+  }
+  .node-title {
+    fill: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .node-sub {
+    fill: var(--ink-muted);
+    font-size: 10.5px;
+  }
+  .arch-node.is-dim,
+  .arch-edge.is-dim {
+    opacity: 0.22;
+  }
+  .arch-edge.is-dim .edge-pulse {
+    display: none;
+  }
+  .arch-edge.is-hi .edge-line {
+    stroke: var(--accent);
+    stroke-width: 2.4;
+    opacity: 1;
+  }
+  .arch-edge.is-hi .edge-warn {
+    stroke: var(--callout-border);
+  }
+  .arch-node.is-hi .node-card {
+    stroke: var(--accent);
+    stroke-width: 2.2;
+  }
+  .arch-caption {
+    margin-top: 0.55rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    text-align: center;
+    min-height: 1.4em;
+  }
+</style>
+
+<script>
+  const DEFAULT_CAP = 'Hover any node to trace its connections—your phone and the server split the work every 66 ms.';
+  const NODE_CAPS: Record<string, string> = {
+    'n-touch': 'Touch & Input: Sends your button taps to the server instead of sending hero positions.',
+    'n-engine': 'Battle Engine: Runs every 66 ms to move all 10 heroes and update skills locally.',
+    'n-ram': 'Device RAM: Stores live hero positions, cooldowns, and Fog of War flags.',
+    'n-relay': 'UDP Relay Hub: Bundles all 10 players’ taps and sends them back every 66 ms.',
+    'n-auth': 'Server Authority: Checks 33s CalcuBattleHash sync codes and guards gold and rank.',
+    'n-allies': 'Allies (Phones 2–5): Run the exact same 66 ms simulation on their phones.',
+    'n-enemies': 'Enemies (Phones 6–10): Run the same simulation; Fog of War only hides them on screen.',
+  };
+
+  const init = () => {
+    for (const fig of document.querySelectorAll('[data-arch-pipeline]')) {
+      if (fig.hasAttribute('data-bound')) continue;
+      fig.setAttribute('data-bound', '1');
+      const nodes = fig.querySelectorAll('[data-node]');
+      const edges = fig.querySelectorAll('[data-edge]');
+      const cap = fig.querySelector('[data-arch-caption]');
+
+      const reset = () => {
+        nodes.forEach((n) => n.classList.remove('is-dim', 'is-hi'));
+        edges.forEach((e) => {
+          e.classList.remove('is-dim', 'is-hi');
+          const p = e.querySelector('.edge-line');
+          if (p && !p.classList.contains('edge-warn')) p.setAttribute('marker-end', 'url(#arch-arrow)');
+        });
+        if (cap) cap.textContent = DEFAULT_CAP;
+      };
+
+      const focus = (nodeId: string) => {
+        const connected = new Set([nodeId]);
+        edges.forEach((e) => {
+          const pair = (e.getAttribute('data-nodes') || '').split(',');
+          const hit = pair.includes(nodeId);
+          e.classList.toggle('is-hi', hit);
+          e.classList.toggle('is-dim', !hit);
+          const p = e.querySelector('.edge-line');
+          if (p && !p.classList.contains('edge-warn')) {
+            p.setAttribute('marker-end', hit ? 'url(#arch-arrow-hi)' : 'url(#arch-arrow)');
+          }
+          if (hit) pair.forEach((id) => connected.add(id));
+        });
+        nodes.forEach((n) => {
+          const id = n.getAttribute('data-node') || '';
+          n.classList.toggle('is-hi', id === nodeId);
+          n.classList.toggle('is-dim', !connected.has(id));
+        });
+        if (cap) cap.textContent = NODE_CAPS[nodeId] || DEFAULT_CAP;
+      };
+
+      nodes.forEach((n) => {
+        const id = n.getAttribute('data-node') || '';
+        n.addEventListener('mouseenter', () => focus(id));
+        n.addEventListener('focus', () => focus(id));
+        n.addEventListener('click', () => focus(id));
+      });
+      fig.addEventListener('mouseleave', reset);
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

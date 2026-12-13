@@ -1,0 +1,230 @@
+---
+import { getCollection } from 'astro:content';
+import DocLayout from '../layouts/DocLayout.astro';
+import { groupBySection } from '../lib/nav';
+
+const entries = await getCollection('aov');
+const groups = groupBySection(entries);
+---
+
+<DocLayout title="Home">
+  <canvas class="ascii-bg-canvas" data-ascii-bg aria-hidden="true"></canvas>
+  <div class="home-wrap">
+    <section class="masthead masthead-cover">
+      <svg class="masthead-deco" viewBox="0 0 260 260" aria-hidden="true">
+        <defs>
+          <pattern id="hm-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.1" fill="currentColor" opacity="0.25" />
+          </pattern>
+        </defs>
+        <rect width="260" height="260" fill="url(#hm-grid)" />
+        <circle cx="190" cy="70" r="56" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.3" />
+        <circle cx="190" cy="70" r="32" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.25" />
+        <line x1="120" y1="70" x2="250" y2="70" stroke="currentColor" stroke-width="1" opacity="0.22" />
+        <line x1="190" y1="10" x2="190" y2="140" stroke="currentColor" stroke-width="1" opacity="0.22" />
+      </svg>
+
+      <div class="issue-bar">
+        <span class="issue-dot" aria-hidden="true"></span>
+        <span>ISSUE 01 &middot; ARENA OF VALOR &middot; {entries.length} INTERACTIVE CHAPTERS</span>
+      </div>
+
+      <h1>Arena of Valor &mdash; Under the Hood</h1>
+      <p class="masthead-deck">
+        A plain-English journey into how a 5v5 mobile MOBA packs its code, syncs 10 phones every
+        66&nbsp;ms, simulates movement and Fog of War, protects its memory, and streams live match
+        state without modifying the game.
+      </p>
+
+      <div class="masthead-actions">
+        <a class="masthead-cta" href="/aov/00-overview">Start with Chapter 0 &rarr;</a>
+        <a class="masthead-sec" href="/aov/06-glossary">Browse Glossary</a>
+      </div>
+    </section>
+
+    <section class="home-highlights" aria-label="Series highlights">
+      <div class="highlight-card">
+        <span class="hl-kicker">01 &middot; Unpacking</span>
+        <strong>34,370 Classes</strong>
+        <p>Oodle chunks unpacked and mapped from 179.8&nbsp;MB of stripped IL2CPP machine code.</p>
+      </div>
+      <div class="highlight-card">
+        <span class="hl-kicker">02 &middot; Lockstep</span>
+        <strong>66&nbsp;ms Heartbeat</strong>
+        <p>11,676 live frames rebuilt and verified against .abc replays across 84,071 events.</p>
+      </div>
+      <div class="highlight-card">
+        <span class="hl-kicker">03 &middot; Live Viewer</span>
+        <strong>60&nbsp;Hz Zero-Touch</strong>
+        <p>Read-only /proc/&lt;pid&gt;/mem streaming powering a live 956-triangle minimap.</p>
+      </div>
+    </section>
+
+    <div class="home-toc">
+      {groups.map((group, idx) => (
+        <section class="toc-section">
+          <div class="toc-section-label">
+            <span class="sidebar-num">{String(idx).padStart(2, '0')}.</span>{group.section}
+          </div>
+          <div class="toc-list">
+            {group.items.map((item) => (
+              <a class="toc-row" href={`/aov/${item.id}`}>
+                <div class="toc-row-inner">
+                  <div>
+                    <h3>{item.data.title}</h3>
+                    <p>{item.data.summary}</p>
+                  </div>
+                  <span class="toc-arrow" aria-hidden="true">&rarr;</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <footer class="home-footer">
+      <span class="footer-ornament" aria-hidden="true">&#10022;</span>
+      <p>Compiled from packet captures, memory snapshots, and reverse-engineering experiments.</p>
+    </footer>
+  </div>
+
+  <script>
+    interface Ripple {
+      x: number;
+      y: number;
+      r: number;
+      alpha: number;
+    }
+
+    const initDotGridBg = () => {
+      const canvas = document.querySelector('[data-ascii-bg]') as HTMLCanvasElement | null;
+      if (!canvas || canvas.hasAttribute('data-ascii-bound')) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      canvas.setAttribute('data-ascii-bound', '1');
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const CELL = 20;
+      const RADIUS = 135;
+      let width = 0;
+      let height = 0;
+      let mx = -999;
+      let my = -999;
+      let spotAlpha = 0;
+      let lastMoveAt = 0;
+      let rafId = 0;
+      const ripples: Ripple[] = [];
+
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      const onMove = (e: PointerEvent) => {
+        mx = e.clientX;
+        my = e.clientY;
+        lastMoveAt = performance.now();
+        spotAlpha = Math.min(1, spotAlpha + 0.25);
+      };
+
+      const onDown = (e: PointerEvent) => {
+        ripples.push({ x: e.clientX, y: e.clientY, r: 4, alpha: 0.7 });
+      };
+
+      const loop = (now: number) => {
+        ctx.clearRect(0, 0, width, height);
+
+        if (now - lastMoveAt > 120) {
+          spotAlpha *= 0.955;
+          if (spotAlpha < 0.005) spotAlpha = 0;
+        } else {
+          spotAlpha = Math.min(1, spotAlpha + 0.1);
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 6.5;
+          rp.alpha *= 0.94;
+          if (rp.alpha < 0.01) ripples.splice(i, 1);
+        }
+
+        if (spotAlpha > 0 || ripples.length > 0) {
+          const dotColor = getComputedStyle(document.documentElement).getPropertyValue('--ink-muted').trim() || '#5c574f';
+          ctx.fillStyle = dotColor;
+
+          const startCol = 0;
+          const endCol = Math.ceil(width / CELL);
+          const startRow = 0;
+          const endRow = Math.ceil(height / CELL);
+
+          for (let r = startRow; r <= endRow; r++) {
+            const gy = r * CELL;
+            for (let c = startCol; c <= endCol; c++) {
+              const gx = c * CELL;
+              let a = 0;
+              let px = gx;
+              let py = gy;
+
+              if (spotAlpha > 0) {
+                const d = Math.hypot(gx - mx, gy - my);
+                if (d < RADIUS) {
+                  a = Math.max(a, Math.pow(1 - d / RADIUS, 1.7) * 0.32 * spotAlpha);
+                }
+              }
+
+              for (const rp of ripples) {
+                const dx = gx - rp.x;
+                const dy = gy - rp.y;
+                const d = Math.hypot(dx, dy);
+                const band = Math.abs(d - rp.r);
+                if (band < 36) {
+                  const wave = (1 - band / 36) * rp.alpha;
+                  a = Math.max(a, wave * 0.34);
+                  const push = wave * 7;
+                  const ang = Math.atan2(dy || 0.01, dx || 0.01);
+                  px += Math.cos(ang) * push;
+                  py += Math.sin(ang) * push;
+                }
+              }
+
+              if (a > 0.008) {
+                ctx.globalAlpha = a;
+                ctx.beginPath();
+                ctx.arc(px, py, 1.6, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        rafId = requestAnimationFrame(loop);
+      };
+
+      resize();
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerdown', onDown, { passive: true });
+      rafId = requestAnimationFrame(loop);
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          cancelAnimationFrame(rafId);
+          window.removeEventListener('resize', resize);
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerdown', onDown);
+        },
+        { once: true }
+      );
+    };
+
+    document.addEventListener('astro:page-load', initDotGridBg);
+  </script>
+</DocLayout>

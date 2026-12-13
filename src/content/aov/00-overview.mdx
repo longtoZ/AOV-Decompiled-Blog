@@ -1,0 +1,63 @@
+---
+title: "How a 5v5 MOBA Works Under the Hood"
+section: "Introduction"
+order: 0
+summary: "What runs on your phone, what the server guards, and the real numbers behind a 5v5 match."
+status: "draft"
+sources:
+  - "JOURNEY-SUMMARY.md"
+  - "GAME_ARCHITECTURE.md"
+  - "docs/architecture/01-game-overview.md"
+---
+
+import MatchPipelineDiagram from '../../components/MatchPipelineDiagram.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+
+# How a 5v5 MOBA Works Under the Hood
+
+Picture a tense 5v5 teamfight in Arena of Valor. In a single second, you flick your thumb to dodge a stun, tap a dash skill, fire a basic attack, and slip into a river bush.
+
+To a player, it feels like your phone is watching a live video stream from a central game server. Yet sending 3D coordinates, animations, and health updates for ten heroes, dozens of lane minions, and flying projectiles 30 times every second would burn through mobile data and cause constant lag.
+
+Instead, Arena of Valor pulls off a much smarter trick: **your phone runs the entire battle simulation locally**. The server acts like a fast relay hub, collecting tiny button taps from all 10 players and broadcasting them back every **66 milliseconds** so every phone stays in **Lockstep**.
+
+<div class="stat-strip">
+  <div class="stat-cell"><span class="stat-num">11,676</span><span class="stat-lbl">Live frames rebuilt with zero gaps</span></div>
+  <div class="stat-cell"><span class="stat-num">66 ms</span><span class="stat-lbl">Lockstep tick (~15.15 frames/sec)</span></div>
+  <div class="stat-cell"><span class="stat-num">218</span><span class="stat-lbl">Heroes decoded from game tables</span></div>
+</div>
+
+<MatchPipelineDiagram />
+
+<ImagePlaceholder
+  title="5v5 Match HUD & Minimap in Action"
+  caption="Screenshot of a live 5v5 match showing the joystick, skill buttons, minimap, and health bars."
+  filename="00-match-hud.png"
+/>
+
+## Your Phone vs. The Server
+
+Understanding this split explains both how the game stays responsive on 4G data and why certain things can be observed in device memory while others cannot be cheated.
+
+Because your phone has to draw the 3D battlefield 30 to 60 times a second, it needs immediate access to every unit in **RAM**. Even when an enemy jungler disappears into **Fog of War** on the far side of the map, your phone still updates their coordinates underneath so they can reappear smoothly the moment they step within sight range.
+
+| Lives on Your Phone (RAM) | Guarded by the Server |
+| :--- | :--- |
+| All 10 hero `(X, Y, Z)` positions | Gold, XP, and damage legality |
+| The 956-triangle **Navmesh** (map walls) | **CalcuBattleHash** 33-second sync checks |
+| Millisecond skill cooldowns and charges | Match win/loss results and rank |
+| **Fog of War** visibility and grass flags | Anti-cheat and emulator/root bans |
+
+## Real Measurements, Not Guesswork
+
+Every number in this series comes from real experiments on live packet captures, unpacked game files, and replay memory recordings—including an **11,676-frame** decrypted network capture, **316** decoded **Databin** tables, and an **8,012-frame** ground-truth memory recording on `ldplayer9`. Whenever an obvious idea failed in practice, we measured exactly where and why it broke.
+
+## What You Will Learn
+
+1. **Inside the App** — How AoV hides **179.8 MB** of **IL2CPP** code inside **Oodle** chunks, and how we recovered **34,370 classes**, **316 data tables**, and **140 art bundles**.
+2. **Networking** — How **UDP** packets and **66 ms** **Lockstep** ticks keep 10 phones synced, and why `.abc` replay files match live traffic across **84,071 events**.
+3. **The Battle Engine** — How heroes spawn at **frame 54**, slide along a **956-triangle Navmesh**, track cooldowns, and calculate **Fog of War**.
+4. **Security & Anti-Cheat** — How `anogs` blocks hooks and why HP and gold are XOR-scrambled in RAM using **CrypticInt32**.
+5. **Reading Live Game State** — How `pos_stream` reads `/proc/<pid>/mem` passively at **60 Hz** (~15–40 KB/s) to power a real-time minimap (`live_view`).
+
+Let's start by opening the Android installer to see how the game's code is packed.

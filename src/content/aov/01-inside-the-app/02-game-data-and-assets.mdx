@@ -1,0 +1,45 @@
+---
+title: "Game Database & Art: Data Tables and AssetBundles"
+section: "Inside the App"
+order: 2
+summary: "How 316 binary Databin tables convert to JSON and how 140 AssetBundles hold hero portraits and map art."
+status: "draft"
+sources:
+  - "work/databin_to_json.py"
+  - "work/extract_asset_pngs.py"
+  - "outputs/game-resources/json/_index.json"
+  - "memwatch/heroes.json"
+---
+
+import DataTableDecodeDemo from '../../../components/DataTableDecodeDemo.astro';
+import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
+
+# Game Database & Art: Data Tables and AssetBundles
+
+Imagine trying to learn a board game by reading only the rulebook without ever seeing the cards, the board, or the tokens. Code tells us *how* Arena of Valor calculates movement or damage, but every real number—base health, movement speed, skill cooldown scaling, item prices, and sight distance—lives inside separate **Databin** tables and **AssetBundles**.
+
+<DataTableDecodeDemo />
+
+## Turning 316 Databin Tables into JSON
+
+Rather than shipping megabytes of slow plain text, AoV stores its configuration in compact binary `.bytes` files using Tencent's **TDR** format. Inside each file, numbers and strings sit tightly packed back-to-back with no field labels. Opening one in a text editor just looks like garbled symbols.
+
+Guessing the binary layout of hundreds of tables by hand would take months. Instead, our converter (`databin_to_json.py`) pairs `resdata-metadata.json` with a Capstone ARM64 disassembler that traces each table's exact `unpack()` function inside `libil2cpp.so`. By following the compiled machine instructions, it learns the exact field order and fixed array lengths for every table—converting all **316 Databin tables** into clean, searchable JSON.
+
+## What `hero.bytes` Revealed About Vision
+
+Decoding the master hero catalog (`Databin/Client/Actor/hero.bytes`) immediately answered a question players debate constantly: *do different heroes have different vision ranges?*
+
+Across all **218 heroes** extracted into `heroes.json`, **215 heroes share the exact same base Sight Radius (`iSightR`) of 7,000 raw units** (7 world units). Only three long-range specialists stand out as outliers at **8,000**, **9,000**, and **10,000** raw units. Every hero's config ID also maps cleanly to their name (stored in CamelCase like `DianWei`).
+
+## Unpacking 140 Unity AssetBundles
+
+Numbers alone only give you colored dots on a minimap. Hero portraits, skill icons, and the overhead map textures are packed separately inside **Unity AssetBundles**. Using `UnityPy` (`extract_asset_pngs.py`), **140 AssetBundles** (`hero_icons` and `map_scene`) unpack directly into standard PNG `Texture2D` and `Sprite` images—ready for any external match viewer.
+
+<ImagePlaceholder
+  title="Extracted Hero Portraits & Map Textures"
+  caption="Grid of unpacked hero avatar PNGs or decoded hero.bytes JSON beside the original AssetBundles."
+  filename="02-extracted-portraits.png"
+/>
+
+With both the game's code and its entire database unlocked on disk, let's see how ten phones stay synchronized over mobile data every 66 ms.

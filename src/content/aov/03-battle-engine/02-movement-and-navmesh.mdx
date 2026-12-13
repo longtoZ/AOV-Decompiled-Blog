@@ -1,0 +1,49 @@
+---
+title: "Movement, Speed Boosts, and the 956-Triangle Navmesh"
+section: "Battle Engine"
+order: 2
+summary: "How the 860-point / 956-triangle Navmesh cut out-of-map errors from 10,283 frames to 0, and how local speed buffs affect movement."
+status: "draft"
+sources:
+  - "docs/architecture/08-input-movement-and-targeting.md"
+  - "hero-movement-factors.md"
+  - "fountain-buff-trace.md"
+  - "JOURNEY-SUMMARY.md"
+---
+
+import NavmeshWallSlideDemo from '../../../components/NavmeshWallSlideDemo.astro';
+import Navmesh3DDemo from '../../../components/Navmesh3DDemo.astro';
+import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
+
+# Movement, Speed Boosts, and the 956-Triangle Navmesh
+
+When you push the joystick diagonally into a jungle wall, your hero doesn't freeze in place or walk through the trees. Instead, they smoothly **glide along the edge of the wall**.
+
+To compute that 15 times a second for dozens of units, the battle engine ignores the 3D rocks and trees drawn on screen. Underneath the art lies an invisible flat floor plan called a **Navmesh** (Navigation Mesh).
+
+## Before & After Adding the 956-Triangle Navmesh
+
+Extracting the 5v5 arena's walkable map revealed it is built from **860 corner points** connected into **956 triangles**. Whenever a hero steps toward a triangle edge with no neighbor (a wall), **wall-sliding** projects the remaining movement along that edge.
+
+| Walking Simulator Version | Out-of-Map Frames | Whole-Match Result (`ldplayer9`) |
+| :--- |---:| :--- |
+| **Pure Python (No Navmesh)** | **10,283 / 11,677** | Heroes drifted straight off the map |
+| **956-Triangle Wall-Sliding** | **0 / 11,677** | Hero 141 passed all **8,012 frames** (max error **995**, mean **592**) |
+
+<NavmeshWallSlideDemo />
+
+<Navmesh3DDemo />
+
+<ImagePlaceholder
+  title="The Real 956-Triangle 5v5 Navmesh"
+  caption="Plot of the extracted 860-point / 956-triangle walkable map mesh with hero movement paths."
+  filename="06-navmesh-map.png"
+/>
+
+## Why Speed Never Stays Constant
+
+Even with exact wall-sliding, a hero's speed changes frame by frame from local battle rules that are **never sent in network packets**:
+- **Fountain Boost (`基地加速`):** Leaving base applies a local **+5,000** speed surge directly on the client.
+- **Combat Divergence (~40s):** Slows, roots, brief skill windups, and auto-attack chasing (where tapping attack automatically steers your hero into range) override normal walking—causing offline position predictions to diverge around **40 seconds** into a match once combat begins.
+
+Next, let's look at how skills, cooldowns, and shields work in combat.

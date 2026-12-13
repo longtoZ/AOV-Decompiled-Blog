@@ -1,0 +1,701 @@
+<div class="diagram-card replay-sync-card" data-replay-sync>
+  <div class="diagram-head">
+    <div>
+      <div class="diagram-title">Interactive Replay: Match 1797077223 (Live Memory → 2D Minimap)</div>
+      <div class="diagram-sub">865 sampled frames (~10 Hz) · Navmesh, Fog of War, towers, monsters &amp; live hero stats</div>
+    </div>
+    <div class="rs-controls">
+      <button type="button" class="rs-btn" data-rs-play>Play</button>
+      <button type="button" class="rs-btn is-active" data-rs-speed="1">1x</button>
+      <button type="button" class="rs-btn" data-rs-speed="2">2x</button>
+      <button type="button" class="rs-btn" data-rs-speed="4">4x</button>
+      <button type="button" class="rs-btn is-active" data-rs-fog>Fog: Blue</button>
+    </div>
+  </div>
+
+  <div class="rs-sim-frame">
+    <canvas class="rs-canvas" width="460" height="460" data-rs-canvas></canvas>
+    <aside class="rs-sidebar" aria-label="Live hero stats">
+      <div class="rs-sb-head" data-rs-sb-head>
+        <span class="rs-sb-blue">Blue 0g</span>
+        <span class="rs-sb-red">Orange 0g</span>
+      </div>
+      <div class="rs-sb-list" data-rs-sb-list></div>
+    </aside>
+  </div>
+
+  <div class="rs-legend">
+    <span><i class="dot blue"></i>Blue</span>
+    <span><i class="dot orange"></i>Red</span>
+    <span><i class="dot dragon"></i>Dragon</span>
+    <span><i class="dot slayer"></i>Slayer</span>
+  </div>
+
+  <div class="rs-scrubber">
+    <input type="range" min="0" max="100" value="0" class="rs-range" data-rs-range />
+    <span class="rs-frame-label" data-rs-label>Frame 0 / 0</span>
+  </div>
+
+  <div class="rs-video-wrap">
+    <video
+      class="rs-video"
+      controls
+      playsinline
+      muted
+      preload="metadata"
+      data-rs-video
+      src="/videos/1797077223-replay.mp4"
+    ></video>
+    <div class="rs-video-placeholder" data-rs-placeholder>
+      <span class="rs-ph-badge">MP4 Video Placeholder</span>
+      <strong>1797077223-replay.mp4</strong>
+      <p>
+        Drop your recorded match video at
+        <code>Blogs/public/videos/1797077223-replay.mp4</code>
+        and it will appear here below the simulation.
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .replay-sync-card {
+    padding: 1.15rem 1.25rem;
+  }
+  .rs-controls {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .rs-btn {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: 5px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 1.5px 1.5px 0 var(--ink);
+    transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease;
+  }
+  .rs-btn:hover,
+  .rs-btn.is-active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .rs-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+  .rs-sim-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+    gap: 0;
+    margin-top: 0.9rem;
+    background: #0f141a;
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    overflow: hidden;
+    align-items: stretch;
+  }
+  .rs-canvas {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #0f141a;
+    display: block;
+    align-self: center;
+  }
+  .rs-legend {
+    display: flex;
+    gap: 0.85rem;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    flex-wrap: wrap;
+    margin-top: 0.45rem;
+  }
+  .rs-legend .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 0.3rem;
+  }
+  .dot.blue { background: #4fc3f7; }
+  .dot.orange { background: #ff8a65; }
+  .dot.dragon { background: #f6c445; }
+  .dot.slayer { background: #b388ff; }
+
+  .rs-sidebar {
+    background: #0f141a;
+    color: #e2e8f0;
+    border-left: 1px solid #243242;
+    padding: 0.6rem 0.7rem;
+    font-family: var(--font-sans);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .rs-sb-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.4rem;
+    border-bottom: 1px solid #243242;
+  }
+  .rs-sb-blue { color: #4fc3f7; }
+  .rs-sb-red { color: #ff8a65; }
+  .rs-sb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+  :global(.rs-hero-row) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding: 0.22rem 0.35rem;
+    border-left: 2.5px solid #4fc3f7;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 3px;
+  }
+  :global(.rs-hero-row.is-red) {
+    border-left-color: #ff8a65;
+  }
+  :global(.rs-hero-row.is-split) {
+    margin-top: 0.25rem;
+  }
+  :global(.rs-hero-info) {
+    flex: 1;
+    min-width: 0;
+  }
+  :global(.rs-hero-top) {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.71rem;
+    line-height: 1.2;
+    margin-bottom: 0.16rem;
+  }
+  :global(.rs-hero-name) {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :global(.rs-hero-meta) {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: #94a3b8;
+  }
+  :global(.rs-hp-track) {
+    height: 4px;
+    background: #1e293b;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  :global(.rs-hp-fill) {
+    height: 100%;
+    background: #34d399;
+    border-radius: 99px;
+  }
+  :global(.rs-mp-track) {
+    height: 3px;
+    background: #1e293b;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  :global(.rs-mp-fill) {
+    height: 100%;
+    background: #38bdf8;
+    border-radius: 99px;
+  }
+  :global(.rs-skills) {
+    display: flex;
+    gap: 0.2rem;
+    flex-shrink: 0;
+  }
+  :global(.rs-sk) {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    border: 1.2px solid #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: #64748b;
+  }
+  :global(.rs-sk.is-ready) {
+    border-color: #34d399;
+    color: #e2e8f0;
+  }
+  :global(.rs-sk.is-cd) {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    font-size: 0.54rem;
+  }
+
+  .rs-scrubber {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+  }
+  .rs-range {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .rs-frame-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    min-width: 115px;
+    text-align: right;
+  }
+
+  .rs-video-wrap {
+    margin-top: 0.9rem;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper-elevated);
+    border: 1.5px dashed var(--rule);
+    border-radius: 8px;
+    min-height: 200px;
+    overflow: hidden;
+  }
+  .rs-video {
+    width: 100%;
+    max-height: 460px;
+    object-fit: contain;
+    display: none;
+    background: #000;
+  }
+  .rs-video.is-ready {
+    display: block;
+  }
+  .rs-video-placeholder {
+    padding: 1.25rem;
+    text-align: center;
+    max-width: 360px;
+  }
+  .rs-video-placeholder.is-hidden {
+    display: none;
+  }
+  .rs-ph-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.18rem 0.5rem;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+  }
+  .rs-video-placeholder strong {
+    display: block;
+    font-size: 0.88rem;
+    margin-bottom: 0.35rem;
+  }
+  .rs-video-placeholder p {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 760px) {
+    .rs-sim-frame {
+      grid-template-columns: 1fr;
+    }
+    .rs-sidebar {
+      border-left: none;
+      border-top: 1px solid #243242;
+    }
+  }
+</style>
+
+<script>
+  const initReplaySync = () => {
+    document.querySelectorAll('[data-replay-sync]').forEach(async (root) => {
+      if (root.hasAttribute('data-bound')) return;
+      root.setAttribute('data-bound', '1');
+
+      const canvas = root.querySelector('[data-rs-canvas]') as HTMLCanvasElement | null;
+      const ctx = canvas?.getContext('2d');
+      const playBtn = root.querySelector('[data-rs-play]') as HTMLButtonElement | null;
+      const speedBtns = Array.from(root.querySelectorAll('[data-rs-speed]')) as HTMLButtonElement[];
+      const fogBtn = root.querySelector('[data-rs-fog]') as HTMLButtonElement | null;
+      const range = root.querySelector('[data-rs-range]') as HTMLInputElement | null;
+      const label = root.querySelector('[data-rs-label]');
+      const sbHead = root.querySelector('[data-rs-sb-head]');
+      const sbList = root.querySelector('[data-rs-sb-list]');
+      const video = root.querySelector('[data-rs-video]') as HTMLVideoElement | null;
+      const placeholder = root.querySelector('[data-rs-placeholder]');
+
+      if (!canvas || !ctx) return;
+
+      if (video) {
+        video.addEventListener('loadedmetadata', () => {
+          video.classList.add('is-ready');
+          placeholder?.classList.add('is-hidden');
+        });
+      }
+
+      let data: any = null;
+      try {
+        const res = await fetch('/replays/1797077223.json');
+        data = await res.json();
+      } catch {
+        if (label) label.textContent = 'Failed to load replay';
+        return;
+      }
+
+      const frames = data.frames || [];
+      const actors = data.actors || {};
+      const verts = data.verts || [];
+      const tris = data.tris || [];
+      if (!frames.length) return;
+
+      let idx = 0;
+      let playing = false;
+      let speed = 1;
+      let fogMode: 'blue' | 'red' | 'off' = 'blue';
+      let timer: number | null = null;
+
+      const fogCanvas = document.createElement('canvas');
+      fogCanvas.width = canvas.width;
+      fogCanvas.height = canvas.height;
+      const fogCtx = fogCanvas.getContext('2d');
+
+      const MAP_R = 56000;
+      const W = canvas.width;
+      const H = canvas.height;
+      const toPx = (x: number, z: number) => [
+        ((x + MAP_R) / (2 * MAP_R)) * (W - 24) + 12,
+        ((MAP_R - z) / (2 * MAP_R)) * (H - 24) + 12,
+      ];
+
+      if (range) {
+        range.max = String(frames.length - 1);
+        range.value = '0';
+      }
+
+      const SKILL_LABELS = ['1', '2', '3', '+', 'F'];
+
+      const renderSidebar = (fr: any) => {
+        if (!sbList || !sbHead) return;
+        const hMap = fr.h || {};
+        const cdMap = fr.cd || {};
+        const list = [...(fr.a || [])].sort((x, y) => {
+          if (x[3] !== y[3]) return x[3] - y[3];
+          const nx = (actors[String(x[0])]?.name || '').toLowerCase();
+          const ny = (actors[String(y[0])]?.name || '').toLowerCase();
+          return nx.localeCompare(ny);
+        });
+
+        let blueGold = 0;
+        let redGold = 0;
+        let seenRed = false;
+        let html = '';
+
+        for (const a of list) {
+          const [aid, _ax, _az, camp] = a;
+          const info = actors[String(aid)] || {};
+          const name = info.name || `Hero ${aid}`;
+          const vit = hMap[String(aid)] || [0, 1, 0, 1, 0, 1];
+          const [hp, maxHp, mp, maxMp, gold, lvl] = vit;
+          const pct = maxHp > 0 ? Math.max(0, Math.min(100, Math.round((hp / maxHp) * 100))) : 0;
+          const mpPct = maxMp > 0 ? Math.max(0, Math.min(100, Math.round((mp / maxMp) * 100))) : 0;
+
+          if (camp === 1) blueGold += gold;
+          else redGold += gold;
+
+          const isSplit = camp !== 1 && !seenRed;
+          if (camp !== 1) seenRed = true;
+
+          const slots = cdMap[String(aid)] || [];
+          const skHtml = SKILL_LABELS.map((lbl, i) => {
+            const s = slots[i] || [0, 0];
+            const slvl = s[0] || 0;
+            const rem = s[1] || 0;
+            if (rem > 0) return `<span class="rs-sk is-cd">${rem.toFixed(0)}</span>`;
+            if (slvl > 0) return `<span class="rs-sk is-ready">${lbl}</span>`;
+            return `<span class="rs-sk">${lbl}</span>`;
+          }).join('');
+
+          html += `
+            <div class="rs-hero-row ${camp === 1 ? '' : 'is-red'} ${isSplit ? 'is-split' : ''}">
+              <div class="rs-hero-info">
+                <div class="rs-hero-top">
+                  <span class="rs-hero-name">${name}</span>
+                  <span class="rs-hero-meta">L${lvl} ${gold}g</span>
+                </div>
+                <div class="rs-hp-track"><div class="rs-hp-fill" style="width:${pct}%"></div></div>
+                <div class="rs-mp-track"><div class="rs-mp-fill" style="width:${mpPct}%"></div></div>
+              </div>
+              <div class="rs-skills">${skHtml}</div>
+            </div>
+          `;
+        }
+
+        sbHead.innerHTML = `<span class="rs-sb-blue">Blue ${blueGold}g</span><span class="rs-sb-red">Orange ${redGold}g</span>`;
+        sbList.innerHTML = html;
+      };
+
+      const draw = () => {
+        const fr = frames[idx];
+        ctx.fillStyle = '#0f141a';
+        ctx.fillRect(0, 0, W, H);
+
+        // Navmesh floor (brightened for clarity)
+        ctx.fillStyle = '#2f4257';
+        ctx.strokeStyle = '#3f5670';
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        for (const t of tris) {
+          const a = verts[t[0]], b = verts[t[1]], c = verts[t[2]];
+          if (!a || !b || !c) continue;
+          const [ax, ay] = toPx(a[0], a[1]);
+          const [bx, by] = toPx(b[0], b[1]);
+          const [cx, cy] = toPx(c[0], c[1]);
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.lineTo(cx, cy);
+          ctx.closePath();
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        // Minions
+        for (const n of fr.n || []) {
+          const [nx, nz, camp] = n;
+          const [px, py] = toPx(nx, nz);
+          ctx.fillStyle = camp === 1 ? 'rgba(79,195,247,0.7)' : 'rgba(255,138,101,0.7)';
+          ctx.beginPath();
+          ctx.arc(px, py, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Towers (bold turret icon with battlement crown)
+        for (const t of fr.t || []) {
+          const [tx, tz, camp, hp] = t;
+          const [px, py] = toPx(tx, tz);
+          const col = camp === 1 ? '#4fc3f7' : '#ff8a65';
+          ctx.save();
+          ctx.fillStyle = col;
+          ctx.strokeStyle = '#0b0f14';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(px - 6, py + 6);
+          ctx.lineTo(px + 6, py + 6);
+          ctx.lineTo(px + 4.5, py - 1.5);
+          ctx.lineTo(px + 6, py - 6);
+          ctx.lineTo(px + 2.8, py - 6);
+          ctx.lineTo(px + 2.8, py - 3.5);
+          ctx.lineTo(px + 1.2, py - 3.5);
+          ctx.lineTo(px + 1.2, py - 6);
+          ctx.lineTo(px - 1.2, py - 6);
+          ctx.lineTo(px - 1.2, py - 3.5);
+          ctx.lineTo(px - 2.8, py - 3.5);
+          ctx.lineTo(px - 2.8, py - 6);
+          ctx.lineTo(px - 6, py - 6);
+          ctx.lineTo(px - 4.5, py - 1.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          if (hp > 0) {
+            ctx.font = '600 8px Inter, sans-serif';
+            ctx.fillStyle = 'rgba(226,232,240,0.82)';
+            ctx.fillText(`${(hp / 1000).toFixed(1)}k`, px - 9, py + 14);
+          }
+        }
+
+        // Monsters, Buffs, Dragon & Slayer icons
+        for (const m of fr.m || []) {
+          const [mx, mz, kind] = m;
+          const [px, py] = toPx(mx, mz);
+          ctx.save();
+          ctx.strokeStyle = '#0f141a';
+          ctx.lineWidth = 1.2;
+          if (kind === 'dragon') {
+            ctx.fillStyle = '#f6c445';
+            ctx.beginPath();
+            ctx.moveTo(px, py - 7);
+            ctx.lineTo(px + 6, py - 2);
+            ctx.lineTo(px + 4, py + 5);
+            ctx.lineTo(px, py + 7);
+            ctx.lineTo(px - 4, py + 5);
+            ctx.lineTo(px - 6, py - 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = '700 8px Inter, sans-serif';
+            ctx.fillStyle = '#0f141a';
+            ctx.fillText('D', px - 3, py + 3);
+          } else if (kind === 'slayer') {
+            ctx.fillStyle = '#b388ff';
+            ctx.beginPath();
+            ctx.moveTo(px - 5.5, py - 6.5);
+            ctx.lineTo(px - 2, py - 3.5);
+            ctx.lineTo(px + 2, py - 3.5);
+            ctx.lineTo(px + 5.5, py - 6.5);
+            ctx.lineTo(px + 5.5, py + 2);
+            ctx.lineTo(px, py + 6.5);
+            ctx.lineTo(px - 5.5, py + 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = '700 8px Inter, sans-serif';
+            ctx.fillStyle = '#0f141a';
+            ctx.fillText('S', px - 2.6, py + 3);
+          } else if (kind === 'blue' || kind === 'red') {
+            ctx.fillStyle = kind === 'blue' ? '#38bdf8' : '#fb7185';
+            ctx.beginPath();
+            ctx.moveTo(px, py - 4.5);
+            ctx.lineTo(px + 4.5, py);
+            ctx.lineTo(px, py + 4.5);
+            ctx.lineTo(px - 4.5, py);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(px, py - 3.5);
+            ctx.lineTo(px + 3.5, py + 3);
+            ctx.lineTo(px - 3.5, py + 3);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Fog of War overlay
+        const sightPx = (7000 / (2 * MAP_R)) * (W - 24);
+        if (fogMode !== 'off' && fogCtx) {
+          const targetCamp = fogMode === 'blue' ? 1 : 2;
+          fogCtx.globalCompositeOperation = 'source-over';
+          fogCtx.clearRect(0, 0, W, H);
+          fogCtx.fillStyle = 'rgba(8, 12, 18, 0.42)';
+          fogCtx.fillRect(0, 0, W, H);
+
+          fogCtx.globalCompositeOperation = 'destination-out';
+          const punchVision = (vx: number, vz: number, radius: number) => {
+            const [px, py] = toPx(vx, vz);
+            const g = fogCtx.createRadialGradient(px, py, radius * 0.55, px, py, radius);
+            g.addColorStop(0, 'rgba(0,0,0,1)');
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            fogCtx.fillStyle = g;
+            fogCtx.beginPath();
+            fogCtx.arc(px, py, radius, 0, Math.PI * 2);
+            fogCtx.fill();
+          };
+
+          for (const a of fr.a || []) {
+            if (a[3] === targetCamp) punchVision(a[1], a[2], sightPx);
+          }
+          for (const t of fr.t || []) {
+            if (t[2] === targetCamp) punchVision(t[0], t[1], sightPx * 1.15);
+          }
+          for (const n of fr.n || []) {
+            if (n[2] === targetCamp) punchVision(n[0], n[1], sightPx * 0.45);
+          }
+
+          ctx.drawImage(fogCanvas, 0, 0);
+        }
+
+        // Heroes + Sight circles
+        for (const a of fr.a || []) {
+          const [aid, ax, az, camp] = a;
+          const [px, py] = toPx(ax, az);
+          const info = actors[String(aid)] || {};
+
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = camp === 1 ? 'rgba(79,195,247,0.32)' : 'rgba(255,138,101,0.32)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(px, py, sightPx, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.fillStyle = camp === 1 ? '#4fc3f7' : '#ff8a65';
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0f141a';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          if (info.name) {
+            ctx.font = '600 10px Inter, sans-serif';
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillText(info.name, px + 7, py + 3);
+          }
+        }
+
+        renderSidebar(fr);
+        if (range) range.value = String(idx);
+        if (label) label.textContent = `Frame ${fr.f} (${idx + 1}/${frames.length})`;
+      };
+
+      const step = () => {
+        if (!playing) return;
+        const cur = frames[idx];
+        const nextIdx = (idx + 1) % frames.length;
+        const next = frames[nextIdx];
+        const df = next.f > cur.f ? next.f - cur.f : 6;
+        const delayMs = Math.min(1000, Math.max(16, Math.round((df * 66) / speed)));
+        idx = nextIdx;
+        draw();
+        timer = window.setTimeout(step, delayMs);
+      };
+
+      playBtn?.addEventListener('click', () => {
+        playing = !playing;
+        if (playBtn) playBtn.textContent = playing ? 'Pause' : 'Play';
+        if (playing) step();
+        else if (timer) clearTimeout(timer);
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speed = Number(btn.getAttribute('data-rs-speed') || '1');
+          speedBtns.forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+        });
+      });
+
+      fogBtn?.addEventListener('click', () => {
+        fogMode = fogMode === 'blue' ? 'red' : fogMode === 'red' ? 'off' : 'blue';
+        fogBtn.textContent =
+          fogMode === 'blue' ? 'Fog: Blue' : fogMode === 'red' ? 'Fog: Red' : 'Fog: Off';
+        fogBtn.classList.toggle('is-active', fogMode !== 'off');
+        draw();
+      });
+
+      range?.addEventListener('input', () => {
+        idx = Number(range.value);
+        draw();
+      });
+
+      draw();
+    });
+  };
+
+  document.addEventListener('astro:page-load', initReplaySync);
+</script>

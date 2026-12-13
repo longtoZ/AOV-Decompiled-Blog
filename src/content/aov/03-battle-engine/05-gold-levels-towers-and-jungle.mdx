@@ -1,0 +1,34 @@
+---
+title: "Gold, Levels, Towers, and Jungle Monsters"
+section: "Battle Engine"
+order: 5
+summary: "How ValueDataBase.get_totalValue computes Max HP dynamically and how LGameActorMgr tracks towers and jungle camps every 5 frames."
+status: "draft"
+sources:
+  - "docs/architecture/11-map-objectives-and-unit-behavior.md"
+  - "docs/architecture/13-match-gold-levels-and-equipment.md"
+  - "memwatch/POS_STREAM.md"
+  - "memwatch/README.md"
+---
+
+import StatScalingDemo from '../../../components/StatScalingDemo.astro';
+
+# Gold, Levels, Towers, and Jungle Monsters
+
+A 5v5 match is much bigger than ten heroes dueling in mid lane. Minion waves march down three lanes, defensive towers guard each side, jungle camps respawn on timers, and every hero grows from a fragile level-1 fighter into a late-game powerhouse.
+
+## How Max Health Scales Mid-Match
+
+Inside `ValuePropertyComponent`, the engine tracks **hero level** and **in-battle gold**. Yet if you look for a single fixed "Max HP" number in memory, you won't find one—because max stats are **computed dynamically**.
+
+Using `PropertySetBase` (where index `5` represents Max HP), **`ValueDataBase.get_totalValue`** combines three layers: `base + flat additions ± decreases`, multiplied by percentage ratio buffs from items, arcana, and abilities. In our live viewer, the resulting max HP is clamped to at least current HP so health bars can never exceed 100%.
+
+## Tracking Towers & Jungle Camps Every 5 Frames
+
+Because every unit on the map shares the same `LActorRoot` architecture, towers and jungle monsters (including Abyssal Dragon and Dark Slayer) live in the exact same **`LGameActorMgr`** registry as heroes.
+
+Each tower carries its unique `objid`, team camp, `(X, Z)` position, and live HP; each jungle monster carries its config ID, coordinates, and HP. Polling `LGameActorMgr` every **5 logic frames** (~330 ms) tracks map objectives right alongside the 10 heroes with almost zero extra cost.
+
+<StatScalingDemo />
+
+Now let's look at how the game protects its files, running process, and live RAM from tampering.

@@ -1,0 +1,113 @@
+<figure class="arch-fig" data-sec-radar>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 270" class="arch-svg" role="img" aria-label="Three concentric rings of AoV security">
+      <defs>
+        <pattern id="sr-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.6" />
+        </pattern>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="270" fill="url(#sr-dots)" />
+
+      <!-- Concentric Defense Rings (Left) -->
+      <g transform="translate(220, 135)">
+        <g class="sr-ring" data-ring="r1" tabindex="0">
+          <circle r="115" class="sr-c sr-c1" />
+        </g>
+        <g class="sr-ring" data-ring="r2" tabindex="0">
+          <circle r="84" class="sr-c sr-c2" />
+        </g>
+        <g class="sr-ring" data-ring="r3" tabindex="0">
+          <circle r="52" class="sr-c sr-c3" />
+        </g>
+
+        <!-- Rotating Radar Sweep -->
+        <line x1="0" y1="0" x2="112" y2="0" stroke="var(--accent)" stroke-width="1.5" opacity="0.45">
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite" />
+        </line>
+
+        <!-- Core -->
+        <circle r="24" class="sr-core" />
+        <text y="4" text-anchor="middle" class="sr-core-lbl">RAM</text>
+      </g>
+
+      <!-- Callout Labels (Right) -->
+      <g class="sr-ring" data-ring="r1" tabindex="0">
+        <line x1="335" y1="54" x2="425" y2="54" class="sr-lead" />
+        <text x="436" y="50" class="sr-title">Ring 1 &middot; On Disk</text>
+        <text x="436" y="67" class="sr-sub">Oodle libResources.so archive &amp; scrambled metadata</text>
+      </g>
+
+      <g class="sr-ring" data-ring="r2" tabindex="0">
+        <line x1="304" y1="135" x2="425" y2="135" class="sr-lead" />
+        <text x="436" y="131" class="sr-title">Ring 2 &middot; At Runtime</text>
+        <text x="436" y="148" class="sr-sub">anogs / anort watch for ptrace, Frida &amp; emulators</text>
+      </g>
+
+      <g class="sr-ring" data-ring="r3" tabindex="0">
+        <line x1="272" y1="216" x2="425" y2="216" class="sr-lead" />
+        <text x="436" y="212" class="sr-title">Ring 3 &middot; In Memory</text>
+        <text x="436" y="229" class="sr-sub">CrypticInt32 XOR-scrambles HP, gold &amp; cooldowns</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="arch-caption" data-sr-cap>
+    Hover any defense ring to see how AoV guards its files, running process, and live RAM.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .sr-ring { cursor: pointer; transition: opacity 0.18s ease; }
+  .sr-c { fill: var(--paper); stroke: var(--rule); stroke-width: 1.8; transition: stroke 0.18s ease, stroke-width 0.18s ease; }
+  .sr-c2 { fill: var(--paper-elevated); stroke: var(--callout-border); }
+  .sr-c3 { fill: var(--accent-soft); stroke: var(--accent); }
+  .sr-core { fill: var(--accent); }
+  .sr-core-lbl { fill: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; }
+  .sr-lead { stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .sr-title { fill: var(--ink); font-size: 13px; font-weight: 700; }
+  .sr-sub { fill: var(--ink-muted); font-size: 11px; }
+  .sr-ring.is-dim { opacity: 0.25; }
+  .sr-ring.is-hi .sr-c { stroke: var(--accent); stroke-width: 2.6; }
+  .sr-ring.is-hi .sr-lead { stroke: var(--accent); stroke-dasharray: none; }
+  .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; min-height: 1.4em; }
+</style>
+
+<script>
+  const DEF = 'Hover any defense ring to see how AoV guards its files, running process, and live RAM.';
+  const CAPS: Record<string, string> = {
+    r1: 'Ring 1 (On Disk): Hides libil2cpp.so inside Oodle chunks and scrambles global-metadata.dat.',
+    r2: 'Ring 2 (At Runtime): anogs and anort block ptrace debuggers, Frida hooks, and unisolated emulators.',
+    r3: 'Ring 3 (In Memory): CrypticInt32 XOR-scrambles live HP, gold, level, and cooldowns.',
+  };
+
+  const init = () => {
+    for (const fig of document.querySelectorAll('[data-sec-radar]')) {
+      if (fig.hasAttribute('data-bound')) continue;
+      fig.setAttribute('data-bound', '1');
+      const rings = fig.querySelectorAll('[data-ring]');
+      const cap = fig.querySelector('[data-sr-cap]');
+      const reset = () => {
+        rings.forEach((r) => r.classList.remove('is-dim', 'is-hi'));
+        if (cap) cap.textContent = DEF;
+      };
+      rings.forEach((r) => {
+        const id = r.getAttribute('data-ring') || '';
+        const focus = () => {
+          rings.forEach((x) => {
+            const match = x.getAttribute('data-ring') === id;
+            x.classList.toggle('is-hi', match);
+            x.classList.toggle('is-dim', !match);
+          });
+          if (cap) cap.textContent = CAPS[id] || DEF;
+        };
+        r.addEventListener('mouseenter', focus);
+        r.addEventListener('click', focus);
+      });
+      fig.addEventListener('mouseleave', reset);
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

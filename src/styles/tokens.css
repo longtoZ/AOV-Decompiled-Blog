@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+
+  /* Warm Paper Palette (Default) */
+  --paper: #f7f4ee;
+  --paper-elevated: #fbf9f5;
+  --paper-sunk: #efeae0;
+  --paper-header: rgba(247, 244, 238, 0.88);
+  --ink: #1f1d1a;
+  --ink-muted: #5c574f;
+  --rule: #e2dacd;
+
+  /* Dimmed Wine Accent */
+  --accent: #7a2e3a;
+  --accent-soft: rgba(122, 46, 58, 0.10);
+
+  /* Callouts & Code */
+  --callout-bg: #f3ecdc;
+  --callout-border: #b68938;
+  --code-bg: #f0ebe1;
+
+  /* Typography */
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Night Ink Palette */
+  --paper: #171614;
+  --paper-elevated: #1f1d1a;
+  --paper-sunk: #26231f;
+  --paper-header: rgba(23, 22, 20, 0.88);
+  --ink: #ebe5da;
+  --ink-muted: #a79e90;
+  --rule: #322e28;
+
+  --accent: #c97a86;
+  --accent-soft: rgba(201, 122, 134, 0.15);
+
+  --callout-bg: rgba(196, 152, 68, 0.10);
+  --callout-border: #c49844;
+  --code-bg: #201e1a;
+}

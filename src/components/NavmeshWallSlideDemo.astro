@@ -1,0 +1,64 @@
+<figure class="arch-fig">
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 235" class="arch-svg" role="img" aria-label="Navmesh wall sliding comparison">
+      <defs>
+        <pattern id="nm-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.65" />
+        </pattern>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="235" fill="url(#nm-dots)" />
+
+      <!-- Left Panel: Without Navmesh -->
+      <g transform="translate(20, 18)">
+        <rect x="0" y="0" width="375" height="198" rx="10" class="nm-panel" />
+        <text x="16" y="24" class="nm-head">Without Navmesh (10,283 frames off-map)</text>
+        <rect x="16" y="38" width="343" height="144" rx="6" class="nm-void" />
+        <polygon points="30,170 30,54 205,78 245,168" class="nm-walk" />
+        <line x1="205" y1="78" x2="245" y2="168" class="nm-wall" />
+        <text x="275" y="105" class="nm-lbl">Out of</text>
+        <text x="275" y="121" class="nm-lbl">Bounds</text>
+        <circle r="7.5" fill="#b84a39" stroke="#fff" stroke-width="2">
+          <animateMotion dur="2.6s" repeatCount="indefinite" path="M 95 142 L 295 85" />
+        </circle>
+      </g>
+
+      <!-- Right Panel: With 956-Triangle Wall-Sliding -->
+      <g transform="translate(425, 18)">
+        <rect x="0" y="0" width="375" height="198" rx="10" class="nm-panel nm-panel-ok" />
+        <text x="16" y="24" class="nm-head nm-head-ok">956-Triangle Navmesh (0 frames off-map)</text>
+        <rect x="16" y="38" width="343" height="144" rx="6" class="nm-void" />
+        <!-- Walkable triangles -->
+        <polygon points="30,170 30,54 140,108" class="nm-tri" />
+        <polygon points="30,54 205,78 140,108" class="nm-tri" />
+        <polygon points="140,108 205,78 245,168" class="nm-tri" />
+        <polygon points="30,170 140,108 245,168" class="nm-tri" />
+        <line x1="205" y1="78" x2="245" y2="168" class="nm-wall" />
+        <text x="275" y="105" class="nm-lbl">Jungle</text>
+        <text x="275" y="121" class="nm-lbl">Wall</text>
+        <circle r="7.5" fill="var(--accent)" stroke="#fff" stroke-width="2">
+          <animateMotion dur="2.6s" repeatCount="indefinite" path="M 95 142 L 208 102 L 236 160" />
+        </circle>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="arch-caption">
+    The 5v5 arena uses 860 points and 956 triangles so heroes glide cleanly along wall edges.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .nm-panel { fill: var(--paper); stroke: var(--rule); stroke-width: 1.4; }
+  .nm-panel-ok { stroke: var(--accent); }
+  .nm-head { font-size: 11.5px; font-weight: 700; fill: #b84a39; }
+  .nm-head-ok { fill: var(--accent); }
+  .nm-void { fill: var(--paper-sunk); }
+  .nm-walk { fill: var(--paper-elevated); stroke: var(--rule); stroke-width: 1; }
+  .nm-tri { fill: var(--accent-soft); stroke: var(--rule); stroke-width: 1; }
+  .nm-wall { stroke: var(--callout-border); stroke-width: 3; }
+  .nm-lbl { font-size: 10.5px; font-weight: 600; fill: var(--ink-muted); }
+  .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; }
+</style>

@@ -1,0 +1,105 @@
+<figure class="arch-fig" data-unpack-iso>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 310" class="arch-svg" role="img" aria-label="Isometric 3D exploded layer stack of AoV unpacking">
+      <defs>
+        <pattern id="iso-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.6" />
+        </pattern>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="310" fill="url(#iso-dots)" />
+
+      <!-- Vertical Spine -->
+      <line x1="255" y1="68" x2="255" y2="256" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="4 4" />
+
+      <!-- Layer 4 (Bottom): 21 Sliced Files -->
+      <g class="iso-layer" data-layer="l4" tabindex="0">
+        <polygon points="255,204 405,244 255,284 105,244" class="iso-plate" />
+        <line x1="405" y1="244" x2="475" y2="244" class="iso-leader" />
+        <text x="485" y="241" class="iso-title">4. 21 Sliced Files</text>
+        <text x="485" y="258" class="iso-sub">libil2cpp.so (180 MB) + global-metadata.dat (41 MB)</text>
+      </g>
+
+      <!-- Layer 3: 6 Oodle Chunks -->
+      <g class="iso-layer" data-layer="l3" tabindex="0">
+        <polygon points="255,152 405,192 255,232 105,192" class="iso-plate iso-plate-accent" />
+        <line x1="405" y1="192" x2="475" y2="192" class="iso-leader" />
+        <text x="485" y="189" class="iso-title">3. 6 Oodle Chunks</text>
+        <text x="485" y="206" class="iso-sub">unoodle expands 57 MB &rarr; 305 MB raw stream</text>
+      </g>
+
+      <!-- Layer 2: libResources.so -->
+      <g class="iso-layer" data-layer="l2" tabindex="0">
+        <polygon points="255,100 405,140 255,180 105,140" class="iso-plate" />
+        <line x1="405" y1="140" x2="475" y2="140" class="iso-leader" />
+        <text x="485" y="137" class="iso-title">2. libResources.so</text>
+        <text x="485" y="154" class="iso-sub">56.5 MB disguised .7z (custom tag 0x22)</text>
+      </g>
+
+      <!-- Layer 1 (Top): XAPK Installer -->
+      <g class="iso-layer" data-layer="l1" tabindex="0">
+        <polygon points="255,48 405,88 255,128 105,88" class="iso-plate" />
+        <line x1="405" y1="88" x2="475" y2="88" class="iso-leader" />
+        <text x="485" y="85" class="iso-title">1. XAPK Installer</text>
+        <text x="485" y="102" class="iso-sub">Base APK + gigabytes of OBB art &amp; maps</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="arch-caption" data-iso-cap>
+    Hover any isometric layer to lift it and see what sits inside AoV's packaging.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .iso-layer { cursor: pointer; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
+  .iso-plate { fill: var(--paper); fill-opacity: 0.92; stroke: var(--rule); stroke-width: 1.6; transition: stroke 0.2s ease, fill 0.2s ease; }
+  .iso-plate-accent { fill: var(--accent-soft); stroke: var(--accent); }
+  .iso-leader { stroke: var(--rule); stroke-width: 1.4; stroke-dasharray: 3 3; }
+  .iso-title { fill: var(--ink); font-size: 13px; font-weight: 700; }
+  .iso-sub { fill: var(--ink-muted); font-size: 11px; }
+  .iso-layer.is-dim { opacity: 0.28; }
+  .iso-layer.is-hi { transform: translateY(-7px); }
+  .iso-layer.is-hi .iso-plate { stroke: var(--accent); stroke-width: 2.3; }
+  .iso-layer.is-hi .iso-leader { stroke: var(--accent); stroke-dasharray: none; }
+  .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; min-height: 1.4em; }
+</style>
+
+<script>
+  const DEF = "Hover any isometric layer to lift it and see what sits inside AoV's packaging.";
+  const CAPS: Record<string, string> = {
+    l1: 'Layer 1 (XAPK): Combines the base Android app with large OBB art and map packages.',
+    l2: 'Layer 2 (libResources.so): Pretends to be a native library, but is actually a 7z archive using tag 0x22.',
+    l3: 'Layer 3 (6 Oodle Chunks): Decompressed sequentially with unoodle, expanding 57 MB to 305 MB.',
+    l4: 'Layer 4 (21 Sliced Files): Yields libil2cpp.so and global-metadata.dat, 100% verified by CRC32.',
+  };
+
+  const init = () => {
+    for (const fig of document.querySelectorAll('[data-unpack-iso]')) {
+      if (fig.hasAttribute('data-bound')) continue;
+      fig.setAttribute('data-bound', '1');
+      const layers = fig.querySelectorAll('[data-layer]');
+      const cap = fig.querySelector('[data-iso-cap]');
+      const reset = () => {
+        layers.forEach((l) => l.classList.remove('is-dim', 'is-hi'));
+        if (cap) cap.textContent = DEF;
+      };
+      layers.forEach((l) => {
+        const id = l.getAttribute('data-layer') || '';
+        const focus = () => {
+          layers.forEach((x) => {
+            x.classList.toggle('is-hi', x === l);
+            x.classList.toggle('is-dim', x !== l);
+          });
+          if (cap) cap.textContent = CAPS[id] || DEF;
+        };
+        l.addEventListener('mouseenter', focus);
+        l.addEventListener('click', focus);
+      });
+      fig.addEventListener('mouseleave', reset);
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

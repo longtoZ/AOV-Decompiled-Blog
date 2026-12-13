@@ -1,0 +1,122 @@
+<figure class="arch-fig" data-hash-funnel>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 280" class="arch-svg" role="img" aria-label="CalcuBattleHash vertical funnel prism">
+      <defs>
+        <pattern id="hf-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.6" />
+        </pattern>
+        <marker id="hf-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--ink-muted)" />
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="280" fill="url(#hf-dots)" />
+
+      <!-- Top-to-Center Funnel Lines -->
+      <path d="M 118 68 C 118 106, 360 98, 385 118" class="hf-wire" data-hf-edge="e1" />
+      <path d="M 310 68 C 310 98, 385 98, 400 118" class="hf-wire" data-hf-edge="e2" />
+      <path d="M 510 68 C 510 98, 435 98, 420 118" class="hf-wire" data-hf-edge="e3" />
+      <path d="M 702 68 C 702 106, 460 98, 435 118" class="hf-wire" data-hf-edge="e4" />
+
+      <!-- Center-to-Bottom Split Lines -->
+      <path d="M 365 178 C 310 202, 260 198, 240 214" class="hf-wire" marker-end="url(#hf-arr)" />
+      <path d="M 455 178 C 510 202, 560 198, 580 214" class="hf-wire hf-wire-warn" marker-end="url(#hf-arr)" />
+
+      <!-- Top 4 Input Pills -->
+      <g class="hf-node" data-hf="pos" tabindex="0">
+        <rect x="34" y="22" width="168" height="46" rx="23" class="node-card" />
+        <text x="118" y="49" text-anchor="middle" class="node-title">10 Hero Positions</text>
+      </g>
+      <g class="hf-node" data-hf="hp" tabindex="0">
+        <rect x="226" y="22" width="168" height="46" rx="23" class="node-card" />
+        <text x="310" y="49" text-anchor="middle" class="node-title">HP &amp; Shields</text>
+      </g>
+      <g class="hf-node" data-hf="gold" tabindex="0">
+        <rect x="426" y="22" width="168" height="46" rx="23" class="node-card" />
+        <text x="510" y="49" text-anchor="middle" class="node-title">Gold &amp; Skills</text>
+      </g>
+      <g class="hf-node" data-hf="vis" tabindex="0">
+        <rect x="618" y="22" width="168" height="46" rx="23" class="node-card" />
+        <text x="702" y="49" text-anchor="middle" class="node-title">Visibility Flags</text>
+      </g>
+
+      <!-- Central Diamond Prism -->
+      <g class="hf-node" data-hf="prism" tabindex="0">
+        <polygon points="410,104 522,148 410,192 298,148" class="hf-prism" />
+        <text x="410" y="145" text-anchor="middle" class="node-title">CalcuBattleHash</text>
+        <text x="410" y="162" text-anchor="middle" class="node-sub">82 values &middot; every 33s</text>
+      </g>
+
+      <!-- Bottom Outcomes -->
+      <g class="hf-node" data-hf="ok" tabindex="0">
+        <rect x="118" y="216" width="244" height="46" rx="8" class="node-card hf-ok" />
+        <text x="240" y="243" text-anchor="middle" class="node-title">10 / 10 Match &rarr; Keep Playing</text>
+      </g>
+      <g class="hf-node" data-hf="bad" tabindex="0">
+        <rect x="458" y="216" width="244" height="46" rx="8" class="node-card hf-bad" />
+        <text x="580" y="243" text-anchor="middle" class="node-title">Mismatch &rarr; Desync Alert</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="arch-caption" data-hf-cap>
+    Every 33 seconds, 82 match values funnel into one CalcuBattleHash fingerprint checked by the server.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .hf-wire { fill: none; stroke: var(--ink-muted); stroke-width: 1.6; opacity: 0.5; }
+  .hf-wire-warn { stroke: var(--callout-border); stroke-dasharray: 4 3; }
+  .hf-node { cursor: pointer; transition: opacity 0.18s ease; }
+  .node-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: stroke 0.18s ease; }
+  .hf-prism { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  .hf-ok { stroke: var(--accent); }
+  .hf-bad { stroke: var(--callout-border); }
+  .node-title { fill: var(--ink); font-size: 12px; font-weight: 700; }
+  .node-sub { fill: var(--ink-muted); font-size: 10px; }
+  .hf-node.is-dim { opacity: 0.25; }
+  .hf-node.is-hi .node-card, .hf-node.is-hi .hf-prism { stroke: var(--accent); stroke-width: 2.5; }
+  .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; min-height: 1.4em; }
+</style>
+
+<script>
+  const DEF = 'Every 33 seconds, 82 match values funnel into one CalcuBattleHash fingerprint checked by the server.';
+  const CAPS: Record<string, string> = {
+    pos: '10 Hero Positions: Even a 1-frame coordinate drift changes the final hash.',
+    hp: 'HP & Shields: Every point of damage and shield absorption is included in the check.',
+    gold: 'Gold & Skills: Active cooldowns, levels, and battle gold feed into the fingerprint.',
+    vis: 'Visibility Flags: All 10 phones must agree on who is spotted and who is hidden in fog.',
+    prism: 'CalcuBattleHash: Compresses all 82 numbers into one checksum every 33 seconds.',
+    ok: '10 / 10 Match: Confirms every phone simulated the exact same match.',
+    bad: 'Mismatch: Signals a desync—why partial offline simulators fail 0 / 24 checkpoints.',
+  };
+
+  const init = () => {
+    for (const fig of document.querySelectorAll('[data-hash-funnel]')) {
+      if (fig.hasAttribute('data-bound')) continue;
+      fig.setAttribute('data-bound', '1');
+      const nodes = fig.querySelectorAll('[data-hf]');
+      const cap = fig.querySelector('[data-hf-cap]');
+      const reset = () => {
+        nodes.forEach((n) => n.classList.remove('is-dim', 'is-hi'));
+        if (cap) cap.textContent = DEF;
+      };
+      nodes.forEach((n) => {
+        const id = n.getAttribute('data-hf') || '';
+        const focus = () => {
+          nodes.forEach((x) => {
+            x.classList.toggle('is-hi', x === n);
+            x.classList.toggle('is-dim', x !== n);
+          });
+          if (cap) cap.textContent = CAPS[id] || DEF;
+        };
+        n.addEventListener('mouseenter', focus);
+        n.addEventListener('click', focus);
+      });
+      fig.addEventListener('mouseleave', reset);
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

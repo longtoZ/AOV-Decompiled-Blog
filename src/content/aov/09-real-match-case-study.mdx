@@ -1,0 +1,40 @@
+---
+title: "Real Match Case Study: Replay 1797077223"
+section: "Journey & Lab"
+order: 3
+summary: "Walking through a complete 5v5 match captured at 60 Hz from live memory—heroes, cooldowns, towers, minions, Dragon, Slayer, and Fog of War."
+status: "draft"
+sources:
+  - "1797077223.jsonl"
+  - "live_view.py"
+  - "pos_stream.c"
+---
+
+import ReplaySyncDemo from '../../components/ReplaySyncDemo.astro';
+
+# Real Match Case Study: Replay `1797077223`
+
+Everything in this project comes together in one place: **taking a real 5v5 Arena of Valor match and reconstructing the entire battlefield in a standalone viewer**—without modifying a single game file or hooking a single function.
+
+Below is an interactive recording of match **`1797077223`** (`ldplayer9`, EU `1.64.1.7`), captured passively by `pos_stream` from `/proc/<pid>/mem` and slimmed to **865 sampled frames (~10 Hz)** for the browser.
+
+<ReplaySyncDemo />
+
+## What You Are Seeing on This Map
+
+### 1. All Ten Heroes & Live Combat Stats
+
+Every hero dot moves along the **956-triangle Navmesh** floor, paired with its live scoreboard row on the right:
+- **Health, Level, and Gold:** Unscrambled in real time from `CrypticInt32` values in memory, summed into the **Blue vs. Orange** team gold header.
+- **Five Skill Cooldowns (`1`, `2`, `3`, `+`, `F`):** Each circle lights up green when ready, stays dim before a skill is leveled, and counts down in seconds the moment a hero casts.
+
+### 2. Towers, Minions, Buffs, Dragon & Slayer
+
+Beyond the ten heroes, `LGameActorMgr` exposes every objective on the map:
+- **Towers:** Turret icons in Blue and Orange with live remaining HP (`9.0k`, `7.8k`, `6.5k`).
+- **Lane Minions:** Small team-colored dots marching down all three lanes and clashing in waves.
+- **Jungle & River Bosses:** Slate triangles mark normal jungle camps, blue/red diamonds mark the buff golems, and the golden **Dragon (`D`)** and purple **Slayer (`S`)** crests track the two major river objectives.
+
+### 3. Fog of War & True 1x Timing
+
+Toggle **`Fog: Blue`**, **`Fog: Red`**, or **`Fog: Off`** to see how each team's vision is built from its heroes (`7,000` raw units), standing towers, and lane minions. Playback at **`1x`** follows the exact **`66 ms` per game frame** lockstep clock.

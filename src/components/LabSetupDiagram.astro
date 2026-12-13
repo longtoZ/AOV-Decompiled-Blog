@@ -1,0 +1,156 @@
+<figure class="arch-fig" data-lab-setup>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 265" class="arch-svg" role="img" aria-label="Windows PC, WSL2 Ubuntu, and Rooted LDPlayer 9 lab setup">
+      <defs>
+        <pattern id="lab-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.6" />
+        </pattern>
+        <marker id="lab-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--ink-muted)" />
+        </marker>
+        <marker id="lab-arr-hi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="265" fill="url(#lab-dots)" />
+
+      <!-- 3 Environment Zones -->
+      <rect x="18" y="18" width="240" height="228" rx="12" class="zone-box" />
+      <text x="32" y="38" class="zone-lbl">WSL2 &middot; UBUNTU</text>
+
+      <rect x="290" y="18" width="246" height="228" rx="12" class="zone-box zone-server" />
+      <text x="304" y="38" class="zone-lbl zone-lbl-accent">WINDOWS PC</text>
+
+      <rect x="568" y="18" width="234" height="228" rx="12" class="zone-box" />
+      <text x="582" y="38" class="zone-lbl">ROOTED LDPLAYER 9</text>
+
+      <!-- Edges -->
+      <g class="arch-edge" data-edge="l1" data-nodes="n-wsl,n-win">
+        <path id="lab-p1" d="M 242 132 L 304 132" class="edge-line" marker-end="url(#lab-arr)" />
+        <circle r="3.6" class="edge-pulse"><animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#lab-p1" /></animateMotion></circle>
+      </g>
+      <g class="arch-edge" data-edge="l2" data-nodes="n-ld,n-win">
+        <path id="lab-p2" d="M 584 132 L 522 132" class="edge-line" marker-end="url(#lab-arr)" />
+        <rect x="530" y="108" width="44" height="17" rx="8" class="edge-pill" />
+        <text x="552" y="120" text-anchor="middle" class="edge-txt">ADB</text>
+        <circle r="3.6" class="edge-pulse"><animateMotion dur="1.7s" begin="0.4s" repeatCount="indefinite"><mpath href="#lab-p2" /></animateMotion></circle>
+      </g>
+
+      <!-- Nodes -->
+      <g class="arch-node" data-node="n-wsl" tabindex="0">
+        <rect x="34" y="56" width="208" height="78" rx="10" class="node-card" />
+        <text x="48" y="84" class="node-title">unoodle &amp; Android NDK</text>
+        <text x="48" y="104" class="node-sub">Unpacks Oodle &amp; builds C</text>
+      </g>
+      <g class="arch-node" data-node="n-fake" tabindex="0">
+        <rect x="34" y="150" width="208" height="78" rx="10" class="node-card" />
+        <text x="48" y="178" class="node-title">fake_actor.c</text>
+        <text x="48" y="198" class="node-sub">2s offline offset tests</text>
+      </g>
+
+      <g class="arch-node" data-node="n-win" tabindex="0">
+        <rect x="306" y="56" width="214" height="78" rx="10" class="node-card node-accent" />
+        <text x="320" y="84" class="node-title">Ghidra + GhidraMCP</text>
+        <text x="320" y="104" class="node-sub">Decompiles &amp; Capstone JSON</text>
+      </g>
+      <g class="arch-node" data-node="n-view" tabindex="0">
+        <rect x="306" y="150" width="214" height="78" rx="10" class="node-card" />
+        <text x="320" y="178" class="node-title">live_view.py</text>
+        <text x="320" y="198" class="node-sub">Real-time minimap HUD</text>
+      </g>
+
+      <g class="arch-node" data-node="n-ld" tabindex="0">
+        <rect x="584" y="56" width="202" height="78" rx="10" class="node-card" />
+        <text x="598" y="84" class="node-title">pos_stream + Game</text>
+        <text x="598" y="104" class="node-sub">/proc/&lt;pid&gt;/mem (O_RDONLY)</text>
+      </g>
+      <g class="arch-node" data-node="n-net" tabindex="0">
+        <rect x="584" y="150" width="202" height="78" rx="10" class="node-card" />
+        <text x="598" y="178" class="node-title">PCAPdroid &amp; .abc</text>
+        <text x="598" y="198" class="node-sub">Traffic &amp; replay captures</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="arch-caption" data-lab-cap>
+    Hover any environment to see how Windows, WSL2, and LDPlayer 9 work together.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .zone-box { fill: var(--paper); fill-opacity: 0.6; stroke: var(--rule); stroke-width: 1.3; stroke-dasharray: 6 5; }
+  .zone-server { fill: var(--accent-soft); fill-opacity: 0.25; stroke: var(--accent); stroke-opacity: 0.45; }
+  .zone-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; fill: var(--ink-muted); }
+  .zone-lbl-accent { fill: var(--accent); }
+  .edge-line { fill: none; stroke: var(--ink-muted); stroke-width: 1.8; opacity: 0.55; transition: opacity 0.18s ease, stroke 0.18s ease; }
+  .edge-pill { fill: var(--paper); stroke: var(--rule); stroke-width: 1; }
+  .edge-txt { font-size: 9.5px; font-weight: 600; fill: var(--ink-muted); }
+  .edge-pulse { fill: var(--accent); }
+  .arch-node { cursor: pointer; transition: opacity 0.18s ease; }
+  .node-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: stroke 0.18s ease, stroke-width 0.18s ease; }
+  .node-accent { stroke: var(--accent); }
+  .node-title { fill: var(--ink); font-size: 12px; font-weight: 700; }
+  .node-sub { fill: var(--ink-muted); font-size: 10.5px; }
+  .arch-node.is-dim, .arch-edge.is-dim { opacity: 0.22; }
+  .arch-edge.is-dim .edge-pulse { display: none; }
+  .arch-edge.is-hi .edge-line { stroke: var(--accent); stroke-width: 2.4; opacity: 1; }
+  .arch-node.is-hi .node-card { stroke: var(--accent); stroke-width: 2.2; }
+  .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; min-height: 1.4em; }
+</style>
+
+<script>
+  const DEF = 'Hover any environment to see how Windows, WSL2, and LDPlayer 9 work together.';
+  const CAPS: Record<string, string> = {
+    'n-wsl': 'WSL2: Compiles C readers with the Android NDK and runs unoodle for Oodle extraction.',
+    'n-fake': 'fake_actor.c: Simulates hero RAM in Linux so offset & CrypticInt32 tests run in 2 seconds.',
+    'n-win': 'Windows PC: Runs Ghidra + GhidraMCP for code analysis and Capstone/UnityPy for tables & art.',
+    'n-view': 'live_view.py: Renders the 60 Hz stream onto the 956-triangle Navmesh minimap.',
+    'n-ld': 'LDPlayer 9: Runs AoV replays while pos_stream reads /proc/<pid>/mem passively over ADB.',
+    'n-net': 'PCAPdroid & .abc: Captures encrypted UDP packets and stores repeatable 8,065-frame replays.',
+  };
+
+  const init = () => {
+    for (const fig of document.querySelectorAll('[data-lab-setup]')) {
+      if (fig.hasAttribute('data-bound')) continue;
+      fig.setAttribute('data-bound', '1');
+      const nodes = fig.querySelectorAll('[data-node]');
+      const edges = fig.querySelectorAll('[data-edge]');
+      const cap = fig.querySelector('[data-lab-cap]');
+      const reset = () => {
+        nodes.forEach((n) => n.classList.remove('is-dim', 'is-hi'));
+        edges.forEach((e) => {
+          e.classList.remove('is-dim', 'is-hi');
+          e.querySelector('.edge-line')?.setAttribute('marker-end', 'url(#lab-arr)');
+        });
+        if (cap) cap.textContent = DEF;
+      };
+      nodes.forEach((n) => {
+        const id = n.getAttribute('data-node') || '';
+        const focus = () => {
+          const conn = new Set([id]);
+          edges.forEach((e) => {
+            const pair = (e.getAttribute('data-nodes') || '').split(',');
+            const hit = pair.includes(id);
+            e.classList.toggle('is-hi', hit);
+            e.classList.toggle('is-dim', !hit);
+            e.querySelector('.edge-line')?.setAttribute('marker-end', hit ? 'url(#lab-arr-hi)' : 'url(#lab-arr)');
+            if (hit) pair.forEach((x) => conn.add(x));
+          });
+          nodes.forEach((x) => {
+            const xid = x.getAttribute('data-node') || '';
+            x.classList.toggle('is-hi', xid === id);
+            x.classList.toggle('is-dim', !conn.has(xid));
+          });
+          if (cap) cap.textContent = CAPS[id] || DEF;
+        };
+        n.addEventListener('mouseenter', focus);
+        n.addEventListener('click', focus);
+      });
+      fig.addEventListener('mouseleave', reset);
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

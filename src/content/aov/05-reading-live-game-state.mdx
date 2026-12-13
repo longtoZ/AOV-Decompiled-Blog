@@ -1,0 +1,52 @@
+---
+title: "Reading Live Match State Safely"
+section: "Live Viewer"
+order: 5
+summary: "How pos_stream reads /proc/<pid>/mem at 60 Hz (~15–40 KB/s) with zero hooks, and why offline emulation hit a wall."
+status: "draft"
+sources:
+  - "memwatch/POS_STREAM.md"
+  - "memwatch/README.md"
+  - "JOURNEY-SUMMARY.md"
+---
+
+import LiveStreamFlowDiagram from '../../components/LiveStreamFlowDiagram.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+
+# Reading Live Match State Safely
+
+Injecting hooks triggers anti-cheat bans, and rebuilding the entire battle engine offline hits a wall. The cleanest way to observe a live match or replay is **passive, read-only memory streaming**.
+
+<div class="stat-strip">
+  <div class="stat-cell"><span class="stat-num">60 Hz</span><span class="stat-lbl">Read-only polling (~4,000 preads/s)</span></div>
+  <div class="stat-cell"><span class="stat-num">15–40 KB/s</span><span class="stat-lbl">Full stream (11 KB/s positions-only)</span></div>
+  <div class="stat-cell"><span class="stat-num">0.4 s</span><span class="stat-lbl">Structural frame counter lock</span></div>
+  <div class="stat-cell"><span class="stat-num">0</span><span class="stat-lbl">Hooks, injections, or writes</span></div>
+</div>
+
+> **Why the obvious approach didn't work:** Three standalone offline paths hit hard walls—our pure-Python rewrite lacked full combat logic, Unicorn ARM64 walking took **~850 lines** and **8–10 minutes per match**, and QEMU booted `libil2cpp.so` (`88` assemblies in **2.2 s**) but crashed creating battle managers without Unity's `libunity.so` runtime. Letting the real game run the match while reading RAM passively is 100% accurate.
+
+## Zero-Touch Streaming (`pos_stream` → `live_view.py`)
+
+On a rooted Android emulator, **`pos_stream`** opens `/proc/<pid>/mem` strictly read-only (`O_RDONLY` + `pread`). It never pauses, hooks, or writes a single byte to the game process.
+
+At match start, `--auto` scans once (~4–6 s, or **0.4 s** structurally via actor back-pointers) for the 10 consecutive hero `LActorRoot` objects and locks onto the frame counter—automatically recovering if the game recycles an object mid-match. Reading vitals and cooldowns adds only **~6 extra `pread` calls** per hero per frame (~4,000/s at **60 Hz**), streaming compact JSONL lines over ADB or TCP:
+
+- **Hero Positions (`~11 KB/s`):** All 10 heroes' exact `(X, Y, Z)` coordinates every frame.
+- **Full Match State (`~15–40 KB/s`):** Unscrambled HP, max HP, shields, mana, gold, level, 5 `SkillSlot` timers, plus tower and jungle monster positions and HP every 5 logic frames.
+
+```json
+{"k":"f","s":1,"f":1234,"a":[[1073807383,178,141,12450,0,-8320]]}
+```
+
+<LiveStreamFlowDiagram />
+
+On PC, **`live_view.py`** renders those updates on the 956-triangle **Navmesh** with `iSightR` sight circles, spotted alerts, HP/mana/shield bars, radial cooldown rings, and a collapsible event log—regression-tested offline in WSL using `fake_actor.c`.
+
+<ImagePlaceholder
+  title="live_view.py Running Side-by-Side With LDPlayer 9"
+  caption="Screenshot of the live minimap, HP/mana bars, sight circles, and radial cooldown rings next to the running game."
+  filename="11-live-view-side-by-side.png"
+/>
+
+Need a quick refresher on any term from this series? Check the plain-English **Glossary** next.

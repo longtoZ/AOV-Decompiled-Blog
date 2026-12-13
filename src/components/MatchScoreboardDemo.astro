@@ -1,0 +1,315 @@
+---
+const heroes = [
+  {
+    hero: 'Hero 141',
+    pid: 178,
+    samples: 357,
+    maxErr: 995,
+    meanErr: 592,
+    status: 'PASS',
+    tone: 'pass',
+    note: 'No items, no buffs, unobstructed path. Matched ground truth across all 357 samples (under the 1,000-unit tolerance), proving 66 ms timing, direction encoding, and SpawnPointN wiring.',
+  },
+  {
+    hero: 'Hero 169',
+    pid: 171,
+    samples: 296,
+    maxErr: 1290,
+    meanErr: 1009,
+    status: 'Borderline',
+    tone: 'warn',
+    note: 'Missed the 1,000-unit mark by just 290 units—driven by the early fountain speed buff (基地加速) decaying after leaving the home region.',
+  },
+  {
+    hero: 'Hero 116',
+    pid: 120,
+    samples: 720,
+    maxErr: 6143,
+    meanErr: 991,
+    status: 'Close',
+    tone: 'warn',
+    note: 'Mean error stayed under 1,000, but first drifted at frame 592 when attack-move chasing (continuous cmd 10 = 1) depended on target positions absent from packets.',
+  },
+  {
+    hero: 'Hero 515',
+    pid: 565,
+    samples: 368,
+    maxErr: 9906,
+    meanErr: 5912,
+    status: 'Open',
+    tone: 'fail',
+    note: 'Early-game fountain buff timing and mid-game combat interactions pushed max error to nearly 10,000 raw units.',
+  },
+  {
+    hero: 'Hero 108',
+    pid: 841,
+    samples: 343,
+    maxErr: 12194,
+    meanErr: 3818,
+    status: 'Open',
+    tone: 'fail',
+    note: 'Frame-54 memory reads initially caught a stale actor object; fixing SpawnPointN aligned the start, but combat bursts still caused mid-game drift.',
+  },
+  {
+    hero: 'Hero 129',
+    pid: 977,
+    samples: 2889,
+    maxErr: 35904,
+    meanErr: 18624,
+    status: 'Open',
+    tone: 'fail',
+    note: 'First drifted at frame 211. Showed discrete speed-burst ladders (+49 / +71 / +91 / +107 / +119) from passives and auras not visible in skill packets.',
+  },
+  {
+    hero: 'Hero 184',
+    pid: 360,
+    samples: 2797,
+    maxErr: 46852,
+    meanErr: 28095,
+    status: 'Open',
+    tone: 'fail',
+    note: 'First drifted at frame 560. Heavy teamfight involvement compounded small per-frame speed differences over thousands of ticks.',
+  },
+  {
+    hero: 'Hero 163',
+    pid: 168,
+    samples: 4267,
+    maxErr: 94517,
+    meanErr: 47933,
+    status: 'Open',
+    tone: 'fail',
+    note: 'Most-sampled hero (4,267 samples), first drifting at frame 688. Snowballed to 94,517 raw units—the clearest proof that combat passives cannot be guessed from packets alone.',
+  },
+  {
+    hero: 'Hero 109',
+    pid: 513,
+    samples: 0,
+    maxErr: 0,
+    meanErr: 0,
+    status: 'No samples',
+    tone: 'muted',
+    note: 'No mem_watch truth samples captured for this actor during the 8,012-frame recording.',
+  },
+  {
+    hero: 'Hero 112',
+    pid: 149,
+    samples: 0,
+    maxErr: 0,
+    meanErr: 0,
+    status: 'No samples',
+    tone: 'muted',
+    note: 'No mem_watch truth samples captured for this actor during the 8,012-frame recording.',
+  },
+];
+---
+
+<div class="diagram-card scoreboard-card" data-scoreboard-demo>
+  <div class="diagram-head">
+    <div>
+      <div class="diagram-title">Match 1796738833 — 10-Hero Parity Scoreboard</div>
+      <div class="diagram-sub">8,012 frames · 12,037 truth samples · 1,000-unit tolerance (hover or tap a row)</div>
+    </div>
+  </div>
+
+  <div class="sb-grid">
+    {heroes.map((h, i) => {
+      const pct = h.maxErr > 0 ? Math.max(3, Math.min(100, Math.round((Math.log10(h.maxErr) / Math.log10(95000)) * 100))) : 0;
+      return (
+        <button
+          type="button"
+          class:list={['sb-row', `tone-${h.tone}`, { 'is-selected': i === 0 }]}
+          data-sb-row
+          data-hero={h.hero}
+          data-pid={h.pid}
+          data-samples={h.samples}
+          data-max={h.maxErr.toLocaleString()}
+          data-mean={h.meanErr.toLocaleString()}
+          data-status={h.status}
+          data-note={h.note}
+        >
+          <span class="sb-hero">{h.hero}</span>
+          <span class="sb-bar-wrap">
+            <span class="sb-bar" style={`width: ${pct}%`}></span>
+          </span>
+          <span class="sb-err">{h.samples > 0 ? `${h.maxErr.toLocaleString()} raw` : '—'}</span>
+          <span class={`sb-badge tone-${h.tone}`}>{h.status}</span>
+        </button>
+      );
+    })}
+  </div>
+
+  <div class="sb-detail" data-sb-detail>
+    <div class="sb-detail-head">
+      <strong data-sb-title>Hero 141 (pid 178)</strong>
+      <span class="sb-detail-meta" data-sb-meta>357 samples · Max 995 · Mean 592</span>
+    </div>
+    <p class="sb-detail-note" data-sb-note>{heroes[0].note}</p>
+  </div>
+</div>
+
+<style>
+  .scoreboard-card {
+    padding: 1.15rem 1.25rem;
+  }
+  .sb-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.85rem;
+  }
+  .sb-row {
+    display: grid;
+    grid-template-columns: 78px 1fr 84px 86px;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    text-align: left;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.42rem 0.65rem;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--ink);
+    transition: border-color 0.14s ease, transform 0.12s ease, background-color 0.14s ease;
+  }
+  .sb-row:hover,
+  .sb-row.is-selected {
+    border-color: var(--accent);
+    background: var(--paper-elevated);
+    transform: translateX(2px);
+  }
+  .sb-hero {
+    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+  .sb-bar-wrap {
+    height: 7px;
+    background: var(--rule);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .sb-bar {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent);
+  }
+  .sb-row.tone-pass .sb-bar {
+    background: #2f7d4c;
+  }
+  .sb-row.tone-warn .sb-bar {
+    background: #b87a1e;
+  }
+  .sb-err {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    text-align: right;
+  }
+  .sb-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: center;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+  }
+  .sb-badge.tone-pass {
+    background: rgba(47, 125, 76, 0.14);
+    color: #2f7d4c;
+    border-color: rgba(47, 125, 76, 0.35);
+  }
+  .sb-badge.tone-warn {
+    background: rgba(184, 122, 30, 0.14);
+    color: #9a6312;
+    border-color: rgba(184, 122, 30, 0.35);
+  }
+  .sb-badge.tone-fail {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .sb-badge.tone-muted {
+    color: var(--ink-muted);
+  }
+  .sb-detail {
+    margin-top: 0.85rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--paper-elevated);
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .sb-detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+    font-size: 0.86rem;
+  }
+  .sb-detail-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+  .sb-detail-note {
+    margin: 0;
+    font-size: 0.83rem;
+    line-height: 1.48;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 600px) {
+    .sb-row {
+      grid-template-columns: 70px 1fr 72px;
+    }
+    .sb-badge {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const initScoreboards = () => {
+    document.querySelectorAll('[data-scoreboard-demo]').forEach((root) => {
+      if (root.hasAttribute('data-bound')) return;
+      root.setAttribute('data-bound', '1');
+
+      const rows = Array.from(root.querySelectorAll('[data-sb-row]'));
+      const titleEl = root.querySelector('[data-sb-title]');
+      const metaEl = root.querySelector('[data-sb-meta]');
+      const noteEl = root.querySelector('[data-sb-note]');
+
+      const selectRow = (row: Element) => {
+        rows.forEach((r) => r.classList.remove('is-selected'));
+        row.classList.add('is-selected');
+        const hero = row.getAttribute('data-hero') || '';
+        const pid = row.getAttribute('data-pid') || '';
+        const samples = row.getAttribute('data-samples') || '0';
+        const max = row.getAttribute('data-max') || '0';
+        const mean = row.getAttribute('data-mean') || '0';
+        const note = row.getAttribute('data-note') || '';
+
+        if (titleEl) titleEl.textContent = `${hero} (pid ${pid})`;
+        if (metaEl) {
+          metaEl.textContent =
+            samples === '0'
+              ? '0 truth samples captured'
+              : `${samples} samples · Max ${max} · Mean ${mean}`;
+        }
+        if (noteEl) noteEl.textContent = note;
+      };
+
+      rows.forEach((row) => {
+        row.addEventListener('mouseenter', () => selectRow(row));
+        row.addEventListener('click', () => selectRow(row));
+      });
+    });
+  };
+
+  document.addEventListener('astro:page-load', initScoreboards);
+</script>

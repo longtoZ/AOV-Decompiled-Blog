@@ -1,0 +1,47 @@
+---
+title: "Match Lifecycle & The Actor-Component Model"
+section: "Battle Engine"
+order: 1
+summary: "How matches boot, why heroes spawn with components at frame 54, and why static dump.cs offsets differ by 0x10."
+status: "draft"
+sources:
+  - "docs/architecture/06-match-lifecycle.md"
+  - "docs/architecture/07-characters-and-units.md"
+  - "memwatch/README.md"
+---
+
+import ActorAnatomyDiagram from '../../../components/ActorAnatomyDiagram.astro';
+
+# Match Lifecycle & The Actor-Component Model
+
+When all 10 players hit 100% on the loading screen, the battle engine (`NucleusDrive.Logic`) steps in to build the 5v5 world. Looking inside live memory during those opening seconds reveals a two-stage choreography.
+
+First, `LMobaGame` and `LMainBattleLogic` initialize the core battle managers: the match timer (`LTimerMgr`), the deterministic random generator (`LFrameRandom`), and **`LGameActorMgr`**, the master registry of every unit in the match.
+
+During the loading screen (**Frame 0**), all 10 hero objects already exist in RAM with consecutive `objid` values (for example `1073807383..1073807392`), yet they are **empty shells**—their health and skill modules are still `null`. Then at **Frame 54**, all 10 heroes finish spawning inside their bases with every component attached, ready for the first movement command.
+
+<ActorAnatomyDiagram />
+
+## The Snap-On Blueprint
+
+Rather than writing separate systems for heroes, towers, minions, and jungle monsters, the engine uses an **Actor-Component** design. Every unit is a standard container (**`LActorRoot`**) with specialized parts snapped on:
+
+- **`LGameActorMgr`:** Master registry tracking every active unit on the map, including towers and jungle camps.
+- **`LActorRoot`:** The unit container holding `objid`, player ID (`+0x5c`), hero config ID, team camp, and live `(X, Y, Z)` coordinates.
+- **`ValuePropertyComponent`:** Stores live HP, max HP, mana/energy, shields, level, and battle gold.
+- **`LSkillComponent`:** Holds the hero's 5 `SkillSlot` timers, levels, and skill charges.
+
+```csharp
+class LActorRoot {
+    public int objId;                        // Unique unit ID
+    public Vector3 position;                 // Live (X, Y, Z)
+    public ValuePropertyComponent vitals;    // HP, mana, gold, level
+    public LSkillComponent skills;           // 5 active skill slots
+}
+```
+
+## A Real Discovery: Static vs. Runtime Offsets
+
+Early on, reading those components from memory returned garbage until we checked the compiled native getters in `libil2cpp.so`. Static class dumps (`Project.Plugins_d.cs`) list most fields **`0x10` bytes shorter** than their true runtime locations on `LActorRoot` and `ValuePropertyComponent` (while `SkillSlot` and array headers match the dump). Re-deriving every offset straight from native getters fixed every memory read.
+
+Next, let's see how the engine moves heroes across the map without letting them walk through walls.

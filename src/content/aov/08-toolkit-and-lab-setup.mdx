@@ -1,0 +1,66 @@
+---
+title: "Toolkit, Lab Setup, & Open Questions"
+section: "Journey & Lab"
+order: 2
+summary: "A behind-the-scenes tour of the Windows, WSL2, and Android tools that powered the five-week investigation—and what remains unsolved."
+status: "draft"
+sources:
+  - "JOURNEY-SUMMARY.md"
+  - "memwatch/README.md"
+  - "memwatch/POS_STREAM.md"
+---
+
+import LabSetupDiagram from '../../components/LabSetupDiagram.astro';
+
+# Toolkit, Lab Setup, & Open Questions
+
+People often imagine reverse engineering happens inside a movie-style terminal full of scrolling green assembly. In reality, our entire five-week investigation ran on a single Windows laptop using a practical mix of **Windows**, **WSL2 (Ubuntu)**, and a rooted **LDPlayer 9** Android emulator.
+
+Every tool in the stack earned its spot because of one strict rule: **no intrusive hooks, fast offline iteration, and repeatable tests**.
+
+<LabSetupDiagram />
+
+## The Desk Tour: How Each Tool Fit Together
+
+### 1. Opening the Box (`unoodle`, `Capstone`, & `UnityPy`)
+
+The first job was turning proprietary game files into standard formats any Python script could read.
+
+Standard archive tools choked on AoV's `0x22` compression tag inside `libResources.so`, so **`unoodle`** (from `oozextract`) became our first essential utility—decompressing all **6 Oodle Leviathan chunks** into **305 MB** of clean binaries. Later, when we needed to decode **316 binary Databin tables** without writing 316 parsers by hand, Python's **`Capstone`** disassembler let us trace each table's compiled ARM64 `unpack()` routine directly inside `libil2cpp.so` and emit clean JSON automatically. Finally, **`UnityPy`** unpacked **140 AssetBundles** into standard PNG hero icons and map textures.
+
+### 2. Reading a 180 MB Binary Without Losing Your Mind (`Ghidra` + `GhidraMCP`)
+
+A **179.8 MB** compiled C++ binary contains hundreds of thousands of functions. Even with recovered names from our **Hybrid Static Dump**, clicking through **Ghidra** manually for hours is exhausting.
+
+Connecting **Ghidra** to an AI assistant through **`GhidraMCP`** changed the pace completely. Instead of scrolling blindly, we could import the recovered symbol names once and ask targeted questions—decompiling `CalcuBattleHash`, tracing `ValuePropertyComponent` getters, or checking `LGameActorMgr` lists in minutes while keeping every change saved inside one Ghidra project.
+
+### 3. Listening Without Touching (`PCAPdroid`, `Wireshark`, & `.abc` Replays)
+
+To study the network protocol, **`PCAPdroid`** captured encrypted **UDP** and **TCP** traffic right on the emulator while **`Wireshark`** inspected the raw flows. The best time-saver, however, was discovering that saved **`.abc` / `.abch` replay files** store the exact same **66 ms** command batches as live matches. Replaying one **8,065-frame** `.abc` file (`1796738833`) inside `ldplayer9` gave us an endless, deterministic test match without ever queuing into a live server.
+
+### 4. Building & Testing C Readers on Windows (`LDPlayer 9`, `ADB`, `NDK`, & WSL2)
+
+Because **Frida** and runtime injectors triggered bans, our live reader **`pos_stream`** was written in plain C and compiled with the **Android NDK** (`ndk-build`) to run as a standalone executable pushed via **`ADB`** onto rooted **LDPlayer 9**.
+
+Even then, booting an emulator and loading a replay every time we tweaked a memory offset would have been painfully slow. Our favorite sanity-saving trick was **`fake_actor.c`** inside **WSL2**: a tiny synthetic C program that builds two fake heroes in Linux RAM with the exact same byte offsets, **`CrypticInt32`** XOR masking, and `SkillSlot` timers as the real game. In two seconds—with no phone or emulator running—we could verify **3,200 / 3,600 HP**, **900 / 1,000 mana**, **300 gold**, and ticking cooldowns before touching a real match.
+
+| Stage | Tools Used | Role in the Lab |
+| :--- | :--- | :--- |
+| **Unpacking** | `unoodle` (`oozextract`), `UnityPy` | Decompressed **6 Oodle chunks** &amp; unpacked **140 AssetBundles** |
+| **Code &amp; Tables** | `Ghidra` + `GhidraMCP`, `Capstone` | Decompiled `libil2cpp.so` &amp; decoded **316 Databin** tables |
+| **Network** | `PCAPdroid`, `Wireshark`, `.abc` files | Captured **UDP** traffic &amp; verified **84,071** replay events |
+| **Live Stream** | Rooted `LDPlayer 9`, `ADB`, Android NDK | Built &amp; ran `pos_stream` via `/proc/<pid>/mem` (`O_RDONLY`) |
+| **Fast Testing** | WSL2 (`fake_actor.c` + `live_view.py`) | Regression-tested `CrypticInt32` &amp; HUD parsing in 2 seconds |
+
+## Honest Limits & Open Questions
+
+A reverse-engineering log is only as trustworthy as its list of unsolved pieces. Four clear limits remain at the end of our five-week run:
+
+- **Live Online Matches:** `--auto` actor and roster discovery was verified end-to-end on replays and synthetic fixtures, but has not yet been observed inside a live ranked match.
+- **Full Fog of War Semantics:** `live_view.py` draws each hero's base `iSightR` circle (`7,000` raw units for most heroes). It does not yet model live sight buffs (`+0x7c`), terrain wall occlusion, grass stealth, or vision from minions, towers, and wards.
+- **Where Arcana &amp; Gear Load:** Checking `BEGINLOAD` proved `SymbolID[30]` and `HeroEquipList[6]` are all zeros in the match-start packet, leaving their exact loading path open.
+- **Cross-Property Stat Calculators:** `ValueDataBase.get_totalValue` in `pos_stream` handles base stats, flat additions/decreases, and ratio multipliers, omitting rare cross-property converters (`propertyTypeChangeByOtherPropertyMap`).
+
+> **Research Note:** Every memory tool built in this project (`mem_watch` and `pos_stream`) is strictly read-only (`O_RDONLY` + `pread`). None of them attach debuggers, inject code, or modify the game—they were created solely on local replays and synthetic fixtures to understand how a modern mobile MOBA works.
+
+If you ever want a quick refresher on any technical term from this series, check the plain-English **Glossary** next.

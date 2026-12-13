@@ -1,0 +1,399 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import type { NavGroup } from '../lib/nav';
+
+interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  currentId?: string;
+  groups?: NavGroup[];
+  headings?: HeadingItem[];
+}
+
+const { title, currentId, groups = [], headings = [] } = Astro.props;
+const isArticle = groups.length > 0;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | AoV Reverse Engineering</title>
+    <ClientRouter />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        const applyTheme = () => {
+          const saved = localStorage.getItem('aov-theme');
+          document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
+        };
+        applyTheme();
+        document.addEventListener('astro:after-swap', applyTheme);
+      })();
+    </script>
+  </head>
+  <body>
+    {isArticle && <div class="reading-progress" data-reading-progress aria-hidden="true"></div>}
+
+    <header class="site-header">
+      <div class="header-left">
+        {isArticle && (
+          <button
+            type="button"
+            class="sidebar-toggle"
+            data-sidebar-toggle
+            aria-label="Toggle chapters sidebar"
+            title="Toggle chapters"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <rect x="2" y="2.5" width="12" height="11" rx="2" />
+              <line x1="6" y1="2.5" x2="6" y2="13.5" />
+            </svg>
+            <span>Chapters</span>
+          </button>
+        )}
+        <a class="site-brand" href="/">AoV Reverse Engineering</a>
+      </div>
+      <div class="header-right">
+        <span class="site-tag">Field notes on how a 5v5 MOBA works</span>
+        <button type="button" class="theme-toggle" data-search-open aria-label="Search chapters">
+          Search
+        </button>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle paper theme">
+          Night Ink
+        </button>
+      </div>
+    </header>
+
+    <div class="search-modal" data-search-modal hidden>
+      <div class="search-backdrop" data-search-close></div>
+      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search documentation">
+        <div class="search-input-row">
+          <input type="search" class="search-input" data-search-input placeholder="Search chapters, terms (e.g. Oodle, Lockstep, Navmesh)..." />
+          <button type="button" class="search-esc" data-search-close>Esc</button>
+        </div>
+        <div class="search-results" data-search-results></div>
+      </div>
+    </div>
+
+    {isArticle ? (
+      <div class="doc-shell" data-doc-shell>
+        <aside class="sidebar" aria-label="Chapters">
+          {groups.map((group, idx) => (
+            <details open class="sidebar-group">
+              <summary class="sidebar-summary">
+                <span><span class="sidebar-num">{String(idx).padStart(2, '0')}.</span>{group.section}</span>
+                <svg class="sidebar-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 4.5 L6 7.5 L9 4.5" />
+                </svg>
+              </summary>
+              <ul class="sidebar-list">
+                {group.items.map((item) => (
+                  <li>
+                    <a
+                      href={`/aov/${item.id}`}
+                      class:list={['sidebar-link', { 'is-active': item.id === currentId }]}
+                    >
+                      {item.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </aside>
+
+        <main class="article-wrap">
+          <slot />
+        </main>
+
+        <aside class="toc-rail" aria-label="On this page">
+          {headings.length > 0 && (
+            <div class="toc-rail-inner">
+              <p class="toc-rail-title">On this page</p>
+              <ul class="toc-rail-list">
+                {headings.map((h) => (
+                  <li>
+                    <a
+                      href={`#${h.slug}`}
+                      data-toc-link={h.slug}
+                      class:list={['toc-rail-link', { 'is-sub': h.depth === 3 }]}
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      </div>
+    ) : (
+      <main>
+        <slot />
+      </main>
+    )}
+
+    <script>
+      import { initJargonTooltips } from '../lib/jargon';
+
+      let scrollCleanup: (() => void) | null = null;
+      let observerCleanup: (() => void) | null = null;
+
+      const normalizePath = (p: string) => p.replace(/\/+$/, '') || '/';
+
+      const syncSidebarActive = (instant: boolean) => {
+        const sidebar = document.querySelector('.sidebar') as HTMLElement | null;
+        if (!sidebar) return;
+
+        const currentPath = normalizePath(window.location.pathname);
+        const links = Array.from(sidebar.querySelectorAll('.sidebar-link')) as HTMLAnchorElement[];
+        let activeLink: HTMLElement | null = null;
+
+        for (const link of links) {
+          const linkPath = normalizePath(new URL(link.href, window.location.origin).pathname);
+          const isMatch = linkPath === currentPath;
+          link.classList.toggle('is-active', isMatch);
+          if (isMatch) activeLink = link;
+        }
+
+        if (activeLink) {
+          const group = activeLink.closest('details.sidebar-group') as HTMLDetailsElement | null;
+          if (group) group.open = true;
+
+          const sbRect = sidebar.getBoundingClientRect();
+          const linkRect = activeLink.getBoundingClientRect();
+          const targetTop =
+            sidebar.scrollTop +
+            (linkRect.top - sbRect.top) -
+            sidebar.clientHeight / 2 +
+            linkRect.height / 2;
+
+          sidebar.scrollTo({
+            top: Math.max(0, targetTop),
+            behavior: instant ? 'auto' : 'smooth',
+          });
+        }
+      };
+
+      const initLayout = () => {
+        scrollCleanup?.();
+        observerCleanup?.();
+        scrollCleanup = null;
+        observerCleanup = null;
+
+        const btn = document.querySelector('[data-theme-toggle]');
+        const syncLabel = () => {
+          const isDark = document.documentElement.dataset.theme === 'dark';
+          if (btn) btn.textContent = isDark ? 'Warm Paper' : 'Night Ink';
+        };
+        syncLabel();
+
+        if (btn && !btn.hasAttribute('data-bound')) {
+          btn.setAttribute('data-bound', '1');
+          btn.addEventListener('click', () => {
+            const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.dataset.theme = next;
+            localStorage.setItem('aov-theme', next);
+            syncLabel();
+          });
+        }
+
+        const shell = document.querySelector('[data-doc-shell]') as HTMLElement | null;
+        const sbToggle = document.querySelector('[data-sidebar-toggle]');
+        if (shell) {
+          const savedSb = localStorage.getItem('aov-sidebar');
+          if (savedSb === 'collapsed') shell.dataset.sidebarCollapsed = 'true';
+        }
+        requestAnimationFrame(() => syncSidebarActive(false));
+        if (shell && sbToggle && !sbToggle.hasAttribute('data-bound')) {
+          sbToggle.setAttribute('data-bound', '1');
+          sbToggle.addEventListener('click', () => {
+            const isCollapsed = shell.dataset.sidebarCollapsed === 'true';
+            if (isCollapsed) {
+              delete shell.dataset.sidebarCollapsed;
+              localStorage.setItem('aov-sidebar', 'open');
+            } else {
+              shell.dataset.sidebarCollapsed = 'true';
+              localStorage.setItem('aov-sidebar', 'collapsed');
+            }
+          });
+        }
+
+        const bar = document.querySelector('[data-reading-progress]') as HTMLElement | null;
+        if (bar) {
+          const updateBar = () => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+            bar.style.width = `${pct}%`;
+          };
+          window.addEventListener('scroll', updateBar, { passive: true });
+          updateBar();
+          scrollCleanup = () => window.removeEventListener('scroll', updateBar);
+        }
+
+        const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0) {
+          const targets = tocLinks
+            .map((link) => {
+              const slug = link.getAttribute('data-toc-link');
+              return slug ? document.getElementById(slug) : null;
+            })
+            .filter((el): el is HTMLElement => el !== null);
+
+          const setActive = (slug: string) => {
+            tocLinks.forEach((link) => {
+              link.classList.toggle('is-active', link.getAttribute('data-toc-link') === slug);
+            });
+          };
+
+          if (targets[0]) setActive(targets[0].id);
+
+          const observer = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  setActive(entry.target.id);
+                  break;
+                }
+              }
+            },
+            { rootMargin: '-80px 0px -65% 0px', threshold: 0.1 }
+          );
+
+          targets.forEach((el) => observer.observe(el));
+          observerCleanup = () => observer.disconnect();
+
+          tocLinks.forEach((link) => {
+            if (link.hasAttribute('data-toc-bound')) return;
+            link.setAttribute('data-toc-bound', '1');
+            link.addEventListener('click', (e) => {
+              const slug = link.getAttribute('data-toc-link');
+              const target = slug ? document.getElementById(slug) : null;
+              if (!target) return;
+              e.preventDefault();
+              const top = target.getBoundingClientRect().top + window.scrollY - 74;
+              window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+              history.replaceState(null, '', `#${slug}`);
+              setActive(slug!);
+              target.classList.remove('heading-flash');
+              void target.offsetWidth;
+              target.classList.add('heading-flash');
+            });
+          });
+        }
+
+        initJargonTooltips();
+
+        const sOpen = document.querySelector('[data-search-open]');
+        const sModal = document.querySelector('[data-search-modal]') as HTMLElement | null;
+        const sInput = document.querySelector('[data-search-input]') as HTMLInputElement | null;
+        const sResults = document.querySelector('[data-search-results]');
+        const sCloses = Array.from(document.querySelectorAll('[data-search-close]'));
+
+        let sIndex: any[] | null = null;
+        const escHtml = (s: string) =>
+          s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const hi = (s: string, term: string) => {
+          const safe = escHtml(s);
+          if (!term) return safe;
+          const re = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+          return safe.replace(re, '<mark class="search-mark">$1</mark>');
+        };
+        const renderResults = (q: string) => {
+          if (!sResults || !sIndex) return;
+          const term = q.trim().toLowerCase();
+          const matches = term
+            ? sIndex.filter((it) =>
+                (it.title + ' ' + it.section + ' ' + it.summary + ' ' + it.text).toLowerCase().includes(term)
+              )
+            : sIndex.slice(0, 8);
+          if (!matches.length) {
+            sResults.innerHTML = '<div class="search-empty">No matching chapters found.</div>';
+            return;
+          }
+          sResults.innerHTML = matches
+            .slice(0, 8)
+            .map((m) => {
+              let snip = m.summary;
+              if (term && !(m.title + ' ' + m.summary).toLowerCase().includes(term)) {
+                const idx = m.text.toLowerCase().indexOf(term);
+                if (idx >= 0) {
+                  const start = Math.max(0, idx - 40);
+                  const end = Math.min(m.text.length, idx + term.length + 70);
+                  snip = (start > 0 ? '…' : '') + m.text.slice(start, end) + (end < m.text.length ? '…' : '');
+                }
+              }
+              return `
+              <a class="search-hit" href="/aov/${m.id}">
+                <span class="search-hit-sec">${escHtml(m.section)}</span>
+                <strong class="search-hit-title">${hi(m.title, term)}</strong>
+                <span class="search-hit-sum">${hi(snip, term)}</span>
+              </a>`;
+            })
+            .join('');
+        };
+
+        const openSearch = async () => {
+          if (!sModal) return;
+          sModal.hidden = false;
+          if (!sIndex) {
+            try {
+              const r = await fetch('/search-index.json');
+              sIndex = await r.json();
+            } catch {
+              sIndex = [];
+            }
+          }
+          renderResults(sInput?.value || '');
+          setTimeout(() => sInput?.focus(), 20);
+        };
+
+        const closeSearch = () => {
+          if (sModal) sModal.hidden = true;
+        };
+
+        if (sOpen && !sOpen.hasAttribute('data-bound')) {
+          sOpen.setAttribute('data-bound', '1');
+          sOpen.addEventListener('click', openSearch);
+        }
+        sCloses.forEach((el) => {
+          if (!el.hasAttribute('data-bound')) {
+            el.setAttribute('data-bound', '1');
+            el.addEventListener('click', closeSearch);
+          }
+        });
+        if (sInput && !sInput.hasAttribute('data-bound')) {
+          sInput.setAttribute('data-bound', '1');
+          sInput.addEventListener('input', () => renderResults(sInput.value));
+        }
+        if (!document.documentElement.hasAttribute('data-search-keybound')) {
+          document.documentElement.setAttribute('data-search-keybound', '1');
+          document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+              e.preventDefault();
+              openSearch();
+            } else if (e.key === 'Escape') {
+              closeSearch();
+            }
+          });
+        }
+      };
+
+      document.addEventListener('astro:after-swap', () => syncSidebarActive(true));
+      document.addEventListener('astro:page-load', initLayout);
+    </script>
+  </body>
+</html>

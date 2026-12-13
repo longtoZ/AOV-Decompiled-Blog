@@ -1,0 +1,51 @@
+---
+title: "Security & Anti-Cheat: How the Game Protects Itself"
+section: "Security"
+order: 4
+summary: "How AoV protects its files, blocks Frida/ptrace hooks, why Computer Vision hits 50–120 ms latency, and how CrypticInt32 scrambles RAM."
+status: "draft"
+sources:
+  - "docs/architecture/24-security-and-app-integrity.md"
+  - "memwatch/README.md"
+---
+
+import SecurityLayersDiagram from '../../components/SecurityLayersDiagram.astro';
+import CrypticXorDemo from '../../components/CrypticXorDemo.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+
+# Security & Anti-Cheat: How the Game Protects Itself
+
+Because so much match state lives in device **RAM**, Arena of Valor wraps the client in three defense rings: on disk, at runtime, and inside memory.
+
+<SecurityLayersDiagram />
+
+## 1. File & Runtime Protection
+
+- **Ring 1 (On Disk):** `libil2cpp.so` is hidden inside an **Oodle**-compressed `libResources.so` archive, and `global-metadata.dat` has a scrambled 256-byte header.
+- **Ring 2 (At Runtime):** Native security libraries (`anogs`, `anort`) watch for **`ptrace`** debuggers, injected code libraries, and unisolated PC emulators.
+
+> **Why the obvious approach didn't work:** Dynamic hooks (`frida-server`, `frida-il2cpp-bridge`) crash the game and trigger automatic **1-hour** then **3-day** bans, while root-hiding setups (`Kitsune Mask`, `LSPosed`, `Shamiko`, `Hide My Emulator`) fail compatibility. Even an external Computer Vision pipeline (`35–70 ms` scrcpy + `20–50 ms` USB 2.0 + `5–12 ms` YOLO on RTX 3050 = **50–120 ms** total) hits a USB 2.0 latency wall and struggles to classify **1,000+ hero skins**.
+
+<ImagePlaceholder
+  title="Anti-Cheat Emulator / Hook Detection Notice"
+  caption="Screenshot of the 1-hour / 3-day emulator or tampering warning triggered by Frida injection."
+  filename="10-anti-cheat-ban.png"
+/>
+
+## 2. Scrambling Numbers in RAM (`CrypticInt32`)
+
+Even if you inspect RAM passively, searching for *"3,200 HP"* or *"300 gold"* finds nothing. AoV wraps sensitive values—current HP, mana, gold, hero level, and skill cooldowns—in **`CrypticInt32`**: a 64-bit pair storing `low32 ^ high32` (bitwise **XOR**).
+
+Once we re-derived the exact getters from `libil2cpp.so`, unmasking any scrambled value takes a single XOR operation:
+
+```csharp
+struct CrypticInt32 {
+    public int low32;    // Scrambled value in RAM
+    public int high32;   // Rotating random mask
+    public int GetValue() => low32 ^ high32;
+}
+```
+
+<CrypticXorDemo />
+
+So how do we read live match state cleanly without hooking the game? That brings us to our read-only viewer.

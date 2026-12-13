@@ -1,0 +1,111 @@
+<figure class="arch-fig" data-packet-nest>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 265" class="arch-svg" role="img" aria-label="Nested packet cutaway and .abc replay match">
+      <defs>
+        <pattern id="pn-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.6" />
+        </pattern>
+        <marker id="pn-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="265" fill="url(#pn-dots)" />
+
+      <!-- Nested Envelopes (Left) -->
+      <g class="pn-shell" data-shell="udp" tabindex="0">
+        <rect x="24" y="20" width="510" height="224" rx="16" class="pn-box pn-1" />
+        <text x="42" y="44" class="pn-lbl">1. UDP TRANSPORT</text>
+      </g>
+
+      <g class="pn-shell" data-shell="rel" tabindex="0">
+        <rect x="48" y="56" width="462" height="170" rx="14" class="pn-box pn-2" />
+        <text x="66" y="78" class="pn-lbl">2. RELIABILITY WRAPPER (Sequence + ACK)</text>
+      </g>
+
+      <g class="pn-shell" data-shell="enc" tabindex="0">
+        <rect x="72" y="90" width="414" height="118" rx="12" class="pn-box pn-3" />
+        <text x="90" y="112" class="pn-lbl">3. SESSION ENCRYPTION (Keys in RAM)</text>
+      </g>
+
+      <g class="pn-shell" data-shell="core" tabindex="0">
+        <rect x="96" y="124" width="366" height="66" rx="10" class="pn-box pn-core" />
+        <text x="279" y="153" text-anchor="middle" class="pn-core-title">4. 66 ms Frame Batch</text>
+        <text x="279" y="172" text-anchor="middle" class="pn-core-sub">Walk, stop, attack &amp; skill commands</text>
+      </g>
+
+      <!-- Replay File Bridge (Right) -->
+      <g class="pn-shell" data-shell="abc" tabindex="0">
+        <path id="pn-bridge" d="M 600 157 L 468 157" class="pn-wire" marker-end="url(#pn-arr)" />
+        <circle r="4" fill="var(--accent)">
+          <animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#pn-bridge" /></animateMotion>
+        </circle>
+        <rect x="602" y="110" width="194" height="94" rx="12" class="pn-box pn-abc" />
+        <text x="699" y="144" text-anchor="middle" class="pn-core-title">.abc Replay File</text>
+        <text x="699" y="164" text-anchor="middle" class="pn-core-sub">Byte-for-byte identical</text>
+        <text x="699" y="182" text-anchor="middle" class="pn-core-sub">(11,670 frames / 84k events)</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="arch-caption" data-pn-cap>
+    Hover any nested shell to peel the wire layers—and see how .abc replays match the innermost batch.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .pn-shell { cursor: pointer; transition: opacity 0.18s ease; }
+  .pn-box { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: stroke 0.18s ease, fill 0.18s ease; }
+  .pn-2 { fill: var(--paper-elevated); }
+  .pn-3 { fill: var(--paper-sunk); }
+  .pn-core { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.8; }
+  .pn-abc { fill: var(--paper); stroke: var(--accent); stroke-dasharray: 5 4; }
+  .pn-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; fill: var(--ink-muted); }
+  .pn-core-title { font-size: 13px; font-weight: 700; fill: var(--ink); }
+  .pn-core-sub { font-size: 10.5px; fill: var(--ink-muted); }
+  .pn-wire { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
+  .pn-shell.is-dim { opacity: 0.28; }
+  .pn-shell.is-hi .pn-box { stroke: var(--accent); stroke-width: 2.4; }
+  .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; min-height: 1.4em; }
+</style>
+
+<script>
+  const DEF = 'Hover any nested shell to peel the wire layers—and see how .abc replays match the innermost batch.';
+  const CAPS: Record<string, string> = {
+    udp: 'Layer 1 (UDP): Delivers packets fast without stalling the match on one dropped packet.',
+    rel: 'Layer 2 (Reliability): Adds sequence numbers so mobile connections can recover missed packets.',
+    enc: 'Layer 3 (Encryption): Scrambles the inner payload using session keys held in game memory.',
+    core: 'Layer 4 (66 ms Frame Batch): The actual walk, stop, attack, and skill commands for all 10 heroes.',
+    abc: '.abc Replay File: Stores the exact same 66 ms Frame Batch on disk—verified across 84,071 events.',
+  };
+
+  const init = () => {
+    for (const fig of document.querySelectorAll('[data-packet-nest]')) {
+      if (fig.hasAttribute('data-bound')) continue;
+      fig.setAttribute('data-bound', '1');
+      const shells = fig.querySelectorAll('[data-shell]');
+      const cap = fig.querySelector('[data-pn-cap]');
+      const reset = () => {
+        shells.forEach((s) => s.classList.remove('is-dim', 'is-hi'));
+        if (cap) cap.textContent = DEF;
+      };
+      shells.forEach((s) => {
+        const id = s.getAttribute('data-shell') || '';
+        const focus = (e: Event) => {
+          e.stopPropagation();
+          shells.forEach((x) => {
+            x.classList.toggle('is-hi', x === s);
+            x.classList.toggle('is-dim', x !== s);
+          });
+          if (cap) cap.textContent = CAPS[id] || DEF;
+        };
+        s.addEventListener('mouseenter', focus);
+        s.addEventListener('click', focus);
+      });
+      fig.addEventListener('mouseleave', reset);
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

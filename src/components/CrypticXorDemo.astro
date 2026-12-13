@@ -1,0 +1,208 @@
+<div class="xor-demo" data-xor-demo>
+  <div class="xor-header">
+    <strong>Interactive Demo: How <code>CrypticInt32</code> Hides a Number in RAM</strong>
+    <span class="xor-hint">Type any HP or gold amount to see what a memory scanner sees instead.</span>
+  </div>
+
+  <div class="xor-controls">
+    <label>
+      Real value (e.g. HP)
+      <input type="number" data-xor-input value="3200" min="0" max="2147483647" />
+    </label>
+    <button type="button" data-xor-random>Randomize Mask</button>
+  </div>
+
+  <div class="xor-grid">
+    <div class="xor-box">
+      <span class="xor-label">Real Number (<code>value</code>)</span>
+      <code class="xor-val" data-real-hex>0x00000C80</code>
+      <span class="xor-sub" data-real-dec>3,200</span>
+    </div>
+    <div class="xor-op" aria-hidden="true">XOR ^</div>
+    <div class="xor-box">
+      <span class="xor-label">Random Mask (<code>high32</code>)</span>
+      <code class="xor-val" data-mask-hex>0x7A91F234</code>
+      <span class="xor-sub">Changes in memory</span>
+    </div>
+    <div class="xor-op" aria-hidden="true">=</div>
+    <div class="xor-box xor-box-result">
+      <span class="xor-label">Scrambled (<code>low32</code>)</span>
+      <code class="xor-val" data-scrambled-hex>0x7A91FEB4</code>
+      <span class="xor-sub" data-scrambled-dec>2,056,388,276</span>
+    </div>
+  </div>
+
+  <div class="xor-ram">
+    <span>64-bit value stored in RAM:</span>
+    <code data-ram-64>0x7A91F234_7A91FEB4</code>
+  </div>
+</div>
+
+<style>
+  .xor-demo {
+    margin: 1.6rem 0;
+    padding: 1.25rem;
+    background: var(--paper-elevated);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .xor-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .xor-hint {
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+  }
+
+  .xor-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .xor-controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .xor-controls input {
+    width: 150px;
+    padding: 0.45rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+  }
+
+  .xor-controls button {
+    padding: 0.48rem 0.9rem;
+    border-radius: 6px;
+    border: 1.5px solid var(--ink);
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 2.5px 2.5px 0 var(--ink);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .xor-controls button:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3.5px 3.5px 0 var(--ink);
+  }
+
+  .xor-controls button:active {
+    transform: translate(1.5px, 1.5px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .xor-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .xor-box {
+    flex: 1 1 150px;
+    padding: 0.7rem 0.85rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .xor-box-result {
+    border-color: var(--accent);
+  }
+
+  .xor-label {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .xor-val {
+    font-size: 0.98rem;
+    font-weight: 700;
+  }
+
+  .xor-sub {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .xor-op {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  .xor-ram {
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+  }
+</style>
+
+<script>
+  const init = () => {
+    for (const root of document.querySelectorAll('[data-xor-demo]')) {
+      if (root.hasAttribute('data-bound')) continue;
+      root.setAttribute('data-bound', '1');
+      const input = root.querySelector('[data-xor-input]') as HTMLInputElement | null;
+      const btn = root.querySelector('[data-xor-random]');
+      const realHex = root.querySelector('[data-real-hex]');
+      const realDec = root.querySelector('[data-real-dec]');
+      const maskHex = root.querySelector('[data-mask-hex]');
+      const scramHex = root.querySelector('[data-scrambled-hex]');
+      const scramDec = root.querySelector('[data-scrambled-dec]');
+      const ram64 = root.querySelector('[data-ram-64]');
+
+      let mask = 0x7a91f234 >>> 0;
+      const hex32 = (n: number) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(8, '0');
+
+      const update = () => {
+        const val = Math.max(0, Math.min(0x7fffffff, Number(input?.value || 0) | 0)) >>> 0;
+        const scrambled = (val ^ mask) >>> 0;
+        if (realHex) realHex.textContent = hex32(val);
+        if (realDec) realDec.textContent = val.toLocaleString();
+        if (maskHex) maskHex.textContent = hex32(mask);
+        if (scramHex) scramHex.textContent = hex32(scrambled);
+        if (scramDec) scramDec.textContent = scrambled.toLocaleString();
+        if (ram64) ram64.textContent = `${hex32(mask)}_${hex32(scrambled).slice(2)}`;
+      };
+
+      input?.addEventListener('input', update);
+      btn?.addEventListener('click', () => {
+        mask = (Math.floor(Math.random() * 0xffffffff) >>> 0) || 0x13572468;
+        update();
+      });
+      update();
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

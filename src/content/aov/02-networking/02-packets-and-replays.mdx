@@ -1,0 +1,53 @@
+---
+title: "Network Protocol: Encrypted UDP, Frame Batches, and Replays"
+section: "Networking"
+order: 2
+summary: "Peeling the 3 wire layers, what BEGINLOAD carries, and how 11,670 replay frames matched live UDP traffic byte for byte."
+status: "draft"
+sources:
+  - "match-data-structure.md"
+  - "native_protocol_reader.py"
+  - "JOURNEY-SUMMARY.md"
+---
+
+import PacketLayersDemo from '../../../components/PacketLayersDemo.astro';
+import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
+
+# Network Protocol: Encrypted UDP, Frame Batches, and Replays
+
+If you capture Arena of Valor traffic with Wireshark or PCAPdroid during a live match, the bytes look like complete random noise. That is because every packet wraps player commands inside three outer layers—much like nested envelopes.
+
+<PacketLayersDemo />
+
+## Peeling the Three Layers on the Wire
+
+1. **UDP Transport:** Fast-paced games use **UDP** instead of TCP so a single dropped packet doesn't stall the entire match while waiting for a retransmission.
+2. **Custom Reliability Layer:** Because raw UDP can drop or reorder packets on mobile data, AoV wraps its own sequence numbers and acknowledgments on top.
+3. **Session Encryption:** The inner payload is encrypted using session keys held inside the game's memory.
+
+Once we peeled all three layers off and decrypted both the lobby TCP and relay UDP streams, we rebuilt **11,676 consecutive frames** with zero gaps—exposing every walk, stop, basic attack, and skill command in the match:
+
+```csharp
+// One 66 ms frame batch (no hero X/Y/Z coordinates sent!)
+var frame = new FrameBatch { FrameNumber = 1234 };
+frame.Commands.Add(new WalkCommand { PlayerId = 4, Angle = 90 });
+frame.Commands.Add(new CastSkill   { PlayerId = 7, Slot = 1 });
+```
+
+<ImagePlaceholder
+  title="Encrypted UDP Capture vs. Decoded Frame Commands"
+  caption="Wireshark / PCAPdroid hex capture side-by-side with decoded BEGINLOAD or walk/skill frame events."
+  filename="04-pcap-capture.png"
+/>
+
+## What `BEGINLOAD` Carries (and What It Leaves Out)
+
+Before frame 1 ticks, the `BEGINLOAD` start packet sets up the match identity (`desk`, `seq`, and `map_id` such as `20011` for standard 5v5) alongside all **10 players**—giving each player's numeric ID, nickname, chosen hero config ID, and team camp (`1` = Blue, `2` = Orange).
+
+Inspecting `BEGINLOAD` also revealed a key surprise for offline simulation: the slots reserved for **arcana (`SymbolID[30]`)** and **starting gear (`HeroEquipList[6]`)** are **all zeros** inside that start packet, meaning those stats are resolved elsewhere.
+
+## Why `.abc` Replays Match Live Packets
+
+When you save a replay in AoV, the game writes a pair of `.abc` and `.abch` files (such as our **8,065-frame** `ldplayer9` test replay `1796738833.abc`). Comparing saved replays against decrypted live UDP captures proved they are **byte-for-byte identical** across **11,670 frames** and **84,071 events**. A replay file is not a video—it is the exact stream of 66 ms commands saved to disk.
+
+Now let's step inside the **Battle Engine** to see how those commands turn into moving, fighting heroes.

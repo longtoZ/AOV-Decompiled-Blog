@@ -1,0 +1,148 @@
+<figure class="arch-fig" data-datatable-arch>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 250" class="arch-svg" role="img" aria-label="Databin to JSON and AssetBundle to PNG pipelines">
+      <defs>
+        <pattern id="dt-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.65" />
+        </pattern>
+        <marker id="dt-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--ink-muted)" />
+        </marker>
+        <marker id="dt-arr-hi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="250" fill="url(#dt-dots)" />
+
+      <!-- Track 1 Edges -->
+      <g class="arch-edge" data-edge="dt-1" data-nodes="n-bin,n-tr">
+        <path id="dt-p1" d="M 220 68 L 288 68" class="edge-line" marker-end="url(#dt-arr)" />
+        <circle r="3.6" class="edge-pulse"><animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#dt-p1" /></animateMotion></circle>
+      </g>
+      <g class="arch-edge" data-edge="dt-2" data-nodes="n-tr,n-json">
+        <path id="dt-p2" d="M 500 68 L 568 68" class="edge-line" marker-end="url(#dt-arr)" />
+        <circle r="3.6" class="edge-pulse"><animateMotion dur="1.7s" begin="0.4s" repeatCount="indefinite"><mpath href="#dt-p2" /></animateMotion></circle>
+      </g>
+
+      <!-- Track 2 Edges -->
+      <g class="arch-edge" data-edge="dt-3" data-nodes="n-ab,n-up">
+        <path id="dt-p3" d="M 220 180 L 288 180" class="edge-line" marker-end="url(#dt-arr)" />
+        <circle r="3.6" class="edge-pulse"><animateMotion dur="1.7s" begin="0.2s" repeatCount="indefinite"><mpath href="#dt-p3" /></animateMotion></circle>
+      </g>
+      <g class="arch-edge" data-edge="dt-4" data-nodes="n-up,n-png">
+        <path id="dt-p4" d="M 500 180 L 568 180" class="edge-line" marker-end="url(#dt-arr)" />
+        <circle r="3.6" class="edge-pulse"><animateMotion dur="1.7s" begin="0.6s" repeatCount="indefinite"><mpath href="#dt-p4" /></animateMotion></circle>
+      </g>
+
+      <!-- Top Track: Databin -->
+      <g class="arch-node" data-node="n-bin" tabindex="0">
+        <rect x="24" y="34" width="196" height="68" rx="10" class="node-card" />
+        <text x="40" y="62" class="node-title">316 Databin Tables</text>
+        <text x="40" y="80" class="node-sub">Packed TDR .bytes files</text>
+      </g>
+      <g class="arch-node" data-node="n-tr" tabindex="0">
+        <rect x="290" y="34" width="210" height="68" rx="10" class="node-card node-accent" />
+        <text x="306" y="62" class="node-title">ARM64 unpack() Tracer</text>
+        <text x="306" y="80" class="node-sub">Reads exact field layout</text>
+      </g>
+      <g class="arch-node" data-node="n-json" tabindex="0">
+        <rect x="570" y="34" width="226" height="68" rx="10" class="node-card" />
+        <text x="586" y="62" class="node-title">316 JSON Files</text>
+        <text x="586" y="80" class="node-sub">218 heroes &middot; iSightR = 7000</text>
+      </g>
+
+      <!-- Bottom Track: AssetBundles -->
+      <g class="arch-node" data-node="n-ab" tabindex="0">
+        <rect x="24" y="146" width="196" height="68" rx="10" class="node-card" />
+        <text x="40" y="174" class="node-title">140 AssetBundles</text>
+        <text x="40" y="192" class="node-sub">Hero icons &amp; map scenes</text>
+      </g>
+      <g class="arch-node" data-node="n-up" tabindex="0">
+        <rect x="290" y="146" width="210" height="68" rx="10" class="node-card node-accent" />
+        <text x="306" y="174" class="node-title">UnityPy Extractor</text>
+        <text x="306" y="192" class="node-sub">Unpacks Texture2D &amp; Sprites</text>
+      </g>
+      <g class="arch-node" data-node="n-png" tabindex="0">
+        <rect x="570" y="146" width="226" height="68" rx="10" class="node-card" />
+        <text x="586" y="174" class="node-title">PNG Portraits &amp; Map</text>
+        <text x="586" y="192" class="node-sub">Ready for external viewers</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="arch-caption" data-dt-cap>
+    Hover any node to see how binary Databin tables and AssetBundles become readable JSON and PNGs.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .edge-line { fill: none; stroke: var(--ink-muted); stroke-width: 1.8; opacity: 0.55; transition: opacity 0.18s ease, stroke 0.18s ease; }
+  .edge-pulse { fill: var(--accent); }
+  .arch-node { cursor: pointer; transition: opacity 0.18s ease; }
+  .node-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: stroke 0.18s ease, stroke-width 0.18s ease; }
+  .node-accent { stroke: var(--accent); }
+  .node-title { fill: var(--ink); font-size: 12.5px; font-weight: 700; }
+  .node-sub { fill: var(--ink-muted); font-size: 10.5px; }
+  .arch-node.is-dim, .arch-edge.is-dim { opacity: 0.22; }
+  .arch-edge.is-dim .edge-pulse { display: none; }
+  .arch-edge.is-hi .edge-line { stroke: var(--accent); stroke-width: 2.4; opacity: 1; }
+  .arch-node.is-hi .node-card { stroke: var(--accent); stroke-width: 2.2; }
+  .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; min-height: 1.4em; }
+</style>
+
+<script>
+  const DEF = 'Hover any node to see how binary Databin tables and AssetBundles become readable JSON and PNGs.';
+  const CAPS: Record<string, string> = {
+    'n-bin': '316 Databin Tables: Store hero stats, skills, items, and sight radii in compact binary rows.',
+    'n-tr': 'ARM64 unpack() Tracer: Follows each table’s loader in libil2cpp.so to learn exact field order.',
+    'n-json': '316 JSON Files: Reveals 218 heroes—215 share 7,000 raw sight units, with 3 long-range outliers.',
+    'n-ab': '140 AssetBundles: Pack hero icons, avatars, and map textures into Unity binary containers.',
+    'n-up': 'UnityPy Extractor: Reads Texture2D and Sprite objects directly out of each bundle.',
+    'n-png': 'PNG Portraits & Map: Exports clean images for minimaps and external match viewers.',
+  };
+
+  const init = () => {
+    for (const fig of document.querySelectorAll('[data-datatable-arch]')) {
+      if (fig.hasAttribute('data-bound')) continue;
+      fig.setAttribute('data-bound', '1');
+      const nodes = fig.querySelectorAll('[data-node]');
+      const edges = fig.querySelectorAll('[data-edge]');
+      const cap = fig.querySelector('[data-dt-cap]');
+      const reset = () => {
+        nodes.forEach((n) => n.classList.remove('is-dim', 'is-hi'));
+        edges.forEach((e) => {
+          e.classList.remove('is-dim', 'is-hi');
+          e.querySelector('.edge-line')?.setAttribute('marker-end', 'url(#dt-arr)');
+        });
+        if (cap) cap.textContent = DEF;
+      };
+      nodes.forEach((n) => {
+        const id = n.getAttribute('data-node') || '';
+        const focus = () => {
+          const conn = new Set([id]);
+          edges.forEach((e) => {
+            const pair = (e.getAttribute('data-nodes') || '').split(',');
+            const hit = pair.includes(id);
+            e.classList.toggle('is-hi', hit);
+            e.classList.toggle('is-dim', !hit);
+            e.querySelector('.edge-line')?.setAttribute('marker-end', hit ? 'url(#dt-arr-hi)' : 'url(#dt-arr)');
+            if (hit) pair.forEach((x) => conn.add(x));
+          });
+          nodes.forEach((x) => {
+            const xid = x.getAttribute('data-node') || '';
+            x.classList.toggle('is-hi', xid === id);
+            x.classList.toggle('is-dim', !conn.has(xid));
+          });
+          if (cap) cap.textContent = CAPS[id] || DEF;
+        };
+        n.addEventListener('mouseenter', focus);
+        n.addEventListener('click', focus);
+      });
+      fig.addEventListener('mouseleave', reset);
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

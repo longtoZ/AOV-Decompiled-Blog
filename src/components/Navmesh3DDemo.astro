@@ -1,0 +1,221 @@
+<div class="diagram-card nav3d-card" data-nav3d>
+  <div class="diagram-head">
+    <div>
+      <div class="diagram-title">Interactive 3D Navmesh Explorer (956 Triangles)</div>
+      <div class="diagram-sub">Drag to orbit · Scroll or use buttons to zoom · Double-click to reset</div>
+    </div>
+    <div class="nav3d-controls">
+      <button type="button" class="nav3d-btn" data-nav3d-reset>Reset View</button>
+    </div>
+  </div>
+  <canvas class="nav3d-canvas" width="680" height="380" data-nav3d-canvas></canvas>
+</div>
+
+<style>
+  .nav3d-card {
+    padding: 1.15rem 1.25rem;
+  }
+  .nav3d-controls {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .nav3d-btn {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: 5px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 1.5px 1.5px 0 var(--ink);
+  }
+  .nav3d-btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .nav3d-canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 680 / 380;
+    margin-top: 0.85rem;
+    background: #0f141a;
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    display: block;
+    cursor: grab;
+  }
+  .nav3d-canvas:active {
+    cursor: grabbing;
+  }
+</style>
+
+<script>
+  const initNav3D = () => {
+    document.querySelectorAll('[data-nav3d]').forEach(async (root) => {
+      if (root.hasAttribute('data-bound')) return;
+      root.setAttribute('data-bound', '1');
+
+      const canvas = root.querySelector('[data-nav3d-canvas]') as HTMLCanvasElement | null;
+      const resetBtn = root.querySelector('[data-nav3d-reset]');
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !ctx) return;
+
+      let verts: number[][] = [];
+      let tris: number[][] = [];
+      let towers: number[][] = [];
+      try {
+        const res = await fetch('/replays/1797077223.json');
+        const data = await res.json();
+        verts = data.verts || [];
+        tris = data.tris || [];
+        const towerFrame = (data.frames || []).find((f: any) => f.t && f.t.length > 0);
+        towers = towerFrame ? towerFrame.t : [];
+      } catch {
+        return;
+      }
+      if (!verts.length || !tris.length) return;
+
+      let yaw = -0.65;
+      let pitch = 0.72;
+      let zoom = 1.0;
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const SCALE = 1 / 56000;
+
+      const project = (vx: number, vz: number, vy = 0) => {
+        const x = vx * SCALE;
+        const z = vz * SCALE;
+        const river = Math.exp(-Math.pow((x + z) * 3.5, 2)) * -0.06;
+        const y = river + vy;
+
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const y2 = y * cp + z1 * sp;
+        const z2 = -y * sp + z1 * cp;
+
+        const dist = 2.6 / zoom;
+        const f = dist / (dist + z2);
+        return [W / 2 + x1 * f * 240, H / 2 - y2 * f * 240, z2];
+      };
+
+      const render = () => {
+        ctx.fillStyle = '#0f141a';
+        ctx.fillRect(0, 0, W, H);
+
+        const projected = verts.map((v) => project(v[0], v[1]));
+
+        const sorted = tris
+          .map((t) => {
+            const a = projected[t[0]], b = projected[t[1]], c = projected[t[2]];
+            if (!a || !b || !c) return null;
+            return { a, b, c, z: (a[2] + b[2] + c[2]) / 3 };
+          })
+          .filter((x): x is NonNullable<typeof x> => x !== null)
+          .sort((u, v) => v.z - u.z);
+
+        ctx.lineWidth = 0.7;
+        for (const item of sorted) {
+          const shade = Math.max(0, Math.min(1, 0.55 - item.z * 0.25));
+          const r = Math.round(35 + shade * 28);
+          const g = Math.round(52 + shade * 38);
+          const b = Math.round(72 + shade * 48);
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.strokeStyle = 'rgba(125, 165, 205, 0.28)';
+          ctx.beginPath();
+          ctx.moveTo(item.a[0], item.a[1]);
+          ctx.lineTo(item.b[0], item.b[1]);
+          ctx.lineTo(item.c[0], item.c[1]);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 3D Base Altars (Blue bottom-left, Red top-right)
+        const altars = [
+          { x: -49000, z: -49000, col: '#4fc3f7', label: 'Blue Altar' },
+          { x: 49000, z: 49000, col: '#ff8a65', label: 'Red Altar' },
+        ];
+        for (const al of altars) {
+          const base = project(al.x, al.z, 0);
+          const top = project(al.x, al.z, 0.14);
+          ctx.strokeStyle = al.col;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(base[0], base[1]);
+          ctx.lineTo(top[0], top[1]);
+          ctx.stroke();
+
+          ctx.fillStyle = al.col;
+          ctx.beginPath();
+          ctx.arc(top[0], top[1], 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0f141a';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        // 3D Tower pillars (Blue & Red)
+        for (const t of towers) {
+          const [tx, tz, camp] = t;
+          const base = project(tx, tz, 0);
+          const top = project(tx, tz, 0.09);
+          const col = camp === 1 ? '#4fc3f7' : '#ff8a65';
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(base[0], base[1]);
+          ctx.lineTo(top[0], top[1]);
+          ctx.stroke();
+
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(top[0], top[1], 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        yaw += (e.clientX - lastX) * 0.008;
+        pitch = Math.max(0.2, Math.min(1.45, pitch + (e.clientY - lastY) * 0.008));
+        lastX = e.clientX;
+        lastY = e.clientY;
+        render();
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoom = Math.max(0.6, Math.min(2.4, zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+        render();
+      }, { passive: false });
+
+      const reset = () => {
+        yaw = -0.65;
+        pitch = 0.72;
+        zoom = 1.0;
+        render();
+      };
+      canvas.addEventListener('dblclick', reset);
+      resetBtn?.addEventListener('click', reset);
+
+      render();
+    });
+  };
+
+  document.addEventListener('astro:page-load', initNav3D);
+</script>

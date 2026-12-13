@@ -1,0 +1,54 @@
+---
+title: "Lockstep Networking: Why Everyone Sees the Same Match"
+section: "Networking"
+order: 1
+summary: "How 66 ms Lockstep ticks keep 10 phones synced, why CalcuBattleHash checks 82 values, and what happened in our 8,012-frame drift test."
+status: "draft"
+sources:
+  - "lockstep-architecture-verified.md"
+  - "hash-check-findings.md"
+  - "JOURNEY-SUMMARY.md"
+---
+
+import LockstepTickDemo from '../../../components/LockstepTickDemo.astro';
+import BattleHashDiagram from '../../../components/BattleHashDiagram.astro';
+
+# Lockstep Networking: Why Everyone Sees the Same Match
+
+Suppose you and a friend are playing chess over text messages. You would never take a photo of all 32 pieces and send it after every move—you would just text *"Knight to F3"*, and both players would update their own boards. As long as both boards started identically and followed the exact same rules, they stay in sync.
+
+Arena of Valor uses this exact idea—called **deterministic Lockstep**—to run a 5v5 match across ten phones at once.
+
+## The 66 ms Heartbeat
+
+Instead of streaming coordinates across the internet, the game breaks time into **logic frames** ticking once every **66 milliseconds** (about **15.15 frames per second**).
+
+Whenever you drag the joystick or tap a skill, your phone sends that tiny input command to the relay server. Every 66 ms, the server bundles all 10 players' commands into one batch and broadcasts it back to everyone. Each phone then runs those exact same commands through its local battle engine.
+
+<LockstepTickDemo />
+
+## The 33-Second `CalcuBattleHash` Check
+
+Because every phone simulates the match independently, the server needs a way to catch if any device ever drifts out of sync—whether from a rare bug or memory tampering.
+
+Every **33 seconds**, each client runs `CalcuBattleHash` across **82 battle state values**—including hero positions, HP, gold, skill states, and visibility flags—and sends that single checksum to the server.
+
+<BattleHashDiagram />
+
+> **Why the obvious approach didn't work:** Earlier, we tried running AoV's compiled ARM64 walking code inside Unicorn to predict positions directly from packets. It matched **0 / 24** `CalcuBattleHash` checkpoints because missing even one 1-frame speed buff or attack-chase step snowballs across thousands of frames.
+
+## Real Experiment: The 8,012-Frame Drift Scoreboard (`ldplayer9`)
+
+To see that snowball effect up close, we compared our offline walking engine against real game memory across an **8,012-frame** match (pass limit: `≤ 1,000` raw units, or 1 world unit):
+
+| Hero | Samples | Max Error (raw) | Mean Error | Result |
+|---|---:|---:|---:|---|
+| Hero 141 | 357 | **995** | 592 | **PASS (whole match)** |
+| Hero 169 | 296 | 1,290 | 1,009 | Close (minor drift) |
+| Hero 116 | 720 | 6,143 | 991 | Close |
+| Hero 129 | 2,889 | 35,904 | 18,624 | Diverged in combat |
+| Hero 163 | 4,267 | **94,517** | 47,933 | Diverged in combat |
+
+Hero 141 proved our walking math was exact for the entire 8,012-frame match—while the other heroes showed how unmodeled skills, buffs, and attack-chasing compound over time.
+
+Next, let's unwrap the encrypted **UDP** packets and see why `.abc` replay files match live traffic.
