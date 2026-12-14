@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from 'astro:content';
+import DocLayout from '../../../layouts/DocLayout.astro';
+import { getPrevNext, groupBySection } from '../../../lib/nav';
+import { SECTION_LABELS, UI } from '../../../lib/i18n';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('aovVi');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const allEntries = await getCollection('aovVi');
+const groups = groupBySection(allEntries);
+const { prev, next } = getPrevNext(allEntries, entry.id);
+const { Content, headings } = await render(entry);
+const pageHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const t = UI.vi;
+const sectionLabel = SECTION_LABELS.vi[entry.data.section] || entry.data.section;
+---
+
+<DocLayout title={entry.data.title} lang="vi" currentId={entry.id} groups={groups} headings={pageHeadings}>
+  <article class="prose">
+    <div class="article-eyebrow">
+      <span class="badge">{sectionLabel}</span>
+      <span class="status-pill">{entry.data.status}</span>
+    </div>
+
+    <p class="article-summary">{entry.data.summary}</p>
+
+    <Content />
+
+    <nav class="pager" aria-label="Điều hướng chương">
+      <div>
+        {prev && (
+          <a class="pager-card" href={`${base}/vi/aov/${prev.id}`}>
+            <span class="pager-label">{t.previous}</span>
+            <span class="pager-title">{prev.data.title}</span>
+          </a>
+        )}
+      </div>
+      <div>
+        {next && (
+          <a class="pager-card pager-next" href={`${base}/vi/aov/${next.id}`}>
+            <span class="pager-label">{t.next}</span>
+            <span class="pager-title">{next.data.title}</span>
+          </a>
+        )}
+      </div>
+    </nav>
+  </article>
+</DocLayout>

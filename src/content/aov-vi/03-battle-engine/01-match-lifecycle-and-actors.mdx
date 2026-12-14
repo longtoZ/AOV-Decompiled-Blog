@@ -1,0 +1,47 @@
+---
+title: "Vòng Đời Trận Đấu & Mô Hình Actor-Component"
+section: "Battle Engine"
+order: 1
+summary: "Cách trận đấu khởi tạo, vì sao các tướng spawn cùng đầy đủ component ở frame 54, và lý do offset tĩnh trong dump.cs lệch đi 0x10."
+status: "draft"
+sources:
+  - "docs/architecture/06-match-lifecycle.md"
+  - "docs/architecture/07-characters-and-units.md"
+  - "memwatch/README.md"
+---
+
+import ActorAnatomyDiagram from '../../../components/ActorAnatomyDiagram.astro';
+
+# Vòng Đời Trận Đấu & Mô Hình Actor-Component
+
+Khi cả 10 người chơi đều đạt 100% trên màn hình tải trận, battle engine (`NucleusDrive.Logic`) bắt đầu dựng nên thế giới 5v5. Quan sát trực tiếp bộ nhớ trong những giây đầu tiên này cho thấy một quy trình khởi tạo gồm hai giai đoạn.
+
+Đầu tiên, `LMobaGame` và `LMainBattleLogic` khởi tạo các trình quản lý chiến đấu cốt lõi: bộ đếm thời gian trận đấu (`LTimerMgr`), bộ sinh số ngẫu nhiên tất định (`LFrameRandom`), và **`LGameActorMgr`** — sổ đăng ký tổng hợp mọi đơn vị có mặt trong trận.
+
+Trong lúc ở màn hình tải trận (**Frame 0**), cả 10 đối tượng tướng đã tồn tại trong RAM với các giá trị `objid` liên tiếp nhau (ví dụ `1073807383..1073807392`), nhưng chúng mới chỉ là những **lớp vỏ rỗng** — các mô-đun máu và kỹ năng vẫn đang là `null`. Sau đó đến **Frame 54**, cả 10 tướng hoàn tất việc xuất hiện tại tế đàn cùng đầy đủ component được gắn vào, sẵn sàng cho lệnh di chuyển đầu tiên.
+
+<ActorAnatomyDiagram />
+
+## Bản Thiết Kế Dạng Lắp Ghép
+
+Thay vì viết các hệ thống tách biệt cho tướng, trụ, lính và quái rừng, engine sử dụng kiến trúc **Actor-Component**. Mọi đơn vị đều là một thùng chứa tiêu chuẩn (**`LActorRoot`**) được gắn thêm các bộ phận chuyên biệt:
+
+- **`LGameActorMgr`:** Sổ đăng ký trung tâm theo dõi mọi đơn vị đang hoạt động trên bản đồ, bao gồm cả trụ và các bãi quái rừng.
+- **`LActorRoot`:** Thùng chứa đơn vị nắm giữ `objid`, player ID (`+0x5c`), ID cấu hình tướng, phe/đội và tọa độ `(X, Y, Z)` theo thời gian thực.
+- **`ValuePropertyComponent`:** Lưu trữ lượng máu hiện tại (HP), máu tối đa, năng lượng/nội năng, lá chắn, cấp độ và lượng vàng trong trận.
+- **`LSkillComponent`:** Nắm giữ 5 bộ đếm thời gian `SkillSlot`, cấp độ chiêu và số lần tích trữ kỹ năng của tướng.
+
+```csharp
+class LActorRoot {
+    public int objId;                        // Unique unit ID
+    public Vector3 position;                 // Live (X, Y, Z)
+    public ValuePropertyComponent vitals;    // HP, mana, gold, level
+    public LSkillComponent skills;           // 5 active skill slots
+}
+```
+
+## Một Phát Hiện Thực Tế: Offset Tĩnh so với Runtime
+
+Ban đầu, việc đọc các component này từ bộ nhớ toàn trả về dữ liệu rác cho đến khi chúng tôi kiểm tra các hàm getter native đã biên dịch trong `libil2cpp.so`. Bản dump lớp tĩnh (`Project.Plugins_d.cs`) liệt kê hầu hết các trường **nhỏ hơn `0x10` byte** so với vị trí thực tế khi chạy trên `LActorRoot` và `ValuePropertyComponent` (trong khi `SkillSlot` và phần header của mảng vẫn khớp với bản dump). Việc tính lại toàn bộ offset trực tiếp từ các hàm getter native đã sửa triệt để mọi thao tác đọc bộ nhớ.
+
+Tiếp theo, hãy cùng xem cách engine di chuyển các tướng khắp bản đồ mà không để họ đi xuyên tường.

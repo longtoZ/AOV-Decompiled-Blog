@@ -1,0 +1,99 @@
+---
+title: "AssetBundle mã hóa & Poster trang phục từ CDN"
+section: "Inside the App"
+order: 3
+summary: "Hướng dẫn từng bước trích xuất và giải mã ảnh đại diện tướng từ Unity AssetBundles, sau đó tải 1,358 poster trang phục từ CDN."
+status: "draft"
+sources:
+  - "docs/extraction/bundle_encryption.md"
+  - "docs/extraction/skin_posters_status.md"
+---
+
+import BundleDecryptDiagram from '../../../components/BundleDecryptDiagram.astro';
+
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+# AssetBundle mã hóa & Poster trang phục từ CDN
+
+Các con số trong `Databin` cho chúng ta biết một vị tướng *mạnh cỡ nào*, nhưng một bản đồ thu nhỏ trực tiếp còn cần **ảnh chân dung, biểu tượng kỹ năng và ảnh nền tướng (splash art)**. Trong Arena of Valor, những hình ảnh đó đến từ hai luồng hoàn toàn khác nhau: **các Unity AssetBundle đã mã hóa** lưu trên điện thoại cho ảnh đại diện, và **CDN công khai của Tencent** cho poster trang phục đầy đủ.
+
+---
+
+## Phần 1: Trích xuất & Giải nén ảnh đại diện tướng
+
+### Bước 1: Định vị và kéo các Bundle về máy
+
+Biểu tượng tướng và texture bản đồ không được nhồi sẵn trong bộ cài ban đầu nhỏ gọn—trò chơi tải chúng về thư mục `Resources` của giả lập:
+
+| Nguồn | Đường dẫn trên LDPlayer | Tài nguyên đã lấy |
+| :--- | :--- | :--- |
+| **Tài nguyên đã tải** | `/sdcard/Android/data/com.ngame.allstar.eu/files/Resources/1.64.1/assetbundle/` | Các tệp `.assetbundle` của `hero_icons` và `map_scene` |
+| **Tệp nhị phân Engine** | APK `lib/arm64-v8a/libunity.so` | Thư viện native thực sự giải mã các bundle đó |
+
+Kéo chúng về máy tính Windows bằng `adb pull` cho chúng tôi **140 tệp `.assetbundle`**—nhưng việc mở bằng `UnityPy` tiêu chuẩn thất bại ngay lập tức với thông báo *"The BundleFile is encrypted, but no key was provided!"*
+
+### Bước 2: Cách `UnityPyAOV` giải mã từng Bundle
+
+`UnityPy` tiêu chuẩn thất bại vì AoV bật cờ mã hóa `0x400` trong header `UnityFS` và xáo trộn bundle qua ba công đoạn—tất cả đã được cài đặt trong [`PhucVN2009/UnityPyAOV`](https://github.com/PhucVN2009/UnityPyAOV) (`work/tools/UnityPyAOV/`):
+
+<BundleDecryptDiagram />
+
+1. **Hoán vị lại & giải mã header 16 byte (`file[0x1D:0x2D]`):** Trước khi giải mã, bộ phân tích sắp xếp lại các byte (đảo ngược 8 byte đầu, rồi đảo ngược hai nhóm 4 byte) và chạy **AES-128-CBC** với khóa và IV khôi phục từ `libunity.so`—hé lộ các giá trị thực của `size`, `compressedSize` và `uncompressedSize`.
+2. **Giải mã & giải nén `blocksInfo` (`file[0x40 : 0x40 + csz]`):** Dùng chuỗi seed tĩnh 16 byte từ `libunity.so` làm cả khóa lẫn IV, hệ thống chạy **SM4-CBC** (giữ nguyên mọi byte lẻ ở cuối không chạm tới), giải nén bằng **LZ4**, rồi đọc bảng thư mục tùy biến của AoV nơi `size` và `offset` bị hoán đổi vị trí.
+3. **Đọc các khối dữ liệu:** Với mỗi khối bên trong bundle, nó chạy **SM4-CBC** *chỉ khi* cờ khối `0x200` được bật (thực tế hầu hết bundle ảnh đại diện tướng và bản đồ đều không bị mã hóa một khi `blocksInfo` đã được mở khóa), sau đó chuyển kho lưu trữ `CAB-…` bên trong cho `UnityPy`.
+
+### Bước 3: Giải nén ra ảnh PNG
+
+Kết hợp `UnityPyAOV` với script điều phối trích xuất (`work/extract_aov_pngs.py`), toàn bộ **140 AssetBundle mã hóa** đã giải nén sạch sẽ thành **310 ảnh PNG** với **0 lỗi**. Dưới đây là sáu biểu tượng tướng thật lấy trực tiếp từ các bundle đó:
+
+<div class="asset-avatar-grid">
+  <figure><img src={`${base}/images/assets/avatar-105.png`} alt="Ảnh đại diện tướng 105" /><figcaption>105 (Lianpo / Toro)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/avatar-106.png`} alt="Ảnh đại diện tướng 106" /><figcaption>106 (XiaoQiao / Krixi)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/avatar-107.png`} alt="Ảnh đại diện tướng 107" /><figcaption>107 (Zhaoyun / Zanis)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/avatar-109.png`} alt="Ảnh đại diện tướng 109" /><figcaption>109 (Daji / Veera)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/avatar-111.png`} alt="Ảnh đại diện tướng 111" /><figcaption>111 (Violet)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/avatar-112.png`} alt="Ảnh đại diện tướng 112" /><figcaption>112 (Gongshuban)</figcaption></figure>
+</div>
+
+### Địa hình bản đồ 5v5 đã trích xuất (16 ô đã bake sẵn)
+
+Các bundle `map_scene` đã mã hóa cũng lưu trữ mặt sàn đấu trường 5v5 dưới dạng **16 ô địa hình đã bake** (`Mapping_Terrain_Bake_01..16`, kích thước `512×512` mỗi ô ở mức `lv1` và `2048×2048` ở mức `lv2`). Ghép cả 16 ô theo lưới `4×4` sẽ tái dựng lại toàn cảnh địa hình nhìn từ trên cao:
+
+<figure class="asset-map-figure">
+  <img src={`${base}/images/assets/map-terrain-5v5.jpg`} alt="Địa hình 5v5 Arena of Valor được ghép từ 16 ô Mapping_Terrain_Bake" />
+  <figcaption>Địa hình 5v5 ghép lưới 4×4 từ <code>scene_artist_5v5_v4_lv1_raw__ART_5V5_06_Lv5_Mapping_Terrain_Bake_01..16</code>.</figcaption>
+</figure>
+
+---
+
+## Phần 2: Kéo toàn bộ Poster trang phục
+
+### Bước 1: Tạo danh sách ID trang phục từ `Databin`
+
+Các poster splash-art đầy đủ quá nặng để nhét vào trong APK hoặc thư mục `assetbundle/`. Để tải chúng, trước tiên chúng tôi cần danh sách mọi ID trang phục hợp lệ. Giải mã `heroSkin.json` (**3,075 trang phục**) và `HeroSkinShop.json` (**1,337 mục cửa hàng**) cho chúng tôi chính xác quy tắc đánh số `<heroID><skin##>` (ví dụ: `10500` cho ảnh mặc định của Lianpo và `10501` cho trang phục đầu tiên của ông).
+
+### Bước 2: Cách trình thu thập CDN tải Poster
+
+Tham khảo [`tony-antonelli/aov-art-crawler`](https://github.com/tony-antonelli/aov-art-crawler) (và kiểm chứng lại qua `global-metadata.dat`), máy chủ splash-art của game sử dụng một mẫu URL dễ đoán và không yêu cầu xác thực:
+
+1. **Tạo ID:** Ghép `<heroID>` với `<skin##>` gồm 2 chữ số (ví dụ: `105` + `01` = `10501`).
+2. **Điền vào mẫu CDN:** Gửi yêu cầu `HeroTrainingLoading/<skinID>.jpg` tới bất kỳ máy chủ gương khu vực nào của Tencent (EU, CHS, JP, VN hoặc TW—tất cả đều trả về các tệp JPEG ~130–150 KB giống hệt nhau).
+3. **Tải bằng HTTP GET thuần:** Gửi kèm header `User-Agent` trình duyệt tiêu chuẩn (không cần token đăng nhập), bỏ qua các ID trả về 404 và giảm tốc độ khi gặp giới hạn tần suất.
+
+### Bước 3: Tải xuống và phân loại theo từng Tướng
+
+Bằng một script worker hỗ trợ tải tiếp khi gián đoạn (`download_skin_posters.py`), chúng tôi đã tải về **1,358 poster trang phục đầy đủ** và sắp xếp vào **133 thư mục theo từng tướng** (`105_Lianpo/skin01_10501.jpg`), đồng thời thu hoạch thêm **678 ảnh UI/sự kiện lưu đệm** từ thư mục cache `CDNImage/` của giả lập bằng cách kiểm tra magic bytes của chúng.
+
+| Bộ sưu tập tài nguyên | Nguồn | Tổng số trích xuất |
+| :--- | :--- | :--- |
+| **Ảnh đại diện tướng & Đồ họa bản đồ** | 140 tệp `.assetbundle` mã hóa | **310 ảnh PNG** (`0` lỗi) |
+| **Poster trang phục đầy đủ** | CDN game (`HeroTrainingLoading/<skinID>.jpg`) | **1,358 ảnh JPEG** trong **133 thư mục tướng** |
+| **Đồ họa UI & Sự kiện trong cache** | Bộ nhớ đệm `CDNImage/` của giả lập | **678 ảnh** (khôi phục qua magic bytes) |
+
+<div class="asset-poster-grid">
+  <figure><img src={`${base}/images/assets/poster-10600.jpg`} alt="Poster mặc định 106_XiaoQiao" /><figcaption>106_XiaoQiao (10600)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/poster-10700.jpg`} alt="Poster mặc định 107_ZhaoYun" /><figcaption>107_ZhaoYun (10700)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/poster-11100.jpg`} alt="Poster mặc định 111_Sunshangxiang" /><figcaption>111_Sunshangxiang (11100)</figcaption></figure>
+</div>
+
+Khi mã nguồn, cơ sở dữ liệu và toàn bộ thư viện đồ họa của trò chơi đã được mở khóa trên ổ đĩa, hãy cùng xem cách mười chiếc điện thoại giữ đồng bộ qua dữ liệu di động mỗi 66 ms.

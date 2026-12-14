@@ -1,0 +1,35 @@
+---
+title: "Kỹ Năng, Hồi Chiêu, Sát Thương và Buff"
+section: "Battle Engine"
+order: 3
+summary: "Cách LSkillComponent và 5 SkillSlot theo dõi hồi chiêu lẫn tích trữ chiêu, và cách lượng tử hóa 100 ms thu gọn luồng cập nhật trực tiếp."
+status: "draft"
+sources:
+  - "docs/architecture/09-skills-and-projectiles.md"
+  - "docs/architecture/10-damage-buffs-and-status-effects.md"
+  - "memwatch/README.md"
+---
+
+import SkillCooldownDemo from '../../../components/SkillCooldownDemo.astro';
+
+# Kỹ Năng, Hồi Chiêu, Sát Thương và Buff
+
+Di chuyển đưa tướng của bạn vào giao tranh, nhưng kỹ năng mới là thứ quyết định ai là người chiến thắng. Mỗi cú chạm vào nút chiêu thức đều kích hoạt một chuỗi bộ đếm thời gian, kiểm tra đường đạn, phép tính lá chắn và các hiệu ứng trạng thái tạm thời bên trong battle engine.
+
+## Bên Trong Năm `SkillSlot`
+
+Gắn liền với mỗi thùng chứa tướng là **`LSkillComponent`**, nơi lưu giữ một mảng các đối tượng **`SkillSlot`**. Các ô `0–3` đại diện cho các kỹ năng chính của tướng (`S1`, `S2`, `S3`, và nội tại/kỹ năng phụ), trong khi các ô cao hơn giữ **Hồi máu** và **Phép bổ trợ** (như *Tốc Biến* hoặc *Trừng Trị*).
+
+Thay vì chỉ lưu một cờ đơn giản kiểu "sẵn sàng hay chưa", mỗi ô theo dõi dữ liệu trực tiếp có thể dùng ngay cho HUD:
+- **Cấp Kỹ Năng & Hồi Chiêu Theo Mili-giây:** Theo dõi số điểm đã cộng cùng chính xác số mili-giây còn lại và tổng thời gian hồi tối đa (tính từ hồi chiêu gốc và mức tăng giảm theo cấp trong cấu hình kỹ năng).
+- **Tích Trữ Kỹ Năng:** Theo dõi số lượng tích trữ hiện tại và tối đa đối với các chiêu lướt hoặc đặt bẫy có nhiều lượt dùng.
+
+Để giữ cho luồng phát trực tiếp luôn nhẹ, trình stream của chúng tôi lượng tử hóa thời gian hồi chiêu về mức **100 ms** và chỉ đính kèm mảng hồi chiêu khi trạng thái của tướng thay đổi (cộng thêm một lần làm mới toàn bộ mỗi 2 giây) — giúp thu gọn các frame yên tĩnh từ **~2 KB** xuống còn **~500 byte**. Chúng tôi thậm chí còn kiểm thử hồi quy bộ phân tích này ngoại tuyến trong WSL bằng một fixture C giả lập (`work/fake_actor.c`) phát ra **3,200 / 3,600 HP**, **900 / 1,000 năng lượng**, **300 vàng**, và hồi chiêu ở **Cấp 3**.
+
+## Cách Sát Thương & Lá Chắn Được Xử Lý
+
+Khi một đường đạn hoặc đòn đánh thường trúng đích, giáp hoặc giáp phép sẽ giảm sát thương thô trước tiên. Tiếp theo, bất kỳ **lá chắn** nào đang kích hoạt trên `ValuePropertyComponent` sẽ hấp thụ sát thương nhận vào trước khi phần sát thương dư trừ vào thanh **HP** màu xanh. Trong khi đó, các **buff** và khống chế (choáng, trói chân, làm chậm) sẽ tạm thời thay đổi tốc chạy hoặc khóa các ô kỹ năng.
+
+<SkillCooldownDemo />
+
+Tiếp theo, hãy xem **Fog of War** quyết định những tướng nào được phép hiển thị trên màn hình của bạn như thế nào.

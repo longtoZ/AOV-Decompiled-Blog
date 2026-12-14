@@ -1,0 +1,82 @@
+---
+title: "Anti-Cheat khi chạy: Lệnh cấm Frida, Nonce & CrypticInt32"
+section: "Security"
+order: 2
+summary: "Từ các khái niệm anti-cheat runtime phổ quát (heartbeat, nonce và xáo trộn bộ nhớ) đến libanogs.so, CrypticInt32 và CalcuBattleHash của AoV."
+status: "draft"
+sources:
+  - "docs/extraction/app_integrity"
+  - "memwatch/README.md"
+---
+
+import CrypticXorDemo from '../../../components/CrypticXorDemo.astro';
+import BattleHashDiagram from '../../../components/BattleHashDiagram.astro';
+import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
+
+# Anti-Cheat khi chạy: Lệnh cấm Frida, Nonce & `CrypticInt32`
+
+Việc kiểm tra file trên ổ đĩa chỉ bảo vệ game *trước khi* nó khởi chạy. Một khi bạn đã vào trận đấu, mọi thứ — máu tướng, vàng, vị trí và hồi chiêu — đều nằm trong **RAM** (bộ nhớ trực tiếp). Đó là lúc **Lớp 3** và **Lớp 4** tiếp quản.
+
+## Lớp 3: Bảo vệ trực tiếp khi chạy (`libanogs.so`)
+
+Trong mọi game online, máy chủ không thể nhìn trực tiếp vào những gì đang diễn ra bên trong bộ nhớ điện thoại của bạn. Vì vậy, game nhúng một **bộ bảo vệ khi chạy (runtime guard)** ngay bên trong ứng dụng. Nhiệm vụ của nó gồm hai phần:
+1. **Phát hiện công cụ can thiệp** (debugger, trình chỉnh sửa bộ nhớ hoặc script được tiêm vào) đang cố gắn vào tiến trình game.
+2. **Chứng minh với máy chủ** sau mỗi vài giây rằng client vẫn sạch.
+
+### Vì sao bạn không thể chỉ phát lại một gói kiểm tra "sạch"
+
+Một câu hỏi rất tự nhiên là: *"Sao không ghi lại một gói tin bảo mật sạch rồi gửi lại lần nữa?"*
+
+Máy chủ ngăn chặn điều này bằng một **nonce ngẫu nhiên dùng một lần** — một con số ngẫu nhiên mới (như `"849201"`) được máy chủ gửi xuống cho mỗi lần kiểm tra. Client trộn con số đó với chứng chỉ ứng dụng, checksum bộ nhớ hiện tại và thời gian hiện tại, rồi niêm phong toàn bộ gói dữ liệu. Ở lần kiểm tra tiếp theo, máy chủ gửi một con số hoàn toàn mới (`"331077"`), nên việc phát lại gói tin cũ sẽ thất bại ngay lập tức.
+
+---
+
+### Cách `libanogs.so` chặn Frida & Giả lập
+
+Trong Arena of Valor, bộ bảo vệ trực tiếp đó là **`libanogs.so`** (cùng với `anort`). Nó quét `/proc/self` để tìm các debugger **`ptrace`**, thư viện lạ và trình giả lập PC chưa được cô lập, đồng thời đính kèm các khối `extra_data` đã mã hóa (tối đa `2,048 B`) vào các gói tin trận đấu định kỳ.
+
+> **Vì sao cách tiếp cận hiển nhiên lại không hiệu quả:** Các hook động (`frida-server`, `frida-il2cpp-bridge`) làm game văng ngay lập tức và kích hoạt lệnh cấm tự động **1 giờ** rồi **3 ngày**, trong khi các bộ ẩn root (`Kitsune Mask`, `LSPosed`, `Shamiko`, `Hide My Emulator`) gặp lỗi tương thích. Ngay cả một pipeline Computer Vision bên ngoài (`35–70 ms` scrcpy + `20–50 ms` USB 2.0 + `5–12 ms` YOLO trên RTX 3050 = tổng **50–120 ms**) cũng đụng phải bức tường độ trễ USB 2.0 và chật vật khi phải phân loại **hơn 1.000 trang phục tướng**.
+
+<ImagePlaceholder
+  title="Thông báo phát hiện Giả lập / Hook của Anti-Cheat"
+  caption="Ảnh chụp màn hình cảnh báo giả lập hoặc can thiệp bị cấm 1 giờ / 3 ngày do tiêm Frida."
+  filename="10-anti-cheat-ban.png"
+/>
+
+---
+
+### Xáo trộn con số trong RAM (`CrypticInt32`)
+
+Ngay cả khi bạn đọc RAM một cách thụ động mà không tiêm bất cứ thứ gì, việc tìm kiếm *"3,200 HP"* hay *"300 vàng"* cũng không ra gì cả. Game giấu các con số nhạy cảm bằng cách **phủ mặt nạ XOR**: thay vì lưu trực tiếp `3,200`, game lưu **hai con số** cạnh nhau — một **mặt nạ ngẫu nhiên xoay vòng** và **giá trị đã bị xáo trộn** (`real_value XOR mask`).
+
+Mỗi lần HP hoặc vàng của bạn thay đổi, mặt nạ cũng đổi theo, khiến bộ nhớ trông như nhiễu ngẫu nhiên. Trong AoV, lớp bọc này có tên là **`CrypticInt32`**, và nó bảo vệ HP hiện tại, mana, vàng, cấp độ tướng và hồi chiêu kỹ năng. Một khi chúng tôi truy vết được các hàm đọc của chính game trong `libil2cpp.so`, việc giải mã bất kỳ chỉ số nào chỉ tốn đúng một phép **XOR**.
+
+<CrypticXorDemo />
+
+---
+
+## Lớp 4: Đồng thuận Lockstep (`CalcuBattleHash`)
+
+Ngay cả khi ai đó bằng cách nào đó vượt qua được Lớp 1, Lớp 2 và Lớp 3 rồi sửa vàng, sát thương hoặc máu của tướng mình trong bộ nhớ, **Lớp 4** vẫn bắt được tự động — thậm chí không cần đến một driver anti-cheat.
+
+Vì Arena of Valor sử dụng engine **Lockstep**, cả 10 điện thoại đều chạy cùng một mô phỏng từ chính xác cùng một tập lệnh. Cứ mỗi **500 frame (`33.0 giây`)**, mỗi điện thoại gọi `LFrameSyncBattleLogic.CalcuBattleHash` để tóm tắt toàn bộ trận đấu thành một dấu vân tay 8 byte duy nhất:
+
+### 82 giá trị bên trong gồm những gì
+
+| Nhóm | Ví dụ được đóng gói vào bộ đệm |
+| :--- | :--- |
+| **Vị trí tướng** | Tọa độ bản đồ `(X, Y, Z)` chính xác của cả 10 tướng |
+| **Chỉ số sinh tồn** | HP hiện tại, HP tối đa và lá chắn đang kích hoạt |
+| **Kinh tế & Kỹ năng** | Vàng, cấp độ tướng và trạng thái hồi chiêu kỹ năng |
+| **Trạng thái trận đấu** | Cờ tầm nhìn và trạng thái seed ngẫu nhiên tất định |
+
+### Cách tính dấu vân tay
+
+1. **Đóng gói:** Game ghi **82 số nguyên trận đấu** đó vào một bộ đệm byte theo một thứ tự cố định, nghiêm ngặt.
+2. **Băm (`MD5`):** Game chạy **MD5** trên bộ đệm để tạo ra bản tóm tắt 16 byte (128 bit).
+3. **Gập xuống 64 bit:** Game gập bản tóm tắt MD5 16 byte đó thành một mã băm **8 byte (64 bit)** và gửi lên máy chủ bên trong gói tin `CSID_RELAYHASHCHECK`.
+4. **So sánh cả 10 điện thoại:** Nếu 9 điện thoại khớp nhau và 1 điện thoại gửi mã băm khác — dù chỉ có vàng hoặc HP của một tướng lệch đi `1` — máy chủ ngay lập tức gắn cờ **lệch đồng bộ (desync)**.
+
+<BattleHashDiagram />
+
+Vậy làm thế nào để đọc trạng thái trận đấu trực tiếp một cách sạch sẽ mà không chỉnh sửa APK hay hook vào game? Điều đó dẫn chúng ta đến trình xem chỉ đọc của dự án.

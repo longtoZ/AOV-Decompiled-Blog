@@ -181,6 +181,14 @@ declare module 'astro:content' {
   rendered?: RenderedContent;
   filePath?: string;
 }>;
+"aovVi": Record<string, {
+  id: string;
+  body?: string;
+  collection: "aovVi";
+  data: InferEntrySchema<"aovVi">;
+  rendered?: RenderedContent;
+  filePath?: string;
+}>;
 
 	};
 

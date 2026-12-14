@@ -1,0 +1,54 @@
+---
+title: "Mạng Lockstep: Tại sao mọi người đều thấy cùng một trận đấu"
+section: "Networking"
+order: 1
+summary: "Cách các nhịp Lockstep 66 ms giữ 10 điện thoại đồng bộ, lý do CalcuBattleHash kiểm tra 82 giá trị, và điều gì đã xảy ra trong thử nghiệm trôi lệch 8,012 khung hình."
+status: "draft"
+sources:
+  - "lockstep-architecture-verified.md"
+  - "hash-check-findings.md"
+  - "JOURNEY-SUMMARY.md"
+---
+
+import LockstepTickDemo from '../../../components/LockstepTickDemo.astro';
+import BattleHashDiagram from '../../../components/BattleHashDiagram.astro';
+
+# Mạng Lockstep: Tại sao mọi người đều thấy cùng một trận đấu
+
+Giả sử bạn và một người bạn đang chơi cờ vua qua tin nhắn văn bản. Bạn sẽ chẳng bao giờ chụp ảnh cả 32 quân cờ rồi gửi đi sau mỗi nước đi—bạn chỉ cần nhắn *"Mã lên F3"*, và cả hai người chơi sẽ tự cập nhật bàn cờ của mình. Miễn là cả hai bàn cờ bắt đầu giống hệt nhau và tuân theo cùng một bộ luật, chúng sẽ luôn đồng bộ.
+
+Arena of Valor sử dụng chính xác ý tưởng này—được gọi là **Lockstep tất định (deterministic Lockstep)**—để vận hành một trận đấu 5v5 trên mười chiếc điện thoại cùng lúc.
+
+## Nhịp đập 66 ms
+
+Thay vì truyền liên tục tọa độ qua internet, trò chơi chia thời gian thành các **khung hình logic (logic frame)** gõ nhịp một lần mỗi **66 mili-giây** (khoảng **15.15 khung hình mỗi giây**).
+
+Bất cứ khi nào bạn kéo phím điều hướng hoặc bấm một chiêu thức, điện thoại của bạn gửi lệnh nhập nhỏ xíu đó tới máy chủ trung chuyển. Cứ mỗi 66 ms, máy chủ gom toàn bộ lệnh của cả 10 người chơi thành một lô (batch) rồi phát quảng bá ngược lại cho tất cả mọi người. Sau đó, mỗi điện thoại chạy đúng những lệnh giống hệt nhau đó qua battle engine cục bộ của nó.
+
+<LockstepTickDemo />
+
+## Phép kiểm tra `CalcuBattleHash` mỗi 33 giây
+
+Vì mỗi điện thoại tự mô phỏng trận đấu một cách độc lập, máy chủ cần một cách để phát hiện nếu bất kỳ thiết bị nào bị trôi lệch khỏi đồng bộ—dù là do một lỗi hiếm gặp hay do can thiệp bộ nhớ.
+
+Cứ mỗi **33 giây**, mỗi máy khách chạy `CalcuBattleHash` trên **82 giá trị trạng thái trận đấu**—bao gồm vị trí tướng, lượng máu (HP), vàng, trạng thái kỹ năng và cờ tầm nhìn—rồi gửi mã kiểm tra duy nhất đó về máy chủ.
+
+<BattleHashDiagram />
+
+> **Tại sao cách tiếp cận hiển nhiên không hiệu quả:** Trước đó, chúng tôi đã thử chạy mã đi bộ ARM64 đã biên dịch của AoV bên trong Unicorn để dự đoán vị trí trực tiếp từ gói tin. Kết quả chỉ khớp **0 / 24** điểm kiểm tra `CalcuBattleHash` vì việc bỏ sót dù chỉ một buff tốc độ kéo dài 1 khung hình hay một bước rượt đuổi đánh thường cũng sẽ lăn cầu tuyết sai số qua hàng nghìn khung hình.
+
+## Thử nghiệm thực tế: Bảng điểm trôi lệch 8,012 khung hình (`ldplayer9`)
+
+Để quan sát tận mắt hiệu ứng lăn cầu tuyết đó, chúng tôi đã so sánh engine đi bộ ngoại tuyến của mình với bộ nhớ game thực tế qua một trận đấu dài **8,012 khung hình** (ngưỡng đạt: `≤ 1,000` đơn vị thô, tức 1 đơn vị thế giới):
+
+| Tướng | Số mẫu | Sai số tối đa (raw) | Sai số trung bình | Kết quả |
+|---|---:|---:|---:|---|
+| Hero 141 | 357 | **995** | 592 | **ĐẠT (trọn trận)** |
+| Hero 169 | 296 | 1,290 | 1,009 | Xấp xỉ (trôi lệch nhẹ) |
+| Hero 116 | 720 | 6,143 | 991 | Xấp xỉ |
+| Hero 129 | 2,889 | 35,904 | 18,624 | Phân kỳ khi giao tranh |
+| Hero 163 | 4,267 | **94,517** | 47,933 | Phân kỳ khi giao tranh |
+
+Hero 141 đã chứng minh phép toán đi bộ của chúng tôi chính xác trong suốt cả trận đấu 8,012 khung hình—trong khi các tướng còn lại cho thấy những kỹ năng, hiệu ứng tăng chỉ số (buff) và pha rượt đuổi đánh thường chưa được mô hình hóa sẽ tích tụ sai số theo thời gian như thế nào.
+
+Tiếp theo, hãy cùng bóc vỏ các gói tin **UDP** mã hóa và xem tại sao các tệp replay `.abc` lại khớp hoàn toàn với lưu lượng trực tiếp.

@@ -1,0 +1,40 @@
+---
+title: "Nghiên cứu tình huống trận đấu thật: Replay 1797077223"
+section: "Journey & Lab"
+order: 3
+summary: "Khám phá trọn vẹn một trận đấu 5v5 được ghi ở tần số 60 Hz từ bộ nhớ trực tiếp — tướng, hồi chiêu, trụ, lính, Rồng, Caesar và Fog of War."
+status: "draft"
+sources:
+  - "1797077223.jsonl"
+  - "live_view.py"
+  - "pos_stream.c"
+---
+
+import ReplaySyncDemo from '../../components/ReplaySyncDemo.astro';
+
+# Nghiên cứu tình huống trận đấu thật: Replay `1797077223`
+
+Mọi thứ trong dự án này hội tụ lại tại một nơi: **lấy một trận đấu 5v5 Arena of Valor thật và tái dựng toàn bộ chiến trường trong một trình xem độc lập** — mà không sửa đổi một file game nào hay hook một hàm nào.
+
+Bên dưới là bản ghi tương tác của trận đấu **`1797077223`** (`ldplayer9`, máy chủ EU `1.64.1.7`), được `pos_stream` thu thập thụ động từ `/proc/<pid>/mem` và rút gọn xuống **865 frame lấy mẫu (~10 Hz)** cho trình duyệt.
+
+<ReplaySyncDemo />
+
+## Bạn đang nhìn thấy gì trên bản đồ này
+
+### 1. Cả mười tướng & Chỉ số chiến đấu trực tiếp
+
+Mỗi chấm tướng di chuyển dọc theo mặt sàn **Navmesh 956 tam giác**, ghép cặp với hàng bảng điểm trực tiếp của nó ở bên phải:
+- **Máu, Cấp độ và Vàng:** Được giải mã theo thời gian thực từ các giá trị `CrypticInt32` trong bộ nhớ, rồi cộng dồn vào thanh tổng vàng hai đội **Xanh đấu Cam (Blue vs. Orange)**.
+- **Năm hồi chiêu kỹ năng (`1`, `2`, `3`, `+`, `F`):** Mỗi vòng tròn sáng xanh lá khi sẵn sàng, tối đi khi kỹ năng chưa được nâng cấp, và đếm ngược theo giây ngay khoảnh khắc tướng tung chiêu.
+
+### 2. Trụ, Lính, Bùa lợi, Rồng & Caesar
+
+Ngoài mười tướng, `LGameActorMgr` còn phơi bày mọi mục tiêu trên bản đồ:
+- **Trụ:** Biểu tượng tháp pháo màu Xanh và Cam kèm lượng HP còn lại trực tiếp (`9.0k`, `7.8k`, `6.5k`).
+- **Lính đường:** Các chấm nhỏ mang màu đội hành quân dọc theo cả ba đường và giao tranh theo từng đợt.
+- **Quái rừng & Boss sông:** Các hình tam giác màu xám đá đánh dấu bãi quái rừng thường, hình thoi xanh/đỏ đánh dấu bùa xanh và bùa đỏ, còn biểu tượng vàng **Dragon (`D`)** (Rồng) và tím **Slayer (`S`)** (Caesar) theo dõi hai mục tiêu lớn trên sông.
+
+### 3. Fog of War & Nhịp thời gian 1x chuẩn xác
+
+Chuyển đổi giữa **`Fog: Blue`**, **`Fog: Red`** hoặc **`Fog: Off`** để xem tầm nhìn của mỗi đội được dựng nên ra sao từ các tướng (`7,000` đơn vị thô), trụ còn đứng và lính đường. Tốc độ phát **`1x`** bám chính xác theo đồng hồ lockstep **`66 ms` cho mỗi frame game**.

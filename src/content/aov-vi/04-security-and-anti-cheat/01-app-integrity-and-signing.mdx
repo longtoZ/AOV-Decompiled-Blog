@@ -1,0 +1,95 @@
+---
+title: "Tính Toàn Vẹn Ứng Dụng: Ký APK & Manifest Hash Tệp"
+section: "Security"
+order: 1
+summary: "Hướng dẫn chậm rãi, dễ hiểu về ký APK trên Android, lý do ký lại bằng khóa riêng vẫn cài đặt được, và cách Liên Quân Mobile phát hiện ra điều đó."
+status: "draft"
+sources:
+  - "docs/extraction/app_integrity"
+  - "docs/architecture/24-security-and-app-integrity.md"
+---
+
+import SecurityLayersDiagram from '../../../components/SecurityLayersDiagram.astro';
+import ApkSigningFlowDiagram from '../../../components/ApkSigningFlowDiagram.astro';
+
+# Tính Toàn Vẹn Ứng Dụng: Ký APK & Manifest Hash Tệp
+
+Trước khi đi sâu vào Liên Quân Mobile, sẽ rất hữu ích nếu ta hiểu một bài toán cơ bản mà mọi tựa game di động đều phải đối mặt: **một khi ứng dụng đã được tải về điện thoại của bạn, làm thế nào điện thoại và máy chủ game biết chắc chắn chưa có ai chỉnh sửa nó?**
+
+Nếu bất kỳ ai cũng có thể giải nén một trò chơi, sửa vài tệp tin rồi nén ngược lại, việc gian lận sẽ trở nên quá dễ dàng. Các tựa game di động hiện đại ngăn chặn điều đó bằng cách xếp chồng **bốn lớp phòng thủ tách biệt** — bắt đầu ngay từ khoảnh khắc bạn bấm *Cài đặt* và kéo dài tới tận bộ nhớ của trận đấu đang diễn ra.
+
+<SecurityLayersDiagram />
+
+## Mô Hình Phòng Thủ 4 Lớp
+
+| Lớp | Thời Điểm Chạy | Thành Phần Được Bảo Vệ |
+| :--- | :--- | :--- |
+| **1. Chữ Ký Ứng Dụng** | Cài đặt & Đăng nhập | Chứng minh bộ cài chưa bị chỉnh sửa kể từ lúc nhà phát hành đóng gói |
+| **2. Manifest Hash Tệp** | Khởi động ứng dụng | Kiểm tra dấu vân tay số của các tệp đã giải nén trên bộ nhớ lưu trữ |
+| **3. Lá Chắn Runtime Trực Tiếp** | Bên trong RAM | Canh chừng debugger, công cụ tiêm mã, và gửi các nhịp tim mã hóa |
+| **4. Đồng Thuận Trận Đấu** | Mỗi `33.0 giây` trong trận | Đối chiếu các thông số chiến đấu giữa cả 10 điện thoại để bắt lỗi lệch đồng bộ |
+
+---
+
+## Lớp 1: Ký APK (Mô Hình Bút UV & Đèn Pin UV)
+
+Mỗi tệp `.apk` trên Android thực chất chỉ là một thư mục `.zip` thông thường chứa mã nguồn, hình ảnh và các thiết lập. Phần bổ sung đặc biệt duy nhất là một khối ẩn mang tên **`APK Signing Block`** (`"APK Sig Block 42"`) được chèn ngay trước bảng mục lục của file zip. Các công cụ nén zip thông thường bỏ qua khối này, nhưng Android luôn đọc nó mỗi khi bạn cài đặt hoặc mở ứng dụng.
+
+### Vì Sao Một Mật Khẩu Duy Nhất Không Thể Dùng Được
+
+Hãy tưởng tượng một công ty game khóa tệp `.apk` bằng một chiếc chìa khóa cửa thông thường — một chiếc chìa vừa khóa vừa mở được tệp. Vì hàng triệu chiếc điện thoại cần kiểm tra ổ khóa này, công ty buộc phải phát chiếc chìa khóa đó cho tất cả mọi người. Ngay khoảnh khắc họ làm vậy, bất kỳ ai cũng có thể dùng chính chiếc chìa đó để khóa lại phiên bản ứng dụng đã bị chỉnh sửa, hack của riêng mình.
+
+Thay vào đó, Android sử dụng **hai mảnh ghép khớp cặp** hoạt động giống như **một chiếc bút mực UV tàng hình và một chiếc đèn pin UV**:
+
+| Hình Ảnh So Sánh Đời Thực | Thuật Ngữ Kỹ Thuật | Ai Nắm Giữ? | Nhiệm Vụ Chính Xác |
+| :--- | :--- | :--- | :--- |
+| **Cái Cân Trọng Lượng** | Mã băm `SHA-256` | Mọi người | Cân từng byte một của tệp `.apk` — chỉ cần đổi một chữ cái là trọng lượng thay đổi hoàn toàn |
+| **Bút UV Bí Mật Của Nhà Phát Hành** | `Private Key` (Khóa riêng) | **Chỉ nhà phát hành** | Viết chính xác trọng lượng đó thành một **Tem Chữ Ký** vô hình |
+| **Đèn Pin UV Của Nhà Phát Hành (`#12345`)** | `Public Key / Cert` (Khóa công khai / Chứng chỉ) | **Mọi người** (được dán kèm vào `.apk`) | **Đọc** được tem của nhà phát hành, nhưng **không thể viết** ra tem mới |
+
+Bởi vì chỉ có nhà phát hành mới sở hữu chiếc bút UV bí mật đó, không một ai khác trên đời có thể viết ra được một con tem `#12345` hợp lệ.
+
+---
+
+### Thử Nghiệm 1: Sửa Nội Dung Mà Không Ký Lại
+
+Để thấy hệ thống này chặt chẽ ra sao, hãy giả sử ai đó giải nén một tệp `.apk`, bật `debuggable="true"`, rồi nén lại. Chỉ thay đổi một thiết lập duy nhất đó đã làm "trọng lượng" số của tệp biến đổi từ `"8f43a9"` thành **`"1199bb"`**.
+
+Nếu bạn vẫn giữ nguyên con tem `#12345` gốc của nhà phát hành trên tệp `.apk` đã chỉnh sửa và thử cài đặt nó, Android sẽ chạy nhanh hai bước:
+1. Cân tệp `.apk` và thu được **`"1199bb"`**.
+2. Chiếu đèn pin `#12345` lên con tem và đọc được **`"8f43a9"`**.
+
+Vì `"8f43a9"` không khớp với `"1199bb"`, **Android lập tức từ chối cài đặt ứng dụng.**
+
+### Thử Nghiệm 2: Đóng Dấu Bằng Bút & Đèn Pin Riêng Của Bạn (`#99999`)
+
+Đây là chi tiết khéo léo khiến nhiều người mới bất ngờ: **bất kỳ ai cũng có thể tự tạo một cặp bút UV và đèn pin miễn phí cho riêng mình** (bằng các công cụ lập trình viên Android tiêu chuẩn).
+
+Nếu bạn xóa con tem của nhà phát hành, cân lại tệp `.apk` đã chỉnh sửa (`"1199bb"`), rồi đóng dấu nó bằng cây bút và đèn pin riêng của bạn (`#99999`), hãy xem chuyện gì xảy ra khi bạn bấm *Cài đặt*:
+1. Android cân tệp `.apk` → **`"1199bb"`**.
+2. Android chiếu đèn pin `#99999` của bạn lên con tem `#99999` của bạn → **`"1199bb"`**.
+3. Phép tính khớp hoàn toàn! **Android cài đặt ứng dụng đã chỉnh sửa của bạn một cách trơn tru.**
+
+<ApkSigningFlowDiagram />
+
+---
+
+### Cách Liên Quân Mobile Bắt Bài Con Dấu Tự Chế Của Bạn
+
+Vượt qua trình cài đặt của Android chỉ chứng minh được đúng một điều: *chưa ai chỉnh sửa tệp sau khi nó được đóng dấu.* Bản thân Android không hề bận tâm **ai** là người đã đóng dấu.
+
+**Liên Quân Mobile thì có.** Ngay khoảnh khắc ứng dụng đã ký lại của bạn mở lên và cố đăng nhập, ba lớp kiểm tra riêng biệt sẽ cùng hỏi: *"Ứng dụng này có đúng được ký bởi khóa nhà phát hành `#12345` thật của chúng tôi không?"*
+
+- **Máy Chủ Game & `K#sign`:** Liên Quân Mobile tự đọc chứng chỉ ký của chính mình từ Android và gửi bằng chứng đó lên trong quá trình đăng nhập. Khi máy chủ thấy **`#99999`** thay vì **`#12345`**, nó **từ chối phiên đăng nhập**.
+- **Google / Facebook / Garena OAuth:** Các token đăng nhập nền tảng chỉ được cấp sau khi Android báo cáo trực tiếp chứng chỉ thật của ứng dụng cho nhà cung cấp đăng nhập. Con dấu sai lệch đồng nghĩa với việc không có token đăng nhập.
+- **Vì sao ngay cả quyền `root` cũng không thể tráo khóa đơn giản:** Android lưu tệp `.apk` đã cài đặt tại `/data/app/.../base.apk` và bản ghi chứng chỉ trong `/data/system/packages.xml`. Ứng dụng bình thường không thể chạm vào cả hai đường dẫn này — và ngay cả khi có toàn quyền root, việc ghi đè `#99999` thành `#12345` sẽ lập tức phá hỏng phép toán `SHA-256` vì bạn vẫn không có cây bút UV bí mật của nhà phát hành để viết ra một con tem `#12345` thật.
+
+---
+
+## Lớp 2: Hash Tệp Lúc Khởi Động (`assets/res.data`)
+
+Ngay cả khi một ứng dụng vượt qua khâu cài đặt, Liên Quân Mobile vẫn bổ sung thêm một bước kiểm tra trên ổ đĩa ngay lúc khởi động. Hãy nhớ rằng trò chơi giải nén engine thật của mình (`libil2cpp.so` và `global-metadata.dat`) từ bên trong `libResources.so`.
+
+Ngay khi game khởi chạy, mã khởi động sẽ đọc một danh sách kiểm tra tích hợp sẵn (`assets/res.data`) và kiểm tra dấu vân tay **MD5** của toàn bộ **20 thư viện native `.so`** cùng với `global-metadata.dat`. Nếu chỉ một tệp đã giải nén trên ổ đĩa bị vá hoặc bị tráo đổi, dấu vân tay sẽ không khớp — và trò chơi dừng lại trước khi bạn kịp bước vào sảnh chờ.
+
+Tiếp theo, hãy xem điều gì xảy ra một khi ứng dụng đã chạy trong **RAM** — và cách hệ thống chống gian lận runtime của Liên Quân Mobile canh giữ bộ nhớ trực tiếp.

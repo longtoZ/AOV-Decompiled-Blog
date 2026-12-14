@@ -1,0 +1,551 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+import { groupBySection, type AovEntry } from '../lib/nav';
+import { getLocalePrefix, SECTION_LABELS, UI, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  entries: AovEntry[];
+}
+
+const { lang, entries } = Astro.props;
+const groups = groupBySection(entries);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const prefix = getLocalePrefix(lang);
+const t = UI[lang].home;
+const sectionLabels = SECTION_LABELS[lang];
+
+const marqueeItems = [
+  '0x4F 0x4F 0x44 0x4C',
+  'TICK 66ms',
+  '/proc/<pid>/mem',
+  'IL2CPP',
+  '956 TRIS',
+  'LOCKSTEP',
+  'AES/XOR',
+  '.ABC REPLAY',
+  '60 HZ READ-ONLY',
+];
+
+const callouts = [
+  { pts: '205,112 315,112 400,180', cx: 400, cy: 180, tx: 195, y1: 106, y2: 124, anchor: 'end' },
+  { pts: '205,265 375,265', cx: 375, cy: 265, tx: 195, y1: 259, y2: 277, anchor: 'end' },
+  { pts: '205,455 300,455', cx: 300, cy: 455, tx: 195, y1: 449, y2: 467, anchor: 'end' },
+  { pts: '755,105 655,105', cx: 655, cy: 105, tx: 765, y1: 99, y2: 117, anchor: 'start' },
+  { pts: '755,280 480,280', cx: 480, cy: 280, tx: 765, y1: 274, y2: 292, anchor: 'start' },
+  { pts: '755,445 640,445 555,380', cx: 555, cy: 380, tx: 765, y1: 439, y2: 457, anchor: 'start' },
+];
+---
+
+<DocLayout title={t.title} lang={lang}>
+  <canvas class="ascii-bg-canvas" data-ascii-bg aria-hidden="true"></canvas>
+
+  <div id="top" class="landing-page">
+    <!-- 1. Full-Viewport Editorial Cover -->
+    <section class="hero-band">
+      <div class="home-wrap hero-inner">
+        <div class="masthead masthead-cover">
+          <svg class="masthead-deco" data-parallax="0.14" viewBox="0 0 260 260" aria-hidden="true">
+            <defs>
+              <pattern id="hm-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.1" fill="currentColor" opacity="0.25" />
+              </pattern>
+            </defs>
+            <rect width="260" height="260" fill="url(#hm-grid)" />
+            <circle cx="190" cy="70" r="56" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.3" />
+            <circle cx="190" cy="70" r="32" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.25" />
+            <line x1="120" y1="70" x2="250" y2="70" stroke="currentColor" stroke-width="1" opacity="0.22" />
+            <line x1="190" y1="10" x2="190" y2="140" stroke="currentColor" stroke-width="1" opacity="0.22" />
+          </svg>
+
+          <svg class="masthead-deco-bl" data-parallax="-0.1" viewBox="0 0 180 180" aria-hidden="true">
+            <circle cx="48" cy="132" r="42" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 5" opacity="0.25" />
+            <line x1="10" y1="132" x2="96" y2="132" stroke="currentColor" stroke-width="1" opacity="0.22" />
+            <line x1="48" y1="90" x2="48" y2="170" stroke="currentColor" stroke-width="1" opacity="0.22" />
+          </svg>
+
+          <div class="issue-bar">
+            <span class="issue-dot" aria-hidden="true"></span>
+            <span>{t.issuePrefix}{entries.length}{t.chaptersSuffix}</span>
+          </div>
+
+          <h1>{t.heroTitle}</h1>
+          <p class="masthead-deck">{t.heroDeck}</p>
+
+          <div class="masthead-actions">
+            <a class="masthead-cta" href={`${base}${prefix}/aov/00-overview`}>{t.ctaStart}</a>
+            <a class="masthead-sec" href={`${base}${prefix}/aov/06-glossary`}>{t.ctaGlossary}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-cue" data-scroll-cue aria-hidden="true">
+        <span>{t.scrollCue}</span>
+        <span class="scroll-cue-arrow">&darr;</span>
+      </div>
+    </section>
+
+    <!-- 2. Blueprint Crosshair Divider -->
+    <div class="home-wrap">
+      <div class="section-divider" role="separator" aria-label={t.divNumbers}>
+        <span class="divider-line"></span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-label">{t.divNumbers}</span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-line"></span>
+      </div>
+    </div>
+
+    <!-- 3. High-Contrast Telemetry Band -->
+    <section class="telemetry-band" aria-label={t.divNumbers}>
+      <div class="home-wrap">
+        <div class="telemetry-grid">
+          <div class="telemetry-item" data-reveal>
+            <span class="telemetry-num" data-count-to="34370">34,370</span>
+            <span class="telemetry-label">{t.telemetry.classes}</span>
+          </div>
+          <div class="telemetry-item" data-reveal>
+            <span class="telemetry-num" data-count-to="179.8" data-count-decimals="1" data-count-suffix=" MB">179.8 MB</span>
+            <span class="telemetry-label">{t.telemetry.machineCode}</span>
+          </div>
+          <div class="telemetry-item" data-reveal>
+            <span class="telemetry-num" data-count-to="66" data-count-suffix=" ms">66 ms</span>
+            <span class="telemetry-label">{t.telemetry.tick}</span>
+          </div>
+          <div class="telemetry-item" data-reveal>
+            <span class="telemetry-num" data-count-to="84071">84,071</span>
+            <span class="telemetry-label">{t.telemetry.events}</span>
+          </div>
+          <div class="telemetry-item" data-reveal>
+            <span class="telemetry-num" data-count-to="956">956</span>
+            <span class="telemetry-label">{t.telemetry.navmesh}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Monospace Hex / Protocol Marquee -->
+    <div class="hex-marquee" aria-hidden="true">
+      <div class="hex-marquee-track">
+        {[0, 1].map(() => (
+          <div class="hex-marquee-group">
+            {marqueeItems.map((token) => (
+              <span class="hex-token">{token}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- 5. The 5-Stage Story Spine -->
+    <section class="story-section" aria-label={t.storyHeading}>
+      <div class="home-wrap">
+        <header class="section-head" data-reveal>
+          <span class="section-kicker">{t.storyKicker}</span>
+          <h2>{t.storyHeading}</h2>
+          <p>{t.storyDesc}</p>
+        </header>
+
+        <div class="story-spine" data-story-spine>
+          <div class="story-spine-track" aria-hidden="true">
+            <div class="story-spine-fill" data-spine-fill></div>
+          </div>
+
+          {t.storyStages.map((stage) => (
+            <article class="story-item" data-reveal>
+              <div class="story-node" aria-hidden="true">
+                <span>{stage.num}</span>
+              </div>
+              <div class="story-card">
+                <div class="story-card-top">
+                  <span class="story-num">{stage.num} &middot; {stage.title}</span>
+                  <span class="story-tag">{stage.tag}</span>
+                </div>
+                <p>{stage.body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Dashed Drafting Divider with Ticket Notches -->
+    <div class="home-wrap">
+      <div class="section-divider is-ticket" role="separator" aria-label={t.divExhibits}>
+        <span class="divider-line"></span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-label">{t.divExhibits}</span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-line"></span>
+      </div>
+    </div>
+
+    <!-- 7. Extracted Field Exhibits -->
+    <section class="exhibits-section" aria-label={t.exhibitsHeading}>
+      <div class="home-wrap">
+        <header class="section-head" data-reveal>
+          <span class="section-kicker">{t.exhibitsKicker}</span>
+          <h2>{t.exhibitsHeading}</h2>
+          <p>{t.exhibitsDesc}</p>
+        </header>
+
+        <figure class="map-callout-plate" data-reveal>
+          <svg
+            class="map-callout-svg"
+            viewBox="0 0 960 560"
+            role="img"
+            aria-label={t.mapCaption}
+          >
+            <defs>
+              <clipPath id="map-clip">
+                <rect x="230" y="30" width="500" height="500" rx="10" />
+              </clipPath>
+            </defs>
+
+            <image
+              href={`${base}/images/assets/map-terrain-5v5.jpg`}
+              x="230"
+              y="30"
+              width="500"
+              height="500"
+              clip-path="url(#map-clip)"
+              preserveAspectRatio="xMidYMid slice"
+            />
+            <rect
+              x="230"
+              y="30"
+              width="500"
+              height="500"
+              rx="10"
+              fill="none"
+              class="map-frame-border"
+            />
+
+            {callouts.map((c, idx) => {
+              const info = t.mapCallouts[idx];
+              return (
+                <g class="callout-group">
+                  <polyline points={c.pts} class="callout-line" />
+                  <circle cx={c.cx} cy={c.cy} r="6" class="callout-pin-ring" />
+                  <circle cx={c.cx} cy={c.cy} r="2.6" class="callout-pin" />
+                  <text x={c.tx} y={c.y1} text-anchor={c.anchor} class="callout-title">{info.title}</text>
+                  <text x={c.tx} y={c.y2} text-anchor={c.anchor} class="callout-desc">{info.desc}</text>
+                </g>
+              );
+            })}
+          </svg>
+
+          <!-- Mobile-friendly stacked map + numbered legend -->
+          <div class="map-callout-mobile">
+            <img
+              class="map-mobile-img"
+              src={`${base}/images/assets/map-terrain-5v5.jpg`}
+              alt={t.mapCaption}
+              loading="lazy"
+            />
+            <ol class="map-mobile-legend">
+              {t.mapCallouts.map((info, idx) => (
+                <li>
+                  <span class="map-legend-num">{String(idx + 1).padStart(2, '0')}</span>
+                  <div>
+                    <strong>{info.title}</strong>
+                    <span>{info.desc}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <figcaption>
+            <span class="exhibit-fig">{t.mapFig}</span>
+            <span>{t.mapCaption}</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 8. Pull-Quote / Manifesto Break -->
+    <section class="manifesto-break" aria-label="Philosophy">
+      <div class="home-wrap">
+        <blockquote class="manifesto-quote" data-reveal>
+          <span class="manifesto-rule" aria-hidden="true"></span>
+          <p>{t.manifesto}</p>
+          <span class="manifesto-rule" aria-hidden="true"></span>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 9. Blueprint Crosshair Divider -->
+    <div class="home-wrap">
+      <div class="section-divider" role="separator" aria-label={t.divToc}>
+        <span class="divider-line"></span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-label">{t.divToc}</span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-line"></span>
+      </div>
+    </div>
+
+    <!-- 10. Full Chapter Index -->
+    <section class="home-wrap home-toc-wrap" aria-label={t.divToc}>
+      <div class="home-toc">
+        {groups.map((group, idx) => (
+          <section class="toc-section" data-reveal>
+            <div class="toc-section-label">
+              <span class="sidebar-num">{String(idx).padStart(2, '0')}.</span>{sectionLabels[group.section] || group.section}
+            </div>
+            <div class="toc-list">
+              {group.items.map((item) => (
+                <a class="toc-row" href={`${base}${prefix}/aov/${item.id}`}>
+                  <div class="toc-row-inner">
+                    <div>
+                      <h3>{item.data.title}</h3>
+                      <p>{item.data.summary}</p>
+                    </div>
+                    <span class="toc-arrow" aria-hidden="true">&rarr;</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <!-- 11. Editorial Colophon Footer -->
+    <div class="home-wrap">
+      <footer class="home-footer" data-reveal>
+        <span class="footer-ornament" aria-hidden="true">&#10022;</span>
+        <p class="footer-note">{t.footerNote}</p>
+        <div class="footer-cta-row">
+          <a class="masthead-cta" href={`${base}${prefix}/aov/00-overview`}>{t.ctaStart}</a>
+        </div>
+        <nav class="colophon-links" aria-label="Quick links">
+          <a href={`${base}${prefix}/aov/06-glossary`}>{t.footerGlossary}</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href={`${base}${prefix}/aov/08-toolkit-and-lab-setup`}>{t.footerLab}</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href={`${base}${prefix}/aov/09-real-match-case-study`}>{t.footerCaseStudy}</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="#top">{t.backToTop}</a>
+        </nav>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const formatCounter = (val: number, decimals: number, suffix: string) => {
+      const formatted =
+        decimals > 0
+          ? val.toFixed(decimals)
+          : Math.round(val).toLocaleString('en-US');
+      return `${formatted}${suffix}`;
+    };
+
+    const initLandingPage = () => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const revealEls = Array.from(document.querySelectorAll('[data-reveal]')) as HTMLElement[];
+      const countEls = Array.from(document.querySelectorAll('[data-count-to]')) as HTMLElement[];
+      const scrollCue = document.querySelector('[data-scroll-cue]') as HTMLElement | null;
+      const spine = document.querySelector('[data-story-spine]') as HTMLElement | null;
+      const spineFill = document.querySelector('[data-spine-fill]') as HTMLElement | null;
+      const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]')) as HTMLElement[];
+
+      if (reducedMotion) {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+        countEls.forEach((el) => {
+          const target = Number(el.dataset.countTo || '0');
+          const decimals = Number(el.dataset.countDecimals || '0');
+          const suffix = el.dataset.countSuffix || '';
+          el.textContent = formatCounter(target, decimals, suffix);
+        });
+        if (spineFill) spineFill.style.height = '100%';
+        return;
+      }
+
+      const cleanups: (() => void)[] = [];
+
+      if (revealEls.length > 0) {
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                revealObserver.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+        );
+        revealEls.forEach((el) => revealObserver.observe(el));
+        cleanups.push(() => revealObserver.disconnect());
+      }
+
+      if (countEls.length > 0) {
+        const countObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              if (el.dataset.counted === '1') continue;
+              el.dataset.counted = '1';
+              countObserver.unobserve(el);
+
+              const target = Number(el.dataset.countTo || '0');
+              const decimals = Number(el.dataset.countDecimals || '0');
+              const suffix = el.dataset.countSuffix || '';
+              const duration = 900;
+              const start = performance.now();
+
+              const tick = (now: number) => {
+                const t = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - t, 3);
+                el.textContent = formatCounter(target * eased, decimals, suffix);
+                if (t < 1) requestAnimationFrame(tick);
+                else el.textContent = formatCounter(target, decimals, suffix);
+              };
+
+              requestAnimationFrame(tick);
+            }
+          },
+          { threshold: 0.25 }
+        );
+        countEls.forEach((el) => countObserver.observe(el));
+        cleanups.push(() => countObserver.disconnect());
+      }
+
+      let scrollRaf = 0;
+      const updateScrollEffects = () => {
+        scrollRaf = 0;
+        const sy = window.scrollY;
+
+        if (scrollCue) {
+          scrollCue.classList.toggle('is-hidden', sy > 40);
+        }
+
+        if (spine && spineFill) {
+          const rect = spine.getBoundingClientRect();
+          const vh = window.innerHeight;
+          const startY = vh * 0.72;
+          const progress = (startY - rect.top) / Math.max(1, rect.height);
+          const clamped = Math.max(0, Math.min(1, progress));
+          spineFill.style.height = `${(clamped * 100).toFixed(2)}%`;
+        }
+
+        for (const el of parallaxEls) {
+          const speed = Number(el.dataset.parallax || '0');
+          el.style.transform = `translate3d(0, ${(sy * speed).toFixed(2)}px, 0)`;
+        }
+      };
+
+      const onScroll = () => {
+        if (!scrollRaf) {
+          scrollRaf = requestAnimationFrame(updateScrollEffects);
+        }
+      };
+
+      updateScrollEffects();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      cleanups.push(() => {
+        window.removeEventListener('scroll', onScroll);
+        if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      });
+
+      const canvas = document.querySelector('[data-ascii-bg]') as HTMLCanvasElement | null;
+      if (canvas && !canvas.hasAttribute('data-ascii-bound')) {
+        canvas.setAttribute('data-ascii-bound', '1');
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const CELL = 20;
+          const RADIUS = 135;
+          let width = 0;
+          let height = 0;
+          let mx = -999;
+          let my = -999;
+          let spotAlpha = 0;
+          let lastMoveAt = 0;
+          let rafId = 0;
+
+          const resize = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+
+          const onMove = (e: PointerEvent) => {
+            mx = e.clientX;
+            my = e.clientY;
+            lastMoveAt = performance.now();
+            spotAlpha = Math.min(1, spotAlpha + 0.25);
+          };
+
+          const loop = (now: number) => {
+            ctx.clearRect(0, 0, width, height);
+
+            if (now - lastMoveAt > 120) {
+              spotAlpha *= 0.955;
+              if (spotAlpha < 0.005) spotAlpha = 0;
+            } else {
+              spotAlpha = Math.min(1, spotAlpha + 0.1);
+            }
+
+            if (spotAlpha > 0) {
+              const dotColor =
+                getComputedStyle(document.documentElement)
+                  .getPropertyValue('--ink-muted')
+                  .trim() || '#5c574f';
+              ctx.fillStyle = dotColor;
+
+              const endCol = Math.ceil(width / CELL);
+              const endRow = Math.ceil(height / CELL);
+
+              for (let r = 0; r <= endRow; r++) {
+                const gy = r * CELL;
+                for (let c = 0; c <= endCol; c++) {
+                  const gx = c * CELL;
+                  const d = Math.hypot(gx - mx, gy - my);
+                  if (d < RADIUS) {
+                    const a = Math.pow(1 - d / RADIUS, 1.7) * 0.3 * spotAlpha;
+                    if (a > 0.008) {
+                      ctx.globalAlpha = a;
+                      ctx.beginPath();
+                      ctx.arc(gx, gy, 1.6, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
+                  }
+                }
+              }
+              ctx.globalAlpha = 1;
+            }
+
+            rafId = requestAnimationFrame(loop);
+          };
+
+          resize();
+          window.addEventListener('resize', resize);
+          window.addEventListener('pointermove', onMove, { passive: true });
+          rafId = requestAnimationFrame(loop);
+
+          cleanups.push(() => {
+            cancelAnimationFrame(rafId);
+            window.removeEventListener('resize', resize);
+            window.removeEventListener('pointermove', onMove);
+          });
+        }
+      }
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          cleanups.forEach((fn) => fn());
+        },
+        { once: true }
+      );
+    };
+
+    document.addEventListener('astro:page-load', initLandingPage);
+  </script>
+</DocLayout>

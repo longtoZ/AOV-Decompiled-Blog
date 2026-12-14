@@ -1,0 +1,35 @@
+---
+title: "Cơ sở dữ liệu & Đồ họa game: Bảng dữ liệu và AssetBundles"
+section: "Inside the App"
+order: 2
+summary: "Cách 316 bảng Databin nhị phân chuyển sang JSON và cách 140 AssetBundle lưu trữ ảnh đại diện tướng cùng đồ họa bản đồ."
+status: "draft"
+sources:
+  - "work/databin_to_json.py"
+  - "work/extract_asset_pngs.py"
+  - "outputs/game-resources/json/_index.json"
+  - "memwatch/heroes.json"
+---
+
+import DataTableDecodeDemo from '../../../components/DataTableDecodeDemo.astro';
+import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
+
+# Cơ sở dữ liệu & Đồ họa game: Bảng dữ liệu và AssetBundles
+
+Hãy tưởng tượng bạn cố học một trò chơi board game chỉ bằng cách đọc sách luật mà chưa từng nhìn thấy các lá bài, bàn cờ hay quân cờ. Mã nguồn cho chúng ta biết *cách* Arena of Valor tính toán di chuyển hoặc sát thương, nhưng mọi con số thực tế—máu cơ bản, tốc độ di chuyển, mức giảm hồi chiêu, giá trang bị và tầm nhìn—đều nằm trong các bảng **Databin** và **AssetBundles** riêng biệt.
+
+<DataTableDecodeDemo />
+
+## Chuyển đổi 316 bảng Databin thành JSON
+
+Thay vì đóng gói hàng megabyte văn bản thuần chậm chạp, AoV lưu trữ cấu hình trong các tệp `.bytes` nhị phân gọn nhẹ sử dụng định dạng **TDR** của Tencent. Bên trong mỗi tệp, các con số và chuỗi ký tự nằm xếp sát nhau liên tiếp mà không có nhãn tên trường. Nếu mở bằng trình soạn thảo văn bản, bạn chỉ thấy toàn ký tự lộn xộn.
+
+Việc đoán cấu trúc nhị phân của hàng trăm bảng bằng tay sẽ mất nhiều tháng. Thay vào đó, trình chuyển đổi của chúng tôi (`databin_to_json.py`) kết hợp `resdata-metadata.json` với trình dịch ngược mã máy Capstone ARM64 để lần theo đúng hàm `unpack()` của từng bảng bên trong `libil2cpp.so`. Bằng cách đi theo các lệnh máy đã biên dịch, công cụ học được chính xác thứ tự trường và độ dài mảng cố định của mọi bảng—chuyển đổi toàn bộ **316 bảng Databin** thành dữ liệu JSON sạch sẽ, dễ tra cứu.
+
+## `hero.bytes` hé lộ điều gì về tầm nhìn
+
+Việc giải mã danh mục tướng gốc (`Databin/Client/Actor/hero.bytes`) lập tức trả lời một câu hỏi mà người chơi tranh luận suốt bấy lâu: *liệu các tướng khác nhau có tầm nhìn khác nhau không?*
+
+Trong toàn bộ **218 tướng** được trích xuất vào `heroes.json`, có tới **215 tướng dùng chung chính xác một bán kính tầm nhìn cơ bản (`iSightR`) là 7,000 đơn vị thô** (tương đương 7 đơn vị thế giới). Chỉ có ba vị tướng chuyên tầm xa nổi bật như những ngoại lệ ở mức **8,000**, **9,000** và **10,000** đơn vị thô. ID cấu hình của mỗi tướng cũng ánh xạ gọn gàng sang tên của họ (được lưu ở dạng CamelCase như `DianWei`).
+
+Khi các bảng cấu hình của trò chơi đã được giải mã sang JSON, bước tiếp theo là mở khóa các **AssetBundle** đã mã hóa và **poster trang phục trên CDN** mang lại diện mạo cho từng vị tướng.

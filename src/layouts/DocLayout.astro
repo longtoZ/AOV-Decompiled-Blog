@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import type { NavGroup } from '../lib/nav';
+import { getLocalePrefix, getSwitchLangHref, SECTION_LABELS, UI, type Lang } from '../lib/i18n';
 
 interface HeadingItem {
   depth: number;
@@ -11,22 +12,27 @@ interface HeadingItem {
 
 interface Props {
   title: string;
+  lang?: Lang;
   currentId?: string;
   groups?: NavGroup[];
   headings?: HeadingItem[];
 }
 
-const { title, currentId, groups = [], headings = [] } = Astro.props;
+const { title, lang = 'en', currentId, groups = [], headings = [] } = Astro.props;
 const isArticle = groups.length > 0;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const prefix = getLocalePrefix(lang);
+const t = UI[lang];
+const sectionLabels = SECTION_LABELS[lang];
+const switchHref = getSwitchLangHref(Astro.url.pathname, lang);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title} | AoV Reverse Engineering</title>
+    <title>{title} | {t.brand}</title>
     <link rel="icon" type="image/png" href={`${base}/favicon.png`} />
     <link rel="apple-touch-icon" href={`${base}/favicon.png`} />
     <ClientRouter />
@@ -57,34 +63,69 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             type="button"
             class="sidebar-toggle"
             data-sidebar-toggle
-            aria-label="Toggle chapters sidebar"
-            title="Toggle chapters"
+            aria-label={t.chaptersAria}
+            title={t.chaptersBtn}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
               <rect x="2" y="2.5" width="12" height="11" rx="2" />
               <line x1="6" y1="2.5" x2="6" y2="13.5" />
             </svg>
-            <span>Chapters</span>
           </button>
         )}
-        <a class="site-brand" href={`${base}/`}>AoV Reverse Engineering</a>
+        <a class="site-brand" href={`${base}${prefix}/`}>{t.brand}</a>
       </div>
       <div class="header-right">
-        <span class="site-tag">Field notes on how a 5v5 MOBA works</span>
-        <button type="button" class="theme-toggle" data-search-open aria-label="Search chapters">
-          Search
+        <span class="site-tag">{t.tagline}</span>
+        <button type="button" class="theme-toggle" data-search-open aria-label={t.searchBtn} title={t.searchBtn}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" />
+            <line x1="10.4" y1="10.4" x2="14" y2="14" />
+          </svg>
         </button>
-        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle paper theme">
-          Night Ink
+        <a
+          class="theme-toggle lang-toggle"
+          href={switchHref}
+          aria-label={lang === 'en' ? 'Chuyển sang Tiếng Việt (VI)' : 'Switch to English (EN)'}
+          title={lang === 'en' ? 'Chuyển sang Tiếng Việt (VI)' : 'Switch to English (EN)'}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" />
+            <ellipse cx="8" cy="8" rx="2.7" ry="6" />
+            <line x1="2.2" y1="8" x2="13.8" y2="8" />
+          </svg>
+        </a>
+        <button
+          type="button"
+          class="theme-toggle"
+          data-theme-toggle
+          data-label-dark={t.themeDark}
+          data-label-light={t.themeLight}
+          aria-label={t.themeDark}
+          title={t.themeDark}
+        >
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8a5.5 5.5 0 1 0 7 7z" />
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="3" />
+            <line x1="8" y1="1.5" x2="8" y2="3" />
+            <line x1="8" y1="13" x2="8" y2="14.5" />
+            <line x1="1.5" y1="8" x2="3" y2="8" />
+            <line x1="13" y1="8" x2="14.5" y2="8" />
+            <line x1="3.4" y1="3.4" x2="4.5" y2="4.5" />
+            <line x1="11.5" y1="11.5" x2="12.6" y2="12.6" />
+            <line x1="3.4" y1="12.6" x2="4.5" y2="11.5" />
+            <line x1="11.5" y1="4.5" x2="12.6" y2="3.4" />
+          </svg>
         </button>
       </div>
     </header>
 
-    <div class="search-modal" data-search-modal hidden>
+    <div class="search-modal" data-search-modal hidden data-search-empty={t.searchEmpty}>
       <div class="search-backdrop" data-search-close></div>
-      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search documentation">
+      <div class="search-dialog" role="dialog" aria-modal="true" aria-label={t.searchBtn}>
         <div class="search-input-row">
-          <input type="search" class="search-input" data-search-input placeholder="Search chapters, terms (e.g. Oodle, Lockstep, Navmesh)..." />
+          <input type="search" class="search-input" data-search-input placeholder={t.searchPlaceholder} />
           <button type="button" class="search-esc" data-search-close>Esc</button>
         </div>
         <div class="search-results" data-search-results></div>
@@ -93,11 +134,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     {isArticle ? (
       <div class="doc-shell" data-doc-shell>
-        <aside class="sidebar" aria-label="Chapters">
+        <div class="sidebar-backdrop" data-sidebar-backdrop aria-hidden="true"></div>
+        <aside class="sidebar" aria-label={t.chaptersBtn}>
           {groups.map((group, idx) => (
             <details open class="sidebar-group">
               <summary class="sidebar-summary">
-                <span><span class="sidebar-num">{String(idx).padStart(2, '0')}.</span>{group.section}</span>
+                <span><span class="sidebar-num">{String(idx).padStart(2, '0')}.</span>{sectionLabels[group.section] || group.section}</span>
                 <svg class="sidebar-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M3 4.5 L6 7.5 L9 4.5" />
                 </svg>
@@ -106,7 +148,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 {group.items.map((item) => (
                   <li>
                     <a
-                      href={`${base}/aov/${item.id}`}
+                      href={`${base}${prefix}/aov/${item.id}`}
                       class:list={['sidebar-link', { 'is-active': item.id === currentId }]}
                     >
                       {item.data.title}
@@ -122,10 +164,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <slot />
         </main>
 
-        <aside class="toc-rail" aria-label="On this page">
+        <aside class="toc-rail" aria-label={t.onThisPage}>
           {headings.length > 0 && (
             <div class="toc-rail-inner">
-              <p class="toc-rail-title">On this page</p>
+              <p class="toc-rail-title">{t.onThisPage}</p>
               <ul class="toc-rail-list">
                 {headings.map((h) => (
                   <li>
@@ -199,10 +241,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         scrollCleanup = null;
         observerCleanup = null;
 
-        const btn = document.querySelector('[data-theme-toggle]');
+        const btn = document.querySelector('[data-theme-toggle]') as HTMLElement | null;
         const syncLabel = () => {
           const isDark = document.documentElement.dataset.theme === 'dark';
-          if (btn) btn.textContent = isDark ? 'Warm Paper' : 'Night Ink';
+          if (btn) {
+            const lbl = isDark
+              ? (btn.dataset.labelLight || 'Warm Paper')
+              : (btn.dataset.labelDark || 'Night Ink');
+            btn.title = lbl;
+            btn.setAttribute('aria-label', lbl);
+          }
         };
         syncLabel();
 
@@ -218,14 +266,28 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
         const shell = document.querySelector('[data-doc-shell]') as HTMLElement | null;
         const sbToggle = document.querySelector('[data-sidebar-toggle]');
+        const sbBackdrop = document.querySelector('[data-sidebar-backdrop]');
+        const isMobile = () => window.innerWidth <= 820;
+
         if (shell) {
           const savedSb = localStorage.getItem('aov-sidebar');
           if (savedSb === 'collapsed') shell.dataset.sidebarCollapsed = 'true';
         }
         requestAnimationFrame(() => syncSidebarActive(false));
+        const closeMobileDrawer = () => {
+          if (shell) delete shell.dataset.mobileSidebar;
+        };
         if (shell && sbToggle && !sbToggle.hasAttribute('data-bound')) {
           sbToggle.setAttribute('data-bound', '1');
           sbToggle.addEventListener('click', () => {
+            if (isMobile()) {
+              if (shell.dataset.mobileSidebar === 'open') {
+                delete shell.dataset.mobileSidebar;
+              } else {
+                shell.dataset.mobileSidebar = 'open';
+              }
+              return;
+            }
             const isCollapsed = shell.dataset.sidebarCollapsed === 'true';
             if (isCollapsed) {
               delete shell.dataset.sidebarCollapsed;
@@ -234,6 +296,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               shell.dataset.sidebarCollapsed = 'true';
               localStorage.setItem('aov-sidebar', 'collapsed');
             }
+          });
+        }
+        if (sbBackdrop && !sbBackdrop.hasAttribute('data-bound')) {
+          sbBackdrop.setAttribute('data-bound', '1');
+          sbBackdrop.addEventListener('click', closeMobileDrawer);
+        }
+        if (shell) {
+          shell.querySelectorAll('.sidebar-link').forEach((link) => {
+            if (link.hasAttribute('data-drawer-bound')) return;
+            link.setAttribute('data-drawer-bound', '1');
+            link.addEventListener('click', () => {
+              if (isMobile()) closeMobileDrawer();
+            });
           });
         }
 
@@ -308,6 +383,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         const sResults = document.querySelector('[data-search-results]');
         const sCloses = Array.from(document.querySelectorAll('[data-search-close]'));
 
+        const pageLang = document.documentElement.lang === 'vi' ? 'vi' : 'en';
+        const langPrefix = pageLang === 'vi' ? '/vi' : '';
+        const emptyMsg = sModal?.dataset.searchEmpty || 'No matching chapters found.';
+
         let sIndex: any[] | null = null;
         const escHtml = (s: string) =>
           s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -326,7 +405,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               )
             : sIndex.slice(0, 8);
           if (!matches.length) {
-            sResults.innerHTML = '<div class="search-empty">No matching chapters found.</div>';
+            sResults.innerHTML = `<div class="search-empty">${escHtml(emptyMsg)}</div>`;
             return;
           }
           sResults.innerHTML = matches
@@ -342,7 +421,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 }
               }
               return `
-              <a class="search-hit" href="${base}/aov/${m.id}">
+              <a class="search-hit" href="${base}${langPrefix}/aov/${m.id}">
                 <span class="search-hit-sec">${escHtml(m.section)}</span>
                 <strong class="search-hit-title">${hi(m.title, term)}</strong>
                 <span class="search-hit-sum">${hi(snip, term)}</span>
@@ -356,7 +435,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           sModal.hidden = false;
           if (!sIndex) {
             try {
-              const r = await fetch(`${base}/search-index.json`);
+              const r = await fetch(`${base}${langPrefix}/search-index.json`);
               sIndex = await r.json();
             } catch {
               sIndex = [];
@@ -392,6 +471,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               openSearch();
             } else if (e.key === 'Escape') {
               closeSearch();
+              closeMobileDrawer();
             }
           });
         }

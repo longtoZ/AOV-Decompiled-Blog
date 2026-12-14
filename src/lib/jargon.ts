@@ -57,7 +57,7 @@ let tooltipEl: HTMLElement | null = null;
 let globalBound = false;
 
 function getTooltip(): HTMLElement {
-  if (!tooltipEl) {
+  if (!tooltipEl || !tooltipEl.isConnected) {
     tooltipEl = document.createElement('div');
     tooltipEl.className = 'jargon-tooltip';
     tooltipEl.setAttribute('role', 'tooltip');

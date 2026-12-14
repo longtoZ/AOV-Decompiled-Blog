@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import DocLayout from '../../layouts/DocLayout.astro';
 import { getPrevNext, groupBySection } from '../../lib/nav';
+import { SECTION_LABELS, UI } from '../../lib/i18n';
 
 export async function getStaticPaths() {
   const entries = await getCollection('aov');
@@ -18,12 +19,14 @@ const { prev, next } = getPrevNext(allEntries, entry.id);
 const { Content, headings } = await render(entry);
 const pageHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const t = UI.en;
+const sectionLabel = SECTION_LABELS.en[entry.data.section] || entry.data.section;
 ---
 
-<DocLayout title={entry.data.title} currentId={entry.id} groups={groups} headings={pageHeadings}>
+<DocLayout title={entry.data.title} lang="en" currentId={entry.id} groups={groups} headings={pageHeadings}>
   <article class="prose">
     <div class="article-eyebrow">
-      <span class="badge">{entry.data.section}</span>
+      <span class="badge">{sectionLabel}</span>
       <span class="status-pill">{entry.data.status}</span>
     </div>
 
@@ -35,7 +38,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <div>
         {prev && (
           <a class="pager-card" href={`${base}/aov/${prev.id}`}>
-            <span class="pager-label">&larr; Previous</span>
+            <span class="pager-label">{t.previous}</span>
             <span class="pager-title">{prev.data.title}</span>
           </a>
         )}
@@ -43,7 +46,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <div>
         {next && (
           <a class="pager-card pager-next" href={`${base}/aov/${next.id}`}>
-            <span class="pager-label">Next &rarr;</span>
+            <span class="pager-label">{t.next}</span>
             <span class="pager-title">{next.data.title}</span>
           </a>
         )}

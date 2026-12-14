@@ -1,0 +1,62 @@
+---
+title: "Giao thức mạng: UDP mã hóa, Frame Batch và Replay"
+section: "Networking"
+order: 2
+summary: "Bóc tách 3 lớp truyền tải trên đường truyền, dữ liệu BEGINLOAD mang theo và cách 11,670 khung hình replay khớp từng byte với lưu lượng UDP trực tiếp."
+status: "draft"
+sources:
+  - "match-data-structure.md"
+  - "native_protocol_reader.py"
+  - "JOURNEY-SUMMARY.md"
+---
+
+import PacketLayersDemo from '../../../components/PacketLayersDemo.astro';
+import PacketDecryptDiagram from '../../../components/PacketDecryptDiagram.astro';
+import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
+
+# Giao thức mạng: UDP mã hóa, Frame Batch và Replay
+
+Nếu bạn bắt lưu lượng mạng của Arena of Valor bằng Wireshark hoặc PCAPdroid trong một trận đấu trực tiếp, các byte thu được trông chẳng khác gì nhiễu ngẫu nhiên. Đó là bởi mỗi gói tin đều bọc lệnh của người chơi bên trong ba lớp vỏ ngoài—giống hệt những chiếc phong bì lồng vào nhau.
+
+<PacketLayersDemo />
+
+## Bóc tách ba lớp trên đường truyền
+
+1. **Truyền tải UDP:** Các game tiết tấu nhanh dùng **UDP** thay vì TCP để một gói tin bị rơi không làm khựng toàn bộ trận đấu trong lúc chờ truyền lại.
+2. **Lớp tin cậy tùy biến:** Vì UDP thô có thể làm rơi hoặc đảo thứ tự gói tin trên mạng di động, AoV tự bọc thêm số thứ tự (sequence number) và xác nhận (acknowledgment) riêng lên trên.
+3. **Mã hóa phiên (TGCP + AES-CBC):** Phần dữ liệu bên trong được mã hóa bằng **AES-CBC** nằm gọn trong lớp vỏ **TGCP** của AoV.
+
+## Cách AoV mã hóa (và giải mã) từng gói tin
+
+Việc lần theo thư viện mạng (`gcloud` / `TGCP`) cho thấy cơ chế mã hóa có cấu trúc khá rõ ràng một khi bạn biết khóa nằm ở đâu:
+
+1. **Bắt tay trao khóa (Mode 2):** Khi máy khách kết nối và nhận xác nhận đăng nhập (`ACK`), máy chủ gửi một **khóa phiên AES** có tiền tố độ dài nằm ngay trong phần mở rộng header của gói tin.
+2. **AES-CBC với IV cố định:** Mọi phần thân thông điệp mã hóa sau đó đều được khóa bằng **AES-CBC** sử dụng khóa phiên đó cùng một vector khởi tạo (IV) 16 byte cố định (`00 01 02 … 0F`).
+3. **Bỏ phần đệm để lộ Frame Batch:** Sau khi `decode_aov_pcap.py` giải mã phần thân và gỡ bỏ phần đệm PKCS, thông điệp **TDR** bên trong cùng các lệnh theo lô khung hình 66 ms hiện ra nguyên vẹn.
+
+<PacketDecryptDiagram />
+
+Một khi chúng tôi bóc sạch cả ba lớp vỏ và giải mã **42,579** thông điệp trên cả luồng TCP sảnh chờ lẫn luồng UDP trung chuyển, chúng tôi đã tái dựng thành công **11,676 khung hình liên tiếp** không thiếu một khung nào:
+
+| Giai đoạn | Dữ liệu trông như thế nào |
+| :--- | :--- |
+| **Đã mã hóa trên đường truyền (UDP)** | `01 02 00 00 9A BC DE F0 00 01 1A 3B …` theo sau bởi các khối bản mã AES-128-CBC 16 byte |
+| **Frame Batch đã giải mã (66 ms)** | Khung `1234` → `Walk(Player 4, 90°)` + `CastSkill(Player 7, Slot 1)` (không có tọa độ `X/Y/Z`) |
+
+<ImagePlaceholder
+  title="Gói tin UDP mã hóa so với các lệnh khung hình đã giải mã"
+  caption="Ảnh chụp hex từ Wireshark / PCAPdroid đặt cạnh sự kiện BEGINLOAD hoặc di chuyển/tung chiêu đã giải mã."
+  filename="04-pcap-capture.png"
+/>
+
+## `BEGINLOAD` mang theo gì (và bỏ sót gì)
+
+Trước khi khung hình 1 bắt đầu điểm nhịp, gói tin khởi đầu `BEGINLOAD` thiết lập định danh trận đấu (`desk`, `seq` và `map_id` chẳng hạn như `20011` cho bản đồ 5v5 chuẩn) cùng toàn bộ **10 người chơi**—cung cấp ID số, biệt danh, ID cấu hình tướng đã chọn và phe đội (`1` = Xanh, `2` = Đỏ/Cam) của từng người.
+
+Việc kiểm tra `BEGINLOAD` cũng hé lộ một bất ngờ quan trọng cho mô phỏng ngoại tuyến: các ô dành cho **bảng ngọc (`SymbolID[30]`)** và **trang bị khởi đầu (`HeroEquipList[6]`)** đều **toàn số 0** bên trong gói tin khởi đầu đó, nghĩa là những chỉ số này được phân giải ở một nơi khác.
+
+## Tại sao tệp replay `.abc` khớp với gói tin trực tiếp
+
+Khi bạn lưu một trận đấu lại (replay) trong AoV, trò chơi ghi ra một cặp tệp `.abc` và `.abch` (chẳng hạn như tệp replay thử nghiệm `1796738833.abc` dài **8,065 khung hình** của chúng tôi trên `ldplayer9`). Đối chiếu các bản replay đã lưu với dữ liệu UDP trực tiếp sau khi giải mã đã chứng minh chúng **giống hệt nhau từng byte** xuyên suốt **11,670 khung hình** và **84,071 sự kiện**. Một tệp replay không phải là video—nó chính là luồng các lệnh 66 ms được ghi nguyên xi xuống ổ đĩa.
+
+Bây giờ hãy bước vào bên trong **Battle Engine** để xem những lệnh đó biến thành các vị tướng đang di chuyển và chiến đấu như thế nào.

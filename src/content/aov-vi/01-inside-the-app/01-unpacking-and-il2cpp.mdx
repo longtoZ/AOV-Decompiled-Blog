@@ -1,0 +1,93 @@
+---
+title: "Bên trong ứng dụng: XAPK, nén Oodle và IL2CPP"
+section: "Inside the App"
+order: 1
+summary: "Cách AoV đóng gói 179.8 MB mã IL2CPP bên trong các chunk Oodle và cách Hybrid Static Dump khôi phục 34,370 class."
+status: "draft"
+sources:
+  - "JOURNEY-SUMMARY.md"
+  - "py_dump.py"
+  - "extracted_regs.json"
+---
+
+import ApkVsXapkDiagram from '../../../components/ApkVsXapkDiagram.astro';
+import UnpackLayersDiagram from '../../../components/UnpackLayersDiagram.astro';
+import HybridDumpDiagram from '../../../components/HybridDumpDiagram.astro';
+import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
+
+# Bên trong ứng dụng: XAPK, nén Oodle và IL2CPP
+
+Các ứng dụng nhỏ có thể nằm gọn trong một tệp `.apk` duy nhất. Những game 3D lớn như Arena of Valor vượt quá giới hạn của kho ứng dụng, nên chúng được phát hành dưới dạng gói **XAPK**: gồm ứng dụng gốc cộng thêm các tệp mở rộng **OBB** chứa bản đồ, trang phục và âm thanh.
+
+<ApkVsXapkDiagram />
+
+AoV chạy trên backend **IL2CPP** của Unity, vốn biên dịch mã C# thành mã máy native trước khi phát hành (**Ahead-of-Time (AOT)**) thay vì biên dịch ngay lúc chạy (**Just-in-Time (JIT)**):
+
+| Đặc điểm | AOT (IL2CPP — AoV sử dụng) | JIT (Just-in-Time) |
+| :--- | :--- | :--- |
+| **Thời điểm biên dịch mã** | Trước khi phát hành | Lúc chạy khi khởi động |
+| **Tốc độ khởi động** | Nhanh (sẵn sàng chạy ngay) | Chậm hơn (phải biên dịch trước) |
+| **Dịch ngược (Reverse-engineering)** | Khó (tên hàm/lớp bị loại bỏ) | Dễ đọc lại hơn |
+
+Unity tách phần mã game đã biên dịch đó thành hai tệp: **`libil2cpp.so`** (**179.8 MB** mã máy thô) và **`global-metadata.dat`** (**41.3 MB** chứa từ điển tên class và method).
+
+<div class="stat-strip">
+  <div class="stat-cell"><span class="stat-num">56.5 MB &rarr; 305 MB</span><span class="stat-lbl">6 chunk Oodle đã giải nén</span></div>
+  <div class="stat-cell"><span class="stat-num">88</span><span class="stat-lbl">Assembly được khôi phục</span></div>
+  <div class="stat-cell"><span class="stat-num">34,370</span><span class="stat-lbl">Class &amp; kiểu dữ liệu được ánh xạ</span></div>
+  <div class="stat-cell"><span class="stat-num">255,534</span><span class="stat-lbl">Địa chỉ hàm được phân giải</span></div>
+</div>
+
+## Kho lưu trữ 56.5 MB ngụy trang (`libResources.so`)
+
+Trong một game Unity thông thường, `libil2cpp.so` và `global-metadata.dat` nằm lộ thiên ngay trước mắt. Ở AoV, cả hai đều biến mất—cho đến khi bạn sắp xếp các thư viện theo dung lượng và phát hiện một tệp nặng **56.5 MB** mang tên `libResources.so`.
+
+Nó hoàn toàn không phải mã thực thi. Đó là một **tệp nén `.7z` ngụy trang**—và việc tìm ra *cách* nó được nén cần đến ba manh mối:
+
+1. **Thẻ 7-Zip lạ (`0x22`):** Công cụ 7-Zip chuẩn liệt kê được toàn bộ **21 tệp** bên trong, nhưng báo lỗi *"Unsupported Method"* (`Method = 22`). ID tùy biến đó chỉ cho chúng tôi biết nó không phải LZMA tiêu chuẩn.
+2. **Thư viện chị em (`libextractor.so`):** Kiểm tra các thư viện native khác của ứng dụng cho thấy sự hiện diện của `libextractor.so`, nơi chứa mã giải nén Oodle.
+3. **Chữ ký `8C 0C`:** Soi các byte nén ngay sau phần đầu khung 12 byte cho thấy chuỗi `8C 0C`. Trong header của Oodle, `0x0C` chỉ đích danh **Oodle Leviathan**.
+
+<UnpackLayersDiagram />
+
+7-Zip chuẩn có thể liệt kê đủ **21 tệp** bên trong, nhưng từ chối giải nén chúng. Sử dụng `unoodle` (`oozextract`), chúng tôi đã giải nén lần lượt **6 khung tuần tự**—bung **57 MB** thành **305 MB** dữ liệu thô—sau đó cắt ra toàn bộ **21 tệp** và kiểm tra tính toàn vẹn từng tệp bằng mã băm CRC32:
+
+| Khung (Frame) | Offset trong Archive | Dung lượng nén (Bytes) | Dung lượng giải nén (Bytes) |
+| :--- | :--- | :--- | :--- |
+| **0** | `32` | `12,923,732` | `67,108,864` |
+| **1** | `12,923,776` | `9,182,817` | `50,331,648` |
+| **2** | `22,106,605` | `6,711,837` | `50,331,648` |
+| **3** | `28,818,454` | `7,133,803` | `50,331,648` |
+| **4** | `35,952,269` | `14,203,443` | `50,331,648` |
+| **5** | `50,155,724` | `7,699,233` | `36,513,848` |
+| **Tổng cộng** | — | **57,854,865** | **304,949,304** |
+
+## Hybrid Static Dump & GhidraMCP
+
+Ngay cả sau khi giải nén, `global-metadata.dat` vẫn bị xáo trộn: chữ ký mở đầu bị dịch chuyển (`FA` sang `EA`) và **256 byte** đầu tiên bị mã hóa.
+
+> **Tại sao cách tiếp cận hiển nhiên không hiệu quả:** `Il2CppDumper` tiêu chuẩn bị sập khi gặp các bảng dữ liệu đã chỉnh sửa của AoV, còn các công cụ inject trực tiếp trên Android (`Zygisk-Il2CppDumper`, `AOVDumper2026`) thì bị quá giờ (timeout) hoặc thất bại bên trong giả lập PC x86-64.
+
+Thay vào đó, phương pháp **Hybrid Static Dump** của chúng tôi ghép phần metadata đã giải mã trên đĩa với một ảnh chụp **chỉ đọc** của `/proc/<pid>/mem` (không inject, không kích hoạt chống gian lận):
+
+1. **Giải xáo trộn header:** Đảo ngược bảng XOR/trừ 256 byte để toàn bộ **24 phân vùng dữ liệu** khớp thẳng hàng.
+2. **Lần theo con trỏ trực tiếp:** Tìm chuỗi `"mscorlib.dll"` trong ảnh chụp bộ nhớ để định vị ngoại tuyến `CodeRegistration` và `MetadataRegistration`.
+3. **Khớp cấu trúc tùy biến của AoV:** Điều chỉnh theo các struct IL2CPP v29 đã sửa đổi của AoV—được kiểm chứng với **0 chồng lấn trên 34,370 kiểu dữ liệu**:
+
+| Struct | Kích thước | Điểm khác biệt của AoV |
+| :--- | :--- | :--- |
+| `Il2CppTypeDefinition` | **88 B** (chuẩn 92 B) | `methodCount` được nhồi vào 16 bit thấp |
+| `Il2CppCodeRegistration` | — | Số lượng module đặt **trước** con trỏ |
+| `Image` / `Method` / `Field` | `40 B` / `32 B` / `12 B` | Cấu trúc chuẩn |
+
+<HybridDumpDiagram />
+
+<ImagePlaceholder
+  title="Dịch ngược libil2cpp.so trong Ghidra + GhidraMCP"
+  caption="Ảnh chụp Ghidra hiển thị tên class/method đã khôi phục cùng phần dịch ngược có AI hỗ trợ."
+  filename="01-ghidra-mcp.png"
+/>
+
+Sau khi `py_dump.py` chạy xong, việc thực thi **`AovRenameAll.java`** trong **Ghidra** sẽ tự động đổi tên hàng loạt toàn bộ **255,534** địa chỉ hàm, và **GhidraMCP** cho phép trợ lý AI dịch ngược cũng như giải thích các hàm chiến đấu chỉ trong vài phút.
+
+Khi mã nguồn của trò chơi đã được lập bản đồ đầy đủ, hãy cùng nhìn sang 316 bảng dữ liệu và 140 bundle đồ họa lưu trữ chỉ số cùng chân dung của từng vị tướng.

@@ -1,0 +1,42 @@
+---
+title: "Tầm Nhìn, Vòng Tầm Nhìn và Fog of War"
+section: "Battle Engine"
+order: 4
+summary: "Vì sao RAM vẫn lưu tọa độ kẻ địch đang ẩn, thông số iSightR chính xác của cả 218 tướng, và những gì cơ chế Fog of War đầy đủ bổ sung thêm."
+status: "draft"
+sources:
+  - "docs/architecture/12-vision-fog-and-minimap.md"
+  - "docs/architecture/vision/reference.md"
+  - "memwatch/README.md"
+---
+
+import FogOfWarDemo from '../../../components/FogOfWarDemo.astro';
+import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
+
+# Tầm Nhìn, Vòng Tầm Nhìn và Fog of War
+
+Đây là một trong những điều gây ngạc nhiên lớn nhất khi dịch ngược một tựa game MOBA di động: **Liên Quân Mobile không giấu vị trí kẻ địch bằng cách từ chối gửi dữ liệu đó về điện thoại của bạn**.
+
+Vì trò chơi vận hành trên kiến trúc **Lockstep**, điện thoại của bạn *bắt buộc phải* mô phỏng cả 10 tướng mỗi 66 ms, nếu không trận đấu sẽ mất đồng bộ. Ngay cả khi một sát thủ địch đang ẩn nấp ở góc rừng xa tít, tọa độ `(X, Y, Z)` chính xác của họ vẫn đang liên tục được cập nhật bên trong **RAM** thiết bị của bạn. **Fog of War** đơn giản chỉ là bộ quy tắc hiển thị quyết định ẩn mô hình 3D và biểu tượng trên bản đồ nhỏ của họ khỏi màn hình của bạn.
+
+<FogOfWarDemo />
+
+<ImagePlaceholder
+  title="Fog of War & Cơ Chế Ẩn Thân Trong Bụi Cỏ Trong Game"
+  caption="Ảnh chụp màn hình thể hiện các vùng Fog of War tối màu so với vùng tầm nhìn sáng của tướng và cơ chế ẩn nấp trong bụi cỏ."
+  filename="08-fog-of-war.png"
+/>
+
+## Vòng Tầm Nhìn (`iSightR`) so với Fog Đầy Đủ Của Engine
+
+Từ bảng `hero.bytes` đã giải mã, **215 trong số 218 tướng** dùng chung một bán kính **`iSightR`** cơ bản là **7,000 đơn vị thô** (7 đơn vị thế giới), chỉ có ba trường hợp ngoại lệ tầm xa ở mức **8,000**, **9,000** và **10,000**.
+
+Khả năng nhìn thấy được kiểm tra **theo từng người quan sát**, nên một kẻ địch có bán kính tầm nhìn lớn hơn có thể phát hiện ra bạn trước khi bạn nhìn thấy họ. Một vòng tròn khoảng cách đơn giản có thể mô hình hóa gọn gàng tầm nhìn cơ bản của tướng, trong khi engine đầy đủ của game chồng thêm nhiều lớp quy tắc lên trên:
+
+| Những Gì Vòng Tầm Nhìn Cơ Bản Mô Phỏng | Những Gì Engine Đầy Đủ Bổ Sung |
+| :--- | :--- |
+| `iSightR` được cấu hình của từng tướng (7,000–10,000) | Các buff thay đổi bán kính tầm nhìn trực tiếp trên component di chuyển |
+| Phát hiện bất đối xứng từ người quan sát tới mục tiêu | Ẩn nấp trong bụi cỏ &amp; các kỹ năng soi tầm nhìn |
+| Kiểm tra khoảng cách thời gian thực giữa cả 10 tướng | Che khuất bởi địa hình/tường &amp; tầm nhìn từ trụ, lính, mắt |
+
+Tiếp theo, hãy xem vàng, cấp độ, trụ và các bãi quái rừng khớp vào cùng một engine này như thế nào.

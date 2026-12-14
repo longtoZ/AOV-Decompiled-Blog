@@ -1,0 +1,66 @@
+---
+title: "Bộ công cụ, Thiết lập Lab & Những câu hỏi bỏ ngỏ"
+section: "Journey & Lab"
+order: 2
+summary: "Chuyến tham quan hậu trường các công cụ trên Windows, WSL2 và Android đã vận hành cuộc điều tra kéo dài năm tuần — và những gì vẫn chưa có lời giải."
+status: "draft"
+sources:
+  - "JOURNEY-SUMMARY.md"
+  - "memwatch/README.md"
+  - "memwatch/POS_STREAM.md"
+---
+
+import LabSetupDiagram from '../../components/LabSetupDiagram.astro';
+
+# Bộ công cụ, Thiết lập Lab & Những câu hỏi bỏ ngỏ
+
+Mọi người thường tưởng tượng việc dịch ngược diễn ra bên trong một màn hình terminal kiểu phim ảnh tràn ngập mã assembly xanh lục cuộn liên tục. Thực tế, toàn bộ cuộc điều tra kéo dài năm tuần của chúng tôi chạy trên một chiếc laptop Windows duy nhất bằng sự kết hợp thực dụng giữa **Windows**, **WSL2 (Ubuntu)** và một trình giả lập Android **LDPlayer 9** đã root.
+
+Mỗi công cụ trong bộ đồ nghề đều xứng đáng có mặt nhờ tuân thủ một nguyên tắc nghiêm ngặt: **không hook xâm lấn, lặp thử nghiệm ngoại tuyến nhanh và kiểm thử tái lập được**.
+
+<LabSetupDiagram />
+
+## Tham quan bàn làm việc: Cách từng công cụ khớp với nhau
+
+### 1. Mở hộp (`unoodle`, `Capstone` & `UnityPy`)
+
+Nhiệm vụ đầu tiên là biến các định dạng file độc quyền của game thành những định dạng chuẩn mà bất kỳ script Python nào cũng đọc được.
+
+Các công cụ nén thông thường bị nghẹn ở thẻ nén `0x22` của AoV bên trong `libResources.so`, vì vậy **`unoodle`** (từ `oozextract`) trở thành tiện ích thiết yếu đầu tiên của chúng tôi — giải nén toàn bộ **6 đoạn Oodle Leviathan** thành **305 MB** file nhị phân sạch. Sau này, khi cần giải mã **316 bảng nhị phân Databin** mà không phải viết tay 316 bộ phân tích cú pháp, trình dịch ngược **`Capstone`** của Python cho phép chúng tôi truy vết thẳng hàm `unpack()` ARM64 đã biên dịch của từng bảng bên trong `libil2cpp.so` và tự động xuất ra JSON gọn gàng. Cuối cùng, **`UnityPy`** bung **140 AssetBundle** thành các biểu tượng tướng và texture bản đồ dạng PNG chuẩn.
+
+### 2. Đọc file nhị phân 180 MB mà không phát điên (`Ghidra` + `GhidraMCP`)
+
+Một file nhị phân C++ đã biên dịch nặng **179.8 MB** chứa hàng trăm nghìn hàm. Ngay cả khi đã có tên hàm khôi phục từ **Hybrid Static Dump**, việc nhấp chuột thủ công qua **Ghidra** hàng giờ liền vẫn cực kỳ kiệt sức.
+
+Kết nối **Ghidra** với trợ lý AI thông qua **`GhidraMCP`** đã thay đổi hoàn toàn tốc độ làm việc. Thay vì cuộn chuột mù quáng, chúng tôi có thể nhập các tên ký hiệu đã khôi phục một lần rồi đặt câu hỏi có mục tiêu — dịch ngược `CalcuBattleHash`, truy vết các getter của `ValuePropertyComponent`, hoặc kiểm tra các danh sách trong `LGameActorMgr` chỉ trong vài phút trong khi vẫn lưu mọi thay đổi gọn gàng bên trong một dự án Ghidra duy nhất.
+
+### 3. Lắng nghe mà không chạm (`PCAPdroid`, `Wireshark` & file replay `.abc`)
+
+Để nghiên cứu giao thức mạng, **`PCAPdroid`** bắt lưu lượng **UDP** và **TCP** đã mã hóa ngay trên trình giả lập trong khi **`Wireshark`** kiểm tra các luồng dữ liệu thô. Tuy nhiên, công cụ tiết kiệm thời gian nhất lại là phát hiện ra các **file replay `.abc` / `.abch`** lưu sẵn chứa chính xác cùng các gói lệnh **66 ms** như trận đấu trực tiếp. Phát lại một file `.abc` dài **8.065 frame** (`1796738833`) bên trong `ldplayer9` mang lại cho chúng tôi một trận thử nghiệm tất định vô tận mà không bao giờ phải xếp hàng vào máy chủ thật.
+
+### 4. Biên dịch & Kiểm thử trình đọc C trên Windows (`LDPlayer 9`, `ADB`, `NDK` & WSL2)
+
+Vì **Frida** và các công cụ tiêm lúc chạy kích hoạt lệnh cấm, trình đọc trực tiếp **`pos_stream`** của chúng tôi được viết bằng C thuần và biên dịch với **Android NDK** (`ndk-build`) để chạy như một file thực thi độc lập đẩy qua **`ADB`** lên **LDPlayer 9** đã root.
+
+Ngay cả khi đó, việc khởi động giả lập và nạp lại replay mỗi lần chỉnh một offset bộ nhớ vẫn sẽ chậm đến phát nản. Mẹo giữ tỉnh táo yêu thích nhất của chúng tôi là **`fake_actor.c`** bên trong **WSL2**: một chương trình C giả lập tí hon dựng hai tướng giả trong RAM Linux với chính xác cùng cấu trúc offset byte, lớp phủ XOR **`CrypticInt32`** và bộ đếm `SkillSlot` như game thật. Chỉ trong hai giây — không cần bật điện thoại hay giả lập — chúng tôi có thể xác minh **3.200 / 3.600 HP**, **900 / 1.000 mana**, **300 vàng** và các hồi chiêu đang nhảy số trước khi đụng vào một trận đấu thật.
+
+| Giai đoạn | Công cụ sử dụng | Vai trò trong phòng Lab |
+| :--- | :--- | :--- |
+| **Giải nén** | `unoodle` (`oozextract`), `UnityPy` | Giải nén **6 đoạn Oodle** &amp; bung **140 AssetBundle** |
+| **Mã nguồn &amp; Bảng dữ liệu** | `Ghidra` + `GhidraMCP`, `Capstone` | Dịch ngược `libil2cpp.so` &amp; giải mã **316 bảng Databin** |
+| **Mạng** | `PCAPdroid`, `Wireshark`, file `.abc` | Bắt lưu lượng **UDP** &amp; xác minh **84.071** sự kiện replay |
+| **Truyền phát trực tiếp** | `LDPlayer 9` đã root, `ADB`, Android NDK | Biên dịch &amp; chạy `pos_stream` qua `/proc/<pid>/mem` (`O_RDONLY`) |
+| **Kiểm thử nhanh** | WSL2 (`fake_actor.c` + `live_view.py`) | Kiểm thử hồi quy `CrypticInt32` &amp; phân tích HUD trong 2 giây |
+
+## Những giới hạn trung thực & Câu hỏi bỏ ngỏ
+
+Một nhật ký dịch ngược chỉ đáng tin cậy khi nó liệt kê cả những mảnh ghép chưa giải được. Bốn giới hạn rõ ràng vẫn còn tồn tại khi kết thúc hành trình năm tuần của chúng tôi:
+
+- **Trận đấu online trực tiếp:** Cơ chế tự động tìm actor và đội hình `--auto` đã được xác minh đầu-cuối trên các bản phát lại và mẫu dữ liệu giả lập, nhưng chưa được quan sát bên trong một trận đấu xếp hạng trực tiếp.
+- **Ngữ nghĩa Fog of War đầy đủ:** `live_view.py` vẽ vòng tròn tầm nhìn `iSightR` cơ bản của từng tướng (`7,000` đơn vị thô đối với phần lớn tướng). Nó chưa mô phỏng các bùa lợi tăng tầm nhìn (`+0x7c`), sự che khuất của tường địa hình, tàng hình trong bụi cỏ, hay tầm nhìn từ lính, trụ và mắt.
+- **Nơi nạp Ngọc &amp; Trang bị:** Việc kiểm tra `BEGINLOAD` chứng minh `SymbolID[30]` và `HeroEquipList[6]` đều bằng 0 toàn bộ trong gói tin bắt đầu trận, để ngỏ con đường nạp chính xác của chúng.
+- **Bộ tính chỉ số chéo thuộc tính:** `ValueDataBase.get_totalValue` trong `pos_stream` xử lý chỉ số gốc, cộng/trừ thẳng và hệ số tỷ lệ phần trăm, nhưng bỏ qua các bộ chuyển đổi chéo hiếm gặp (`propertyTypeChangeByOtherPropertyMap`).
+
+> **Ghi chú nghiên cứu:** Mọi công cụ bộ nhớ được xây dựng trong dự án này (`mem_watch` và `pos_stream`) đều hoàn toàn chỉ đọc (`O_RDONLY` + `pread`). Không một công cụ nào gắn debugger, tiêm mã hay chỉnh sửa game — chúng được tạo ra chỉ để chạy trên các bản replay cục bộ và mẫu thử nghiệm giả lập nhằm tìm hiểu cách một tựa game MOBA di động hiện đại vận hành.
+
+Nếu bạn muốn ôn nhanh bất kỳ thuật ngữ kỹ thuật nào từ loạt bài này, hãy xem **Bảng thuật ngữ** dễ hiểu ở phần tiếp theo.

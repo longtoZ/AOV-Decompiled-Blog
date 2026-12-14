@@ -1,0 +1,8 @@
+---
+import { getCollection } from 'astro:content';
+import HomePage from '../../components/HomePage.astro';
+
+const entries = await getCollection('aovVi');
+---
+
+<HomePage lang="vi" entries={entries} />

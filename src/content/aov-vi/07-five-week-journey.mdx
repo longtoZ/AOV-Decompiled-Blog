@@ -1,0 +1,132 @@
+---
+title: "Hành trình 5 tuần: Từ file APK trống đến Minimap trực tiếp"
+section: "Journey & Lab"
+order: 1
+summary: "Toàn bộ câu chuyện về năm tuần đầy ngõ cụt, lệnh cấm, những cú rẽ hướng và bước đột phá từ ngày 5 tháng 11 đến 13 tháng 12 năm 2026."
+status: "draft"
+sources:
+  - "JOURNEY-SUMMARY.md"
+  - "HANDOFF.md"
+---
+
+import JourneyTimelineDiagram from '../../components/JourneyTimelineDiagram.astro';
+
+# Hành trình 5 tuần: Từ file APK trống đến Minimap trực tiếp
+
+Mọi bài blog kỹ thuật đều khiến một dự án trông thật gọn gàng khi nhìn lại. Bạn đọc Chương 1, rồi Chương 2, và có cảm giác như tác giả đi thẳng qua một hành lang sáng đèn từ đầu đến cuối.
+
+Dịch ngược thực tế không bao giờ trông như vậy. Nó giống như năm tuần của những phỏng đoán lúc nửa đêm, những công cụ hỏng hóc, những lệnh cấm bất ngờ và những cú chuyển hướng đột ngột khi một ngõ cụt buộc bạn phải đặt ra một câu hỏi hay hơn nhiều.
+
+Hành trình của chúng tôi bắt đầu với một mục tiêu tưởng chừng đơn giản: **biến các gói tin mạng của Arena of Valor thành vị trí chính xác, theo thời gian thực của cả mười tướng trên một máy tính Windows**. Giữa lần thăm dò `frida-server` đầu tiên vào **29 tháng 10** và bước đột phá minimap trực tiếp vào **13 tháng 12 năm 2026**, việc theo đuổi mục tiêu duy nhất đó đã đưa chúng tôi đi qua năm hồi rất khác nhau.
+
+<JourneyTimelineDiagram />
+
+## Hồi I — 29/10–9/11: Lệnh cấm, Ngõ cụt và File 56.5 MB ngụy trang
+
+### 29/10–3/11: Frida, Lệnh cấm và Đường vòng Computer Vision
+
+Giống như hầu hết mọi người khi bắt đầu với một game Unity trên Android, chúng tôi thử con đường hiển nhiên trước. Vào ngày **29 tháng 10**, khi chưa có sẵn điện thoại thật đã root trên tay, chúng tôi khởi chạy **LDPlayer 9**, bật root, đẩy `frida-server` vào và chạy `frida-il2cpp-bridge` để trích xuất các lớp của game trực tiếp từ bộ nhớ đang chạy.
+
+Game văng ngay lập tức. Tệ hơn nữa, anti-cheat đã gắn cờ trình giả lập và tặng một **lệnh cấm 1 giờ** — kèm cảnh báo lần vi phạm tiếp theo sẽ là **3 ngày**.
+
+Điều đó mở ra một chặng đường vòng đầy ngoan cố. Chúng tôi thử các script vượt Frida công khai, và cả hai đều kích hoạt thêm một lệnh cấm 1 giờ nữa. Chúng tôi cài **Kitsune Mask** và **LSPosed**, thử nghiệm **Shamiko**, và thậm chí vá **Hide My Emulator** bằng Morphe Desktop (sau khi cài OpenJDK 21 để xử lý lỗi bảo mật Java) — chỉ để mở khóa được màn hình cài đặt mà không qua mặt được bước kiểm tra cốt lõi.
+
+Trong một khoảnh khắc ngắn ngủi, chúng tôi thậm chí đã tính toán chi phí cho một hệ thống **Computer Vision** bên ngoài (`scrcpy` + **YOLO** trên RTX 3050) để không bao giờ phải đụng vào bộ nhớ game. Những con số đã kéo chúng tôi tỉnh lại: USB 2.0 giới hạn độ trễ ở mức **50–120 ms**, và **hơn 1.000 trang phục tướng** sẽ làm rối loạn mọi mô hình phân loại hình ảnh.
+
+### Tối 4/11: Giải mã `libResources.so` và Header của Metadata
+
+Vì vậy, chúng tôi ngừng đối đầu với ứng dụng đang chạy và quay về với các file cài đặt trên đĩa. Giải nén gói **XAPK** cho chúng tôi ứng dụng gốc và dữ liệu **OBB**, nhưng hai file mà mọi nhà nghiên cứu Unity đều trông đợi — `libil2cpp.so` và `global-metadata.dat` — lại không thấy đâu.
+
+Sắp xếp các thư viện native theo dung lượng để lộ một file **56.5 MB** đầy nghi vấn giả danh mã thực thi: `libResources.so`. Vào tối ngày **4 tháng 11 (7:14 PM)**, khi liếc qua những byte mở đầu của nó, chúng tôi phát hiện nó thực chất là một **kho lưu trữ `.7z` ngụy trang** — chúng tôi đổi tên nó thành `libResources.7z`. 7-Zip tiêu chuẩn có thể đọc được tên của **21 file** bên trong, nhưng báo lỗi ở một thẻ nén bí ẩn (`0x22`): **Oodle Leviathan**.
+
+Một giờ sau, chúng tôi biên dịch `oozextract` (`unoodle`), thử nghiệm trên `first-block.raw` (**256 KB**) và `frame0-smoke.raw` (**64 MB**) để chứng minh bộ giải mã hoạt động, rồi giải nén lần lượt cả **6 đoạn (chunk) nối tiếp nhau** — bung **57 MB** thành **305 MB** dữ liệu thô và tách ra toàn bộ **21 file**, mỗi file đều được xác minh nguyên vẹn 100% bằng mã kiểm tra **CRC32**.
+
+Chiến thắng đó kéo dài khoảng mười phút. `Il2CppDumper` tiêu chuẩn từ chối chạy trên các file vừa giải nén, mở màn cho một cuộc điều tra xuyên đêm (`inspect_metadata_transform.js`, `restore_metadata.js`, `check_recovered_metadata.js`, được ghi lại trong `MANUAL_ATTEMPT.md` và `INVESTIGATION.md`). Đến nửa đêm, chúng tôi đã dịch ngược được header metadata 256 byte bị xáo trộn (`EA` trở lại thành `FA`) — thế nhưng các bảng đăng ký riêng của `libil2cpp.so` vẫn bị sửa đổi, khiến các công cụ dump tĩnh bị crash.
+
+### Sáng đến trưa 5/11: Zygisk, `AOVDumper2026` và Hybrid Static Dump
+
+Suốt sáng sớm ngày **5 tháng 11**, chúng tôi tung mọi công cụ dump trực tiếp vào bài toán: `Zygisk-il2cppdumper` bị quá thời gian ở giới hạn 10 giây trước khi `libil2cpp.so` kịp nạp xong, `Zygisk-codehasan-research` đụng cùng một bức tường, và `AOVDumper2026` (`dump_kgvn` / `injector.cpp`) thất bại với lỗi `Remote mmap failed` vì trình tiêm của nó nhắm vào thanh ghi ARM64 vật lý trên một lớp Native Bridge của giả lập x86-64. Ngay cả khi thất bại, `UnityInline.h` của `AOVDumper2026` vẫn mang lại cho chúng tôi một cú hích tự tin cực lớn: phép toán khôi phục metadata của nó khớp với `restore_metadata.js` của chúng tôi đến từng byte.
+
+Đến **trưa ngày 5 tháng 11**, chúng tôi từ bỏ hoàn toàn việc tiêm mã và viết `py_dump.py`: ghép nối `global-metadata.dat` đã giải mặt nạ với một bản chụp `/proc/<pid>/mem` **chỉ đọc** rồi truy vết các con trỏ `"mscorlib.dll"` ngoại tuyến. Kỹ thuật **Hybrid Static Dump** đó cuối cùng đã thành công — khôi phục **88 assembly**, **34.370 kiểu (type)**, **323.721 trường (field)** và **255.534 phương thức (method)**, tất cả đều được ghi nhật ký trong `SESSION-LOG.md` và `APPROACH.md`.
+
+### Lần đào sâu code thực thụ đầu tiên: Fog of War trong Ghidra (7–8/11)
+
+Với bản đồ mã sạch sẽ trong tay, chúng tôi mở `libil2cpp.so` trong **Ghidra** và kết nối **GhidraMCP** để có thể khảo sát các hàm theo kiểu đối thoại. Việc chạy `AovFogOfWarRename.java` (một bản thay thế bằng Java không cần thư viện phụ thuộc cho `ghidra.py` trước đó) đã gắn nhãn toàn bộ hệ thống tầm nhìn trên khắp file nhị phân.
+
+Cuối tuần đó (`7–8/11`), chúng tôi truy vết `Kyrios_VFowMgr_Update` và `UpdateUnitVision`, viết ra `UPDATE_UNIT_VISION_PSEUDOCODE.md` và `FOG_OF_WAR_ADDRESSES.md`. Việc tận mắt thấy cách game kiểm tra đường nhìn và bụi cỏ ẩn thân đã cho chúng tôi bằng chứng thực tế đầu tiên rằng client tự tính toán — và nắm giữ — vị trí của cả mười tướng ngay tại máy người chơi.
+
+---
+
+## Hồi II — 24/11–2/12: Vẽ bản đồ kiến trúc, Giải mã đường truyền và Dựng mặt sàn
+
+### Lập bản đồ toàn bộ game trong một buổi tối (24/11)
+
+Trước khi đuổi theo các gói tin, chúng tôi cần biết toàn bộ game khớp với nhau như thế nào. Vào ngày 24 tháng 11, chúng tôi ngồi xuống với bản dump 34.370 kiểu và biến nó thành `GAME_ARCHITECTURE.md` cùng **20 tài liệu kiến trúc chuyên sâu** bao quát khởi động, sảnh chờ, tướng, di chuyển, kỹ năng, sát thương, mục tiêu lớn, vàng và giao diện UI. Chỉ một buổi tối đó đã biến một codebase choáng ngợp thành một tấm bản đồ dễ đọc.
+
+### Cuộc nước rút giải mã gói tin (30/11)
+
+Sáu ngày sau, vào đêm 30 tháng 11, chúng tôi chuyển hướng sang mạng. Việc bắt gói tin một trận đấu bằng **PCAPdroid** ban đầu trông như nhiễu mã hóa, nên chúng tôi xây dựng nhanh một chuỗi các script thăm dò bằng Python — `gcloud_xrefs.py`, `probe_tgcp.py`, `locate_tdr_methods.py`, `check_zstd.py`, và cuối cùng là `decode_aov_pcap.py` — để truy vết các hàm mạng của game và bóc tách lớp đảm bảo tin cậy **UDP** cùng lớp mã hóa phiên.
+
+Bỗng nhiên, trận đấu mở ra trước mắt. Chúng tôi tái dựng được **11.676 frame liên tiếp** không thiếu một nhịp nào, giải mã danh sách 10 người chơi, các lệnh đi bộ, dừng lại, tấn công và tung chiêu, đồng thời nhận ra nhịp đập **66 ms**. Tuyệt vời hơn nữa, việc so sánh các gói tin trực tiếp đã giải mã với các file replay `.abc` / `.abch` lưu sẵn chứng minh chúng **giống hệt nhau từng byte một** xuyên suốt **11.670 frame** và **84.071 sự kiện**. Chúng tôi không cần phải vào trận thật để thử nghiệm nữa — chúng tôi đã có một vật mẫu phòng thí nghiệm lặp lại được ngay trên ổ đĩa.
+
+### Điểm xuất phát và Mặt sàn 956 tam giác (1–2/12)
+
+Vào ngày 1 tháng 12, chúng tôi giải mã phần thiết lập sảnh trước trận (`decode_lobby_tcp.py`, `parse_scene_nodes.py`, `extract_initial_position_resources.py`) để bộ mô phỏng biết tọa độ xuất phát chính xác của các tướng ngay cả trước khi frame 1 bắt đầu.
+
+Hào hứng, chúng tôi viết một trình mô phỏng đi bộ bằng Python thuần để biến các lệnh di chuyển thành tọa độ `(X, Y, Z)`. Đó là một gáo nước lạnh thực tế: không có tường bản đồ, các tướng đi thẳng ra ngoài đấu trường trên **10.283 trên tổng số 11.677 frame**.
+
+Vì vậy vào ngày 2 tháng 12, chúng tôi trích xuất **Navmesh** 5v5 thực sự — **860 điểm góc** được khâu lại thành **956 tam giác** — và cài đặt thuật toán trượt theo tường (wall-sliding). Số frame văng khỏi bản đồ rơi thẳng từ **10.283** xuống **0**. Trong 40 giây đầu tiên của trận đấu, các tướng mô phỏng di chuyển mượt mà dọc theo các đường. Sau đó giao tranh nổ ra — kỹ năng được tung, làm chậm có hiệu lực, tướng truy đuổi mục tiêu — và vị trí bắt đầu trôi lệch khỏi nhau.
+
+---
+
+## Hồi III — 3–7/12: Hai bức tường giả lập lớn (`Unicorn` & `QEMU`)
+
+### Checksum Lockstep 33 giây và Unicorn (3–5/12)
+
+Vào ngày 3 tháng 12, chúng tôi tìm ra *vì sao* ngay cả những sai lệch tí hon lại quan trọng đến thế. Cứ mỗi **33 giây**, game chạy `CalcuBattleHash` trên **82 giá trị trận đấu** để xác minh đồng bộ **Lockstep**. Chúng tôi cũng phát hiện ra lượng tăng tốc bệ đá cổ **+5,000** đầu trận được client áp dụng cục bộ và không bao giờ gửi qua gói tin.
+
+Việc viết lại hàng trăm lớp chiến đấu bằng Python trông thật vô vọng, nên chúng tôi thử một lối tắt táo bạo: **chạy chính mã đi bộ ARM64 đã biên dịch của AoV bên trong Unicorn**, một trình giả lập CPU gọn nhẹ. Nó tiêu tốn ~850 dòng mã đệm và 8–10 phút cho mỗi trận — và khi chúng tôi đối chiếu nó với `CalcuBattleHash`, nó khớp **0 trên 24** điểm kiểm tra.
+
+Vẫn quyết tâm chạy engine thật, chúng tôi thử dựng các lớp Android và C++ giả (`libc`, `pthread`, `RapidXml`, `Databin`) bên trong **Unicorn** để `NucleusDrive.Logic` có thể chạy ngoại tuyến. Đơn giản là có quá nhiều lớp phải nối thủ công. Chúng tôi cho hướng đi đó nghỉ hưu và chuyển sang **QEMU** bên trong WSL2.
+
+### Khởi động `libil2cpp.so` trong QEMU — và đụng bức tường Unity (6–7/12)
+
+Trong một khoảnh khắc ngắn ngủi vào ngày 6–7 tháng 12, QEMU mang lại cảm giác như phép màu. Dùng `sparse2img.py`, `build_sysroot_v2.py` và `make_decrypted_so.py` cùng các driver C nhỏ (`bqccs_stub.c` và `aovdriver.c`), `libil2cpp.so` được nạp trực tiếp, `il2cpp_init` khởi động gọn gàng trong **2.2 giây**, toàn bộ **88 assembly** được khởi tạo, và chúng tôi tạo ra được các đối tượng `LMobaGame` và `LMainBattleLogic` thực thụ.
+
+Rồi chúng tôi đụng phải bức tường gạch: không một assembly nào trong số 88 assembly có điểm vào (entry point) được quản lý, và việc khởi tạo 12 bộ quản lý trận đấu cốt lõi (`LTimerMgr`, `LGameActorMgr`, `LFrameRandom`) bị crash vì runtime `libunity.so` native của Unity chỉ là một stub rỗng. Dựng lại toàn bộ engine Unity là điều bất khả thi.
+
+---
+
+## Hồi IV — 9/12: Dữ liệu thực chứng (`mem_watch`) & Bảng điểm buồn vui lẫn lộn
+
+### Đọc bộ nhớ thật không cần Frida
+
+Nếu không thể dựng lại engine ngoại tuyến, chúng tôi cần nhìn xem chính game thật đang tính toán những gì qua từng frame (`position-oracle-approaches.md`). Vì **Frida** bị chặn bởi cả game lẫn lớp dịch mã ARM `houdini` của LDPlayer, chúng tôi viết một chương trình C nhỏ, hoàn toàn chỉ đọc (`mem_watch.c`) mở `/proc/<pid>/mem` và ghi lại cả 10 tướng trong suốt một bản phát lại **8.012 frame** thật trên `ldplayer9`.
+
+### Phán quyết sau 8.012 frame
+
+Việc so sánh trình mô phỏng ngoại tuyến với `mem_watch` (`diff_ground_truth.py`, `test_m4full.py`, `G4-STATUS-AND-PLAN.md`) mang lại cho chúng tôi cả một thắng lợi lẫn một phán quyết cuối cùng:
+- **Di chuyển đi bộ được chứng minh là chính xác:** Tướng 141 vượt qua toàn bộ trận đấu **8.012 frame** với sai số tối đa **995** đơn vị thô (nằm dưới ngưỡng giới hạn 1.000 đơn vị).
+- **Giao tranh tạo hiệu ứng quả cầu tuyết ở mọi nơi còn lại:** Bảy tướng vẫn trượt với sai số từ **1.290** lên tới **94.517**. Kiểm tra `BEGINLOAD` chứng minh bảng ngọc và trang bị đều toàn số 0 trong gói bắt đầu trận, và một bản dump bộ nhớ v2 dung lượng 112 MB cho thấy không có chuỗi con trỏ nào khớp với thời điểm giảm tốc độ bệ đá cổ.
+
+Trong một game **Lockstep** tất định, một quy tắc nhỏ bị thiếu sẽ phình to qua hàng nghìn frame. Như chúng tôi đã viết trong `HANDOFF.md`, để đạt độ chính xác trọn trận mà không dựng lại Unity thì chính game thật phải tự chơi trận đấu đó.
+
+---
+
+## Hồi V — 11–13/12: Bước đột phá không chạm (`pos_stream` + `live_view.py`)
+
+### Từ trình theo dõi một lần đến bộ truyền phát 60 Hz (11–12/12)
+
+Nhận thức đó đã thay đổi mọi thứ. Thay vì gồng mình *mô phỏng* game từ gói tin, chúng tôi chuyển hướng sang **đọc thụ động trạng thái trận đấu trực tiếp** từ trình giả lập đang chạy.
+
+Từ ngày 11 đến 12 tháng 12, `mem_watch.c` tiến hóa thành **`pos_stream.c`** — một bộ truyền phát bằng C gọn nhẹ, chỉ đọc (`O_RDONLY` + `pread`, không hook hay ghi) với tính năng tự động tìm actor `--auto` (`make_roster.py`). Dùng `dis_so.py` và `scan_off.py` để suy xuất lại chính xác các hàm getter khi chạy trong `libil2cpp.so`, chúng tôi phát hiện một cái bẫy quan trọng: các đối tượng trực tiếp trong bộ nhớ nằm dịch về phía sau **`0x10` byte** so với dự đoán từ offset tĩnh của `dump.cs`.
+
+Một khi điều chỉnh độ lệch đó, chúng tôi giải mã được HP, HP tối đa, lá chắn, mana, vàng, cấp độ từ **`CrypticInt32`** và toàn bộ năm thời gian hồi chiêu `SkillSlot` ở tần số **60 Hz** (`~15–40 KB/s`) — thậm chí còn viết thêm `fake_actor.c` để có thể kiểm thử bộ truyền phát an toàn mà không cần mở cả một trận đấu đầy đủ.
+
+### Thổi hồn vào Minimap (13/12)
+
+Vào ngày 13 tháng 12, mọi mảnh ghép đã khớp lại trên phía Windows. **`live_view.py`** (được kiểm chứng bởi `test_live_view.py` và ghi chép trong `POS_STREAM.md`) hiển thị cả mười tướng, các trụ và bãi quái rừng từ `LGameActorMgr` lên một minimap **Navmesh** trực tiếp.
+
+Để trình xem có tên, chỉ số và ảnh chân dung thật thay vì các mã ID thô, chúng tôi viết `databin_to_json.py` nhằm chuyển đổi **316 bảng Databin** thành JSON sạch, và vào ngày **14 tháng 12** bẻ khóa lớp mã hóa hai tầng của AssetBundle trong `libunity.so` (`UnityPyAOV` → **310 ảnh PNG** từ 140 bundle) cùng với **1.358 poster trang phục từ CDN** (`aov-art-crawler`) — biến những chấm màu trên minimap phát lại thành ảnh đại diện tướng thật sự.
+
+Năm tuần sau khi bị cấm tài khoản ngay ngày đầu tiên, cuối cùng chúng tôi đã có một khung cửa sổ sạch sẽ, không chạm vào game, nhìn thấu từng nhịp đập của một trận đấu 5v5.

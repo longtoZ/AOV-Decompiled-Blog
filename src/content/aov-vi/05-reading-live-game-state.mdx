@@ -1,0 +1,52 @@
+---
+title: "Đọc trạng thái trận đấu trực tiếp một cách an toàn"
+section: "Live Viewer"
+order: 5
+summary: "Cách pos_stream đọc /proc/<pid>/mem ở tần số 60 Hz (~15–40 KB/s) mà không dùng bất kỳ hook nào, và vì sao việc giả lập ngoại tuyến lại đụng tường."
+status: "draft"
+sources:
+  - "memwatch/POS_STREAM.md"
+  - "memwatch/README.md"
+  - "JOURNEY-SUMMARY.md"
+---
+
+import LiveStreamFlowDiagram from '../../components/LiveStreamFlowDiagram.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+
+# Đọc trạng thái trận đấu trực tiếp một cách an toàn
+
+Việc tiêm hook sẽ kích hoạt lệnh cấm anti-cheat, còn việc dựng lại toàn bộ engine chiến đấu ngoại tuyến thì đụng phải bức tường giới hạn. Cách sạch sẽ nhất để quan sát một trận đấu trực tiếp hoặc bản phát lại là **truyền phát bộ nhớ thụ động, chỉ đọc**.
+
+<div class="stat-strip">
+  <div class="stat-cell"><span class="stat-num">60 Hz</span><span class="stat-lbl">Đọc thụ động (~4.000 preads/s)</span></div>
+  <div class="stat-cell"><span class="stat-num">15–40 KB/s</span><span class="stat-lbl">Luồng đầy đủ (11 KB/s nếu chỉ vị trí)</span></div>
+  <div class="stat-cell"><span class="stat-num">0.4 s</span><span class="stat-lbl">Khóa bộ đếm frame theo cấu trúc</span></div>
+  <div class="stat-cell"><span class="stat-num">0</span><span class="stat-lbl">Hook, tiêm mã hoặc ghi đè</span></div>
+</div>
+
+> **Vì sao cách tiếp cận hiển nhiên lại không hiệu quả:** Cả ba hướng đi ngoại tuyến độc lập đều đụng phải bức tường cứng — bản viết lại bằng Python thuần thiếu logic chiến đấu đầy đủ, việc chạy từng bước ARM64 trên Unicorn tốn **~850 dòng** và **8–10 phút mỗi trận**, còn QEMU khởi động được `libil2cpp.so` (`88` assembly trong **2.2 s**) nhưng bị crash khi tạo các bộ quản lý trận đấu vì thiếu runtime `libunity.so` của Unity. Để game thật tự chạy trận đấu trong khi đọc RAM một cách thụ động cho độ chính xác 100%.
+
+## Truyền phát không chạm (`pos_stream` → `live_view.py`)
+
+Trên một trình giả lập Android đã root, **`pos_stream`** mở `/proc/<pid>/mem` hoàn toàn ở chế độ chỉ đọc (`O_RDONLY` + `pread`). Nó không bao giờ tạm dừng, hook hay ghi dù chỉ một byte vào tiến trình game.
+
+Khi bắt đầu trận đấu, `--auto` quét một lần (~4–6 giây, hoặc **0.4 giây** theo cấu trúc qua các con trỏ ngược của actor) để tìm 10 đối tượng `LActorRoot` tướng nằm liên tiếp nhau và khóa vào bộ đếm frame — đồng thời tự động khôi phục nếu game tái sử dụng một đối tượng giữa trận. Việc đọc các chỉ số sinh tồn và hồi chiêu chỉ thêm **~6 lệnh gọi `pread`** cho mỗi tướng mỗi frame (~4.000/s ở **60 Hz**), truyền phát các dòng JSONL gọn nhẹ qua ADB hoặc TCP:
+
+- **Vị trí tướng (`~11 KB/s`):** Tọa độ `(X, Y, Z)` chính xác của cả 10 tướng ở mỗi frame.
+- **Trạng thái trận đấu đầy đủ (`~15–40 KB/s`):** HP đã giải mã, HP tối đa, lá chắn, mana, vàng, cấp độ, 5 bộ đếm `SkillSlot`, cộng thêm vị trí và HP của trụ và quái rừng sau mỗi 5 logic frame.
+
+```json
+{"k":"f","s":1,"f":1234,"a":[[1073807383,178,141,12450,0,-8320]]}
+```
+
+<LiveStreamFlowDiagram />
+
+Trên PC, **`live_view.py`** vẽ các cập nhật đó lên **Navmesh** 956 tam giác với vòng tầm nhìn `iSightR`, cảnh báo bị phát hiện, thanh HP/mana/lá chắn, vòng tròn hồi chiêu và nhật ký sự kiện thu gọn được — đã được kiểm thử hồi quy ngoại tuyến trong WSL bằng `fake_actor.c`.
+
+<ImagePlaceholder
+  title="live_view.py chạy song song với LDPlayer 9"
+  caption="Ảnh chụp màn hình minimap trực tiếp, thanh HP/mana, vòng tầm nhìn và vòng hồi chiêu đặt cạnh game đang chạy."
+  filename="11-live-view-side-by-side.png"
+/>
+
+Cần ôn nhanh bất kỳ thuật ngữ nào trong loạt bài này? Hãy xem **Bảng thuật ngữ** dễ hiểu ở chương tiếp theo.

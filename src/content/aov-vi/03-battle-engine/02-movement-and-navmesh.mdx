@@ -1,0 +1,49 @@
+---
+title: "Di Chuyển, Tăng Tốc và Navmesh 956 Tam Giác"
+section: "Battle Engine"
+order: 2
+summary: "Cách Navmesh 860 điểm / 956 tam giác giảm lỗi văng khỏi bản đồ từ 10.283 frame xuống còn 0, và cách buff tốc chạy cục bộ ảnh hưởng đến chuyển động."
+status: "draft"
+sources:
+  - "docs/architecture/08-input-movement-and-targeting.md"
+  - "hero-movement-factors.md"
+  - "fountain-buff-trace.md"
+  - "JOURNEY-SUMMARY.md"
+---
+
+import NavmeshWallSlideDemo from '../../../components/NavmeshWallSlideDemo.astro';
+import Navmesh3DDemo from '../../../components/Navmesh3DDemo.astro';
+import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
+
+# Di Chuyển, Tăng Tốc và Navmesh 956 Tam Giác
+
+Khi bạn kéo cần điều hướng chéo vào một bức tường rừng, vị tướng của bạn không bị khựng đứng tại chỗ hay đi xuyên qua cây cối. Thay vào đó, họ **trượt mượt mà dọc theo mép tường**.
+
+Để tính toán điều đó 15 lần mỗi giây cho hàng chục đơn vị, battle engine bỏ qua hoàn toàn các tảng đá và tán cây 3D hiển thị trên màn hình. Bên dưới lớp đồ họa đó là một mặt phẳng sàn vô hình gọi là **Navmesh** (Navigation Mesh — lưới điều hướng).
+
+## Trước & Sau Khi Bổ Sung Navmesh 956 Tam Giác
+
+Việc trích xuất bản đồ có thể đi lại của đấu trường 5v5 cho thấy nó được tạo thành từ **860 điểm góc** nối lại thành **956 tam giác**. Bất cứ khi nào một tướng bước về phía cạnh tam giác không có tam giác liền kề (tức là tường), cơ chế **trượt tường (wall-sliding)** sẽ chiếu phần chuyển động còn lại dọc theo cạnh đó.
+
+| Phiên Bản Mô Phỏng Di Chuyển | Số Frame Ra Ngoài Bản Đồ | Kết Quả Toàn Trận (`ldplayer9`) |
+| :--- |---:| :--- |
+| **Python Thuần (Không Có Navmesh)** | **10,283 / 11,677** | Các tướng trôi thẳng ra khỏi bản đồ |
+| **Trượt Tường 956 Tam Giác** | **0 / 11,677** | Tướng 141 vượt qua toàn bộ **8,012 frame** (sai số tối đa **995**, trung bình **592**) |
+
+<NavmeshWallSlideDemo />
+
+<Navmesh3DDemo />
+
+<ImagePlaceholder
+  title="Navmesh 956 Tam Giác Thực Tế Của Bản Đồ 5v5"
+  caption="Biểu đồ lưới bản đồ đi lại 860 điểm / 956 tam giác được trích xuất kèm đường di chuyển của tướng."
+  filename="06-navmesh-map.png"
+/>
+
+## Vì Sao Tốc Độ Không Bao Giờ Cố Định
+
+Ngay cả khi đã có cơ chế trượt tường chính xác, tốc độ của một tướng vẫn thay đổi qua từng frame do các quy tắc chiến đấu cục bộ **không bao giờ được gửi trong gói tin mạng**:
+- **Tăng Tốc Tế Đàn (`基地加速`):** Rời khỏi tế đàn sẽ kích hoạt một đợt tăng **+5,000** tốc độ cục bộ trực tiếp trên client.
+- **Sai Lệch Khi Giao Tranh (~40 giây):** Hiệu ứng làm chậm, trói chân, thời gian vung chiêu ngắn, và cơ chế tự đuổi theo để đánh thường (khi bấm nút đánh thường sẽ tự động điều hướng tướng vào tầm đánh) sẽ ghi đè lên việc đi bộ thông thường — khiến các dự đoán vị trí ngoại tuyến bắt đầu lệch đi vào khoảng **giây thứ 40** của trận đấu ngay khi giao tranh nổ ra.
+
+Tiếp theo, hãy xem kỹ năng, thời gian hồi chiêu và lá chắn hoạt động ra sao trong giao tranh.

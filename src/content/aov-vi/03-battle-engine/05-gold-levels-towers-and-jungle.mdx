@@ -1,0 +1,34 @@
+---
+title: "Vàng, Cấp Độ, Trụ và Quái Rừng"
+section: "Battle Engine"
+order: 5
+summary: "Cách ValueDataBase.get_totalValue tính toán Máu Tối Đa động và cách LGameActorMgr theo dõi trụ cùng bãi quái rừng mỗi 5 frame."
+status: "draft"
+sources:
+  - "docs/architecture/11-map-objectives-and-unit-behavior.md"
+  - "docs/architecture/13-match-gold-levels-and-equipment.md"
+  - "memwatch/POS_STREAM.md"
+  - "memwatch/README.md"
+---
+
+import StatScalingDemo from '../../../components/StatScalingDemo.astro';
+
+# Vàng, Cấp Độ, Trụ và Quái Rừng
+
+Một trận đấu 5v5 rộng lớn hơn nhiều so với cảnh mười vị tướng solo ở đường giữa. Các đợt lính tiến quân dọc theo ba đường, trụ phòng thủ trấn giữ mỗi bên, quái rừng hồi sinh theo bộ đếm giờ, và mỗi tướng trưởng thành từ một chiến binh cấp 1 mỏng manh thành một cỗ máy hủy diệt cuối trận.
+
+## Cách Máu Tối Đa Tăng Tiến Giữa Trận
+
+Bên trong `ValuePropertyComponent`, engine theo dõi **cấp độ tướng** và **lượng vàng trong trận**. Tuy nhiên, nếu bạn tìm kiếm một con số "Max HP" cố định duy nhất trong bộ nhớ, bạn sẽ không tìm thấy — bởi vì các chỉ số tối đa được **tính toán động**.
+
+Sử dụng `PropertySetBase` (trong đó chỉ số `5` đại diện cho Máu Tối Đa), **`ValueDataBase.get_totalValue`** kết hợp ba lớp: `cơ bản + cộng thẳng ± trừ thẳng`, nhân với các buff tỷ lệ phần trăm từ trang bị, bảng ngọc và kỹ năng. Trong trình xem trực tiếp của chúng tôi, giá trị máu tối đa thu được luôn được kẹp tối thiểu bằng lượng máu hiện tại để thanh máu không bao giờ vượt quá 100%.
+
+## Theo Dõi Trụ & Bãi Quái Rừng Mỗi 5 Frame
+
+Vì mọi đơn vị trên bản đồ đều dùng chung kiến trúc `LActorRoot`, các trụ và quái rừng (bao gồm Rồng Hắc Ám và Tà Thần Caesar) nằm trong chính sổ đăng ký **`LGameActorMgr`** giống hệt như các tướng.
+
+Mỗi trụ mang `objid` duy nhất, phe/đội, vị trí `(X, Z)` và lượng HP trực tiếp; mỗi quái rừng mang ID cấu hình, tọa độ và lượng HP. Việc thăm dò `LGameActorMgr` mỗi **5 frame logic** (~330 ms) giúp theo dõi toàn bộ mục tiêu bản đồ song song với 10 tướng mà gần như không tốn thêm chi phí xử lý.
+
+<StatScalingDemo />
+
+Bây giờ hãy cùng xem cách trò chơi bảo vệ tệp tin, tiến trình đang chạy và RAM trực tiếp khỏi hành vi can thiệp trái phép.

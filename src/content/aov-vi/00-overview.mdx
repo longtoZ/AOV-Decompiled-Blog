@@ -1,0 +1,63 @@
+---
+title: "Cách một game MOBA 5v5 vận hành bên dưới lớp vỏ"
+section: "Introduction"
+order: 0
+summary: "Những gì chạy trên điện thoại của bạn, những gì máy chủ bảo vệ, và các con số thực tế phía sau một trận đấu 5v5."
+status: "draft"
+sources:
+  - "JOURNEY-SUMMARY.md"
+  - "GAME_ARCHITECTURE.md"
+  - "docs/architecture/01-game-overview.md"
+---
+
+import MatchPipelineDiagram from '../../components/MatchPipelineDiagram.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+
+# Cách một game MOBA 5v5 vận hành bên dưới lớp vỏ
+
+Hãy tưởng tượng một pha giao tranh tổng 5v5 căng thẳng trong Arena of Valor. Chỉ trong một giây, bạn lướt ngón cái để né một cú làm choáng, bấm chiêu lướt, tung đòn đánh thường rồi lách vào bụi cỏ ven sông.
+
+Với người chơi, cảm giác giống như điện thoại đang xem một luồng video trực tiếp phát về từ máy chủ trung tâm. Thế nhưng việc truyền liên tục tọa độ 3D, hoạt ảnh và cập nhật lượng máu cho mười tướng, hàng chục lính đường cùng các đường đạn bay 30 lần mỗi giây sẽ ngốn sạch dữ liệu di động và gây giật lag liên miên.
+
+Thay vào đó, Arena of Valor sử dụng một thủ thuật thông minh hơn nhiều: **điện thoại của bạn tự chạy toàn bộ mô phỏng trận đấu ngay tại máy**. Máy chủ đóng vai trò như một trạm trung chuyển tốc độ cao, gom những thao tác bấm nút nhỏ xíu từ cả 10 người chơi rồi phát lại cho mọi người mỗi **66 mili-giây** để tất cả điện thoại luôn giữ trạng thái **Lockstep**.
+
+<div class="stat-strip">
+  <div class="stat-cell"><span class="stat-num">11,676</span><span class="stat-lbl">Khung hình trực tiếp tái dựng liền mạch</span></div>
+  <div class="stat-cell"><span class="stat-num">66 ms</span><span class="stat-lbl">Nhịp Lockstep (~15.15 khung hình/giây)</span></div>
+  <div class="stat-cell"><span class="stat-num">218</span><span class="stat-lbl">Tướng được giải mã từ bảng dữ liệu game</span></div>
+</div>
+
+<MatchPipelineDiagram />
+
+<ImagePlaceholder
+  title="HUD trận đấu 5v5 & Minimap thực tế"
+  caption="Ảnh chụp màn hình một trận đấu 5v5 thực tế hiển thị phím điều hướng, nút chiêu thức, minimap và thanh máu."
+  filename="00-match-hud.png"
+/>
+
+## Điện thoại của bạn so với Máy chủ
+
+Hiểu được sự phân chia này giải thích cả lý do trò chơi phản hồi mượt mà trên mạng 4G lẫn lý do một số dữ liệu có thể quan sát được trong bộ nhớ thiết bị trong khi những dữ liệu khác không thể gian lận.
+
+Vì điện thoại phải dựng chiến trường 3D từ 30 đến 60 lần mỗi giây, nó cần truy cập tức thì tới mọi đơn vị trong **RAM**. Ngay cả khi tướng đi rừng đối phương biến mất vào **Fog of War** ở phía bên kia bản đồ, điện thoại của bạn vẫn âm thầm cập nhật tọa độ của họ bên dưới để họ có thể xuất hiện lại mượt mà ngay khoảnh khắc bước vào tầm nhìn.
+
+| Nằm trên điện thoại của bạn (RAM) | Được máy chủ bảo vệ |
+| :--- | :--- |
+| Tọa độ `(X, Y, Z)` của cả 10 tướng | Vàng, XP và tính hợp lệ của sát thương |
+| **Navmesh** 956 tam giác (tường bản đồ) | Kiểm tra đồng bộ **CalcuBattleHash** mỗi 33 giây |
+| Thời gian hồi chiêu (mili-giây) và lượt tích trữ | Kết quả thắng/thua và bậc xếp hạng |
+| Tầm nhìn **Fog of War** và cờ bụi cỏ | Chống gian lận và khóa giả lập/root |
+
+## Đo đạc thực tế, không đoán mò
+
+Mọi con số trong loạt bài này đều xuất phát từ các thử nghiệm thực tế trên gói tin mạng bắt trực tiếp, tệp game đã giải nén và bản ghi bộ nhớ từ replay—bao gồm bản bắt mạng giải mã dài **11,676 khung hình**, **316** bảng **Databin** đã giải mã, và bản ghi bộ nhớ đối chiếu chuẩn dài **8,012 khung hình** trên `ldplayer9`. Bất cứ khi nào một hướng tiếp cận hiển nhiên thất bại trong thực tế, chúng tôi đều đo đạc chính xác vị trí và nguyên nhân nó sụp đổ.
+
+## Bạn sẽ học được gì
+
+1. **Bên trong ứng dụng** — Cách AoV giấu **179.8 MB** mã **IL2CPP** bên trong các chunk **Oodle**, và cách chúng tôi khôi phục **34,370 class**, **316 bảng dữ liệu**, cùng **140 bundle đồ họa**.
+2. **Mạng** — Cách các gói tin **UDP** và nhịp **Lockstep** **66 ms** giữ cho 10 chiếc điện thoại đồng bộ, và lý do các tệp replay `.abc` khớp hoàn toàn với lưu lượng trực tiếp qua **84,071 sự kiện**.
+3. **Lõi xử lý trận đấu (Battle Engine)** — Cách tướng xuất hiện ở **khung hình 54**, trượt dọc theo **Navmesh 956 tam giác**, theo dõi hồi chiêu và tính toán **Fog of War**.
+4. **Bảo mật & Chống gian lận** — Cách `anogs` chặn hook và lý do máu (HP) cùng vàng bị xáo trộn bằng XOR trong RAM thông qua **CrypticInt32**.
+5. **Đọc trạng thái trận đấu trực tiếp** — Cách `pos_stream` đọc thụ động `/proc/<pid>/mem` ở tần số **60 Hz** (~15–40 KB/s) để cấp dữ liệu cho bản đồ thu nhỏ thời gian thực (`live_view`).
+
+Hãy bắt đầu bằng việc mở bộ cài đặt Android để xem mã nguồn của trò chơi được đóng gói như thế nào.

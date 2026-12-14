@@ -1,6 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 
-export type AovEntry = CollectionEntry<'aov'>;
+export type AovEntry = CollectionEntry<'aov'> | CollectionEntry<'aovVi'>;
 
 const SECTION_ORDER = [
   'Introduction',
@@ -13,18 +13,18 @@ const SECTION_ORDER = [
   'Reference',
 ];
 
-export function sortEntries(entries: AovEntry[]): AovEntry[] {
+export function sortEntries<T extends AovEntry>(entries: T[]): T[] {
   return [...entries].sort((a, b) => a.id.localeCompare(b.id));
 }
 
-export interface NavGroup {
+export interface NavGroup<T extends AovEntry = AovEntry> {
   section: string;
-  items: AovEntry[];
+  items: T[];
 }
 
-export function groupBySection(entries: AovEntry[]): NavGroup[] {
+export function groupBySection<T extends AovEntry>(entries: T[]): NavGroup<T>[] {
   const sorted = sortEntries(entries);
-  const map = new Map<string, AovEntry[]>();
+  const map = new Map<string, T[]>();
 
   for (const entry of sorted) {
     const key = entry.data.section;
@@ -43,7 +43,7 @@ export function groupBySection(entries: AovEntry[]): NavGroup[] {
   }));
 }
 
-export function getPrevNext(entries: AovEntry[], currentId: string) {
+export function getPrevNext<T extends AovEntry>(entries: T[], currentId: string) {
   const sorted = sortEntries(entries);
   const idx = sorted.findIndex((e) => e.id === currentId);
   return {
