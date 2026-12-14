@@ -17,6 +17,7 @@ const groups = groupBySection(allEntries);
 const { prev, next } = getPrevNext(allEntries, entry.id);
 const { Content, headings } = await render(entry);
 const pageHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <DocLayout title={entry.data.title} currentId={entry.id} groups={groups} headings={pageHeadings}>
@@ -33,7 +34,7 @@ const pageHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     <nav class="pager" aria-label="Chapter navigation">
       <div>
         {prev && (
-          <a class="pager-card" href={`/aov/${prev.id}`}>
+          <a class="pager-card" href={`${base}/aov/${prev.id}`}>
             <span class="pager-label">&larr; Previous</span>
             <span class="pager-title">{prev.data.title}</span>
           </a>
@@ -41,7 +42,7 @@ const pageHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
       </div>
       <div>
         {next && (
-          <a class="pager-card pager-next" href={`/aov/${next.id}`}>
+          <a class="pager-card pager-next" href={`${base}/aov/${next.id}`}>
             <span class="pager-label">Next &rarr;</span>
             <span class="pager-title">{next.data.title}</span>
           </a>

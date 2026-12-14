@@ -5,226 +5,597 @@ import { groupBySection } from '../lib/nav';
 
 const entries = await getCollection('aov');
 const groups = groupBySection(entries);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const storyStages = [
+  {
+    num: '01',
+    title: 'Unpack',
+    tag: 'Oodle · libil2cpp.so',
+    body: 'Split the XAPK, decompress Oodle-packed Unity chunks, and recover 34,370 C# classes from 179.8 MB of stripped IL2CPP machine code.',
+  },
+  {
+    num: '02',
+    title: 'Decode',
+    tag: 'AssetBundles · Protobuf',
+    body: 'Reverse custom XOR/AES headers on skin posters, parse binary hero data tables, and extract clean portraits and 5v5 terrain textures.',
+  },
+  {
+    num: '03',
+    title: 'Sync',
+    tag: '66 ms Lockstep · .abc',
+    body: 'Follow the deterministic 66 ms heartbeat keeping 10 phones in lockstep, then verify 11,676 live frames against 84,071 .abc replay events.',
+  },
+  {
+    num: '04',
+    title: 'Simulate',
+    tag: 'Navmesh · Fog of War',
+    body: 'Trace 956-triangle navmesh wall-slides, fixed-point damage and cooldown math, and the bitmask grid that hides enemies in brush.',
+  },
+  {
+    num: '05',
+    title: 'Observe',
+    tag: '60 Hz · /proc/<pid>/mem',
+    body: 'Read live match state externally at 60 Hz over read-only /proc/<pid>/mem—rendering a real-time minimap without modifying a single byte.',
+  },
+];
+
+const marqueeItems = [
+  '0x4F 0x4F 0x44 0x4C',
+  'TICK 66ms',
+  '/proc/<pid>/mem',
+  'IL2CPP',
+  '956 TRIS',
+  'LOCKSTEP',
+  'AES/XOR',
+  '.ABC REPLAY',
+  '60 HZ READ-ONLY',
+];
 ---
 
 <DocLayout title="Home">
   <canvas class="ascii-bg-canvas" data-ascii-bg aria-hidden="true"></canvas>
-  <div class="home-wrap">
-    <section class="masthead masthead-cover">
-      <svg class="masthead-deco" viewBox="0 0 260 260" aria-hidden="true">
-        <defs>
-          <pattern id="hm-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.1" fill="currentColor" opacity="0.25" />
-          </pattern>
-        </defs>
-        <rect width="260" height="260" fill="url(#hm-grid)" />
-        <circle cx="190" cy="70" r="56" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.3" />
-        <circle cx="190" cy="70" r="32" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.25" />
-        <line x1="120" y1="70" x2="250" y2="70" stroke="currentColor" stroke-width="1" opacity="0.22" />
-        <line x1="190" y1="10" x2="190" y2="140" stroke="currentColor" stroke-width="1" opacity="0.22" />
-      </svg>
 
-      <div class="issue-bar">
-        <span class="issue-dot" aria-hidden="true"></span>
-        <span>ISSUE 01 &middot; ARENA OF VALOR &middot; {entries.length} INTERACTIVE CHAPTERS</span>
+  <div id="top" class="landing-page">
+    <!-- 1. Full-Viewport Editorial Cover -->
+    <section class="hero-band">
+      <div class="home-wrap hero-inner">
+        <div class="masthead masthead-cover">
+          <svg class="masthead-deco" data-parallax="0.14" viewBox="0 0 260 260" aria-hidden="true">
+            <defs>
+              <pattern id="hm-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.1" fill="currentColor" opacity="0.25" />
+              </pattern>
+            </defs>
+            <rect width="260" height="260" fill="url(#hm-grid)" />
+            <circle cx="190" cy="70" r="56" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.3" />
+            <circle cx="190" cy="70" r="32" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.25" />
+            <line x1="120" y1="70" x2="250" y2="70" stroke="currentColor" stroke-width="1" opacity="0.22" />
+            <line x1="190" y1="10" x2="190" y2="140" stroke="currentColor" stroke-width="1" opacity="0.22" />
+          </svg>
+
+          <svg class="masthead-deco-bl" data-parallax="-0.1" viewBox="0 0 180 180" aria-hidden="true">
+            <circle cx="48" cy="132" r="42" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 5" opacity="0.25" />
+            <line x1="10" y1="132" x2="96" y2="132" stroke="currentColor" stroke-width="1" opacity="0.22" />
+            <line x1="48" y1="90" x2="48" y2="170" stroke="currentColor" stroke-width="1" opacity="0.22" />
+          </svg>
+
+          <div class="issue-bar">
+            <span class="issue-dot" aria-hidden="true"></span>
+            <span>ISSUE 01 &middot; ARENA OF VALOR &middot; {entries.length} CHAPTERS</span>
+          </div>
+
+          <h1>Arena of Valor &mdash; Under the Hood</h1>
+          <p class="masthead-deck">
+            A plain-English journey into how a 5v5 mobile MOBA packs its code, syncs 10 phones every
+            66&nbsp;ms, simulates movement and Fog of War, protects its memory, and streams live match
+            state without modifying the game.
+          </p>
+
+          <div class="masthead-actions">
+            <a class="masthead-cta" href={`${base}/aov/00-overview`}>Start with Chapter 0 &rarr;</a>
+            <a class="masthead-sec" href={`${base}/aov/06-glossary`}>Browse Glossary</a>
+          </div>
+        </div>
       </div>
 
-      <h1>Arena of Valor &mdash; Under the Hood</h1>
-      <p class="masthead-deck">
-        A plain-English journey into how a 5v5 mobile MOBA packs its code, syncs 10 phones every
-        66&nbsp;ms, simulates movement and Fog of War, protects its memory, and streams live match
-        state without modifying the game.
-      </p>
-
-      <div class="masthead-actions">
-        <a class="masthead-cta" href="/aov/00-overview">Start with Chapter 0 &rarr;</a>
-        <a class="masthead-sec" href="/aov/06-glossary">Browse Glossary</a>
+      <div class="scroll-cue" data-scroll-cue aria-hidden="true">
+        <span>Scroll to explore</span>
+        <span class="scroll-cue-arrow">&darr;</span>
       </div>
     </section>
 
-    <section class="home-highlights" aria-label="Series highlights">
-      <div class="highlight-card">
-        <span class="hl-kicker">01 &middot; Unpacking</span>
-        <strong>34,370 Classes</strong>
-        <p>Oodle chunks unpacked and mapped from 179.8&nbsp;MB of stripped IL2CPP machine code.</p>
+    <!-- 2. Blueprint Crosshair Divider -->
+    <div class="home-wrap">
+      <div class="section-divider" role="separator" aria-label="By the numbers">
+        <span class="divider-line"></span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-label">01 // BY THE NUMBERS</span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-line"></span>
       </div>
-      <div class="highlight-card">
-        <span class="hl-kicker">02 &middot; Lockstep</span>
-        <strong>66&nbsp;ms Heartbeat</strong>
-        <p>11,676 live frames rebuilt and verified against .abc replays across 84,071 events.</p>
-      </div>
-      <div class="highlight-card">
-        <span class="hl-kicker">03 &middot; Live Viewer</span>
-        <strong>60&nbsp;Hz Zero-Touch</strong>
-        <p>Read-only /proc/&lt;pid&gt;/mem streaming powering a live 956-triangle minimap.</p>
-      </div>
-    </section>
-
-    <div class="home-toc">
-      {groups.map((group, idx) => (
-        <section class="toc-section">
-          <div class="toc-section-label">
-            <span class="sidebar-num">{String(idx).padStart(2, '0')}.</span>{group.section}
-          </div>
-          <div class="toc-list">
-            {group.items.map((item) => (
-              <a class="toc-row" href={`/aov/${item.id}`}>
-                <div class="toc-row-inner">
-                  <div>
-                    <h3>{item.data.title}</h3>
-                    <p>{item.data.summary}</p>
-                  </div>
-                  <span class="toc-arrow" aria-hidden="true">&rarr;</span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </section>
-      ))}
     </div>
 
-    <footer class="home-footer">
-      <span class="footer-ornament" aria-hidden="true">&#10022;</span>
-      <p>Compiled from packet captures, memory snapshots, and reverse-engineering experiments.</p>
-    </footer>
+    <!-- 3. High-Contrast Telemetry Band -->
+    <section class="telemetry-band" aria-label="Project telemetry">
+      <div class="home-wrap">
+        <div class="telemetry-grid">
+          <div class="telemetry-item" data-reveal>
+            <span class="telemetry-num" data-count-to="34370">34,370</span>
+            <span class="telemetry-label">IL2CPP Classes Mapped</span>
+          </div>
+          <div class="telemetry-item" data-reveal>
+            <span class="telemetry-num" data-count-to="179.8" data-count-decimals="1" data-count-suffix=" MB">179.8 MB</span>
+            <span class="telemetry-label">Stripped Machine Code</span>
+          </div>
+          <div class="telemetry-item" data-reveal>
+            <span class="telemetry-num" data-count-to="66" data-count-suffix=" ms">66 ms</span>
+            <span class="telemetry-label">Lockstep Tick Interval</span>
+          </div>
+          <div class="telemetry-item" data-reveal>
+            <span class="telemetry-num" data-count-to="84071">84,071</span>
+            <span class="telemetry-label">Verified Replay Events</span>
+          </div>
+          <div class="telemetry-item" data-reveal>
+            <span class="telemetry-num" data-count-to="956">956</span>
+            <span class="telemetry-label">Navmesh Terrain Triangles</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Monospace Hex / Protocol Marquee -->
+    <div class="hex-marquee" aria-hidden="true">
+      <div class="hex-marquee-track">
+        {[0, 1].map(() => (
+          <div class="hex-marquee-group">
+            {marqueeItems.map((token) => (
+              <span class="hex-token">{token}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- 5. The 5-Stage Story Spine -->
+    <section class="story-section" aria-label="From APK to Live Minimap">
+      <div class="home-wrap">
+        <header class="section-head" data-reveal>
+          <span class="section-kicker">Architecture Arc</span>
+          <h2>From APK to Live Minimap</h2>
+          <p>Five layers separate a compressed Android package from a real-time 60&nbsp;Hz match observer.</p>
+        </header>
+
+        <div class="story-spine" data-story-spine>
+          <div class="story-spine-track" aria-hidden="true">
+            <div class="story-spine-fill" data-spine-fill></div>
+          </div>
+
+          {storyStages.map((stage) => (
+            <article class="story-item" data-reveal>
+              <div class="story-node" aria-hidden="true">
+                <span>{stage.num}</span>
+              </div>
+              <div class="story-card">
+                <div class="story-card-top">
+                  <span class="story-num">{stage.num} &middot; {stage.title}</span>
+                  <span class="story-tag">{stage.tag}</span>
+                </div>
+                <p>{stage.body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Dashed Drafting Divider with Ticket Notches -->
+    <div class="home-wrap">
+      <div class="section-divider is-ticket" role="separator" aria-label="Field exhibits">
+        <span class="divider-line"></span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-label">02 // FIELD EXHIBITS</span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-line"></span>
+      </div>
+    </div>
+
+    <!-- 7. Extracted Field Exhibits -->
+    <section class="exhibits-section" aria-label="Extracted field exhibits">
+      <div class="home-wrap">
+        <header class="section-head" data-reveal>
+          <span class="section-kicker">Recovered Assets</span>
+          <h2>Field Exhibits</h2>
+          <p>Stitched 5v5 arena floor from 16 encrypted AssetBundle tiles, annotated with key match landmarks.</p>
+        </header>
+
+        <figure class="map-callout-plate" data-reveal>
+          <svg
+            class="map-callout-svg"
+            viewBox="0 0 960 560"
+            role="img"
+            aria-label="Annotated 5v5 Arena of Valor terrain and navmesh map"
+          >
+            <defs>
+              <clipPath id="map-clip">
+                <rect x="230" y="30" width="500" height="500" rx="10" />
+              </clipPath>
+            </defs>
+
+            <!-- 5v5 Map Image -->
+            <image
+              href={`${base}/images/assets/map-terrain-5v5.jpg`}
+              x="230"
+              y="30"
+              width="500"
+              height="500"
+              clip-path="url(#map-clip)"
+              preserveAspectRatio="xMidYMid slice"
+            />
+            <rect
+              x="230"
+              y="30"
+              width="500"
+              height="500"
+              rx="10"
+              fill="none"
+              class="map-frame-border"
+            />
+
+            <!-- 1. Left-Top: Dark Slayer Pit -->
+            <g class="callout-group">
+              <polyline points="205,112 315,112 400,180" class="callout-line" />
+              <circle cx="400" cy="180" r="6" class="callout-pin-ring" />
+              <circle cx="400" cy="180" r="2.6" class="callout-pin" />
+              <text x="195" y="106" text-anchor="end" class="callout-title">Dark Slayer Pit</text>
+              <text x="195" y="124" text-anchor="end" class="callout-desc">Upper river &middot; late-game objective</text>
+            </g>
+
+            <!-- 2. Left-Mid: Navmesh & Fog Brush -->
+            <g class="callout-group">
+              <polyline points="205,265 375,265" class="callout-line" />
+              <circle cx="375" cy="265" r="6" class="callout-pin-ring" />
+              <circle cx="375" cy="265" r="2.6" class="callout-pin" />
+              <text x="195" y="259" text-anchor="end" class="callout-title">Navmesh &amp; Fog Brush</text>
+              <text x="195" y="277" text-anchor="end" class="callout-desc">956-tri walls &middot; bitmask vision</text>
+            </g>
+
+            <!-- 3. Left-Bottom: Blue Base & Nexus -->
+            <g class="callout-group">
+              <polyline points="205,455 300,455" class="callout-line" />
+              <circle cx="300" cy="455" r="6" class="callout-pin-ring" />
+              <circle cx="300" cy="455" r="2.6" class="callout-pin" />
+              <text x="195" y="449" text-anchor="end" class="callout-title">Blue Base &amp; Nexus</text>
+              <text x="195" y="467" text-anchor="end" class="callout-desc">Spawn fountain &middot; core objective</text>
+            </g>
+
+            <!-- 4. Right-Top: Red Base & Nexus -->
+            <g class="callout-group">
+              <polyline points="755,105 655,105" class="callout-line" />
+              <circle cx="655" cy="105" r="6" class="callout-pin-ring" />
+              <circle cx="655" cy="105" r="2.6" class="callout-pin" />
+              <text x="765" y="99" text-anchor="start" class="callout-title">Red Base &amp; Nexus</text>
+              <text x="765" y="117" text-anchor="start" class="callout-desc">Mirrored core &middot; 16 baked tiles</text>
+            </g>
+
+            <!-- 5. Right-Mid: Mid Lane & River -->
+            <g class="callout-group">
+              <polyline points="755,280 480,280" class="callout-line" />
+              <circle cx="480" cy="280" r="6" class="callout-pin-ring" />
+              <circle cx="480" cy="280" r="2.6" class="callout-pin" />
+              <text x="765" y="274" text-anchor="start" class="callout-title">Mid Lane &amp; River</text>
+              <text x="765" y="292" text-anchor="start" class="callout-desc">Central crossing &middot; 66 ms sync</text>
+            </g>
+
+            <!-- 6. Right-Bottom: Abyssal Dragon Pit -->
+            <g class="callout-group">
+              <polyline points="755,445 640,445 555,380" class="callout-line" />
+              <circle cx="555" cy="380" r="6" class="callout-pin-ring" />
+              <circle cx="555" cy="380" r="2.6" class="callout-pin" />
+              <text x="765" y="439" text-anchor="start" class="callout-title">Abyssal Dragon Pit</text>
+              <text x="765" y="457" text-anchor="start" class="callout-desc">Lower river &middot; team gold buff</text>
+            </g>
+          </svg>
+
+          <figcaption>
+            <span class="exhibit-fig">FIG 01</span>
+            <span>5v5 Terrain &amp; Navmesh &mdash; 4&times;4 stitched AssetBundle tiles with key match landmarks</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 8. Pull-Quote / Manifesto Break -->
+    <section class="manifesto-break" aria-label="Project philosophy">
+      <div class="home-wrap">
+        <blockquote class="manifesto-quote" data-reveal>
+          <span class="manifesto-rule" aria-hidden="true"></span>
+          <p>
+            &ldquo;Every frame, every fog cell, every 66&nbsp;ms heartbeat &mdash; observed read-only,
+            without touching a single byte of the game.&rdquo;
+          </p>
+          <span class="manifesto-rule" aria-hidden="true"></span>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 9. Blueprint Crosshair Divider -->
+    <div class="home-wrap">
+      <div class="section-divider" role="separator" aria-label="Table of contents">
+        <span class="divider-line"></span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-label">03 // TABLE OF CONTENTS</span>
+        <span class="divider-cross" aria-hidden="true">+</span>
+        <span class="divider-line"></span>
+      </div>
+    </div>
+
+    <!-- 10. Full Chapter Index -->
+    <section class="home-wrap home-toc-wrap" aria-label="Chapters">
+      <div class="home-toc">
+        {groups.map((group, idx) => (
+          <section class="toc-section" data-reveal>
+            <div class="toc-section-label">
+              <span class="sidebar-num">{String(idx).padStart(2, '0')}.</span>{group.section}
+            </div>
+            <div class="toc-list">
+              {group.items.map((item) => (
+                <a class="toc-row" href={`${base}/aov/${item.id}`}>
+                  <div class="toc-row-inner">
+                    <div>
+                      <h3>{item.data.title}</h3>
+                      <p>{item.data.summary}</p>
+                    </div>
+                    <span class="toc-arrow" aria-hidden="true">&rarr;</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <!-- 11. Editorial Colophon Footer -->
+    <div class="home-wrap">
+      <footer class="home-footer" data-reveal>
+        <span class="footer-ornament" aria-hidden="true">&#10022;</span>
+        <p class="footer-note">
+          Compiled from packet captures, memory snapshots, and reverse-engineering experiments.
+        </p>
+        <div class="footer-cta-row">
+          <a class="masthead-cta" href={`${base}/aov/00-overview`}>Start with Chapter 0 &rarr;</a>
+        </div>
+        <nav class="colophon-links" aria-label="Quick links">
+          <a href={`${base}/aov/06-glossary`}>Glossary</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href={`${base}/aov/08-toolkit-and-lab-setup`}>Lab Setup</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href={`${base}/aov/09-real-match-case-study`}>Case Study</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="#top">Back to top &uarr;</a>
+        </nav>
+      </footer>
+    </div>
   </div>
 
   <script>
-    interface Ripple {
-      x: number;
-      y: number;
-      r: number;
-      alpha: number;
-    }
+    const formatCounter = (val: number, decimals: number, suffix: string) => {
+      const formatted =
+        decimals > 0
+          ? val.toFixed(decimals)
+          : Math.round(val).toLocaleString('en-US');
+      return `${formatted}${suffix}`;
+    };
 
-    const initDotGridBg = () => {
-      const canvas = document.querySelector('[data-ascii-bg]') as HTMLCanvasElement | null;
-      if (!canvas || canvas.hasAttribute('data-ascii-bound')) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      canvas.setAttribute('data-ascii-bound', '1');
+    const initLandingPage = () => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const revealEls = Array.from(document.querySelectorAll('[data-reveal]')) as HTMLElement[];
+      const countEls = Array.from(document.querySelectorAll('[data-count-to]')) as HTMLElement[];
+      const scrollCue = document.querySelector('[data-scroll-cue]') as HTMLElement | null;
+      const spine = document.querySelector('[data-story-spine]') as HTMLElement | null;
+      const spineFill = document.querySelector('[data-spine-fill]') as HTMLElement | null;
+      const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]')) as HTMLElement[];
 
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      if (reducedMotion) {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+        countEls.forEach((el) => {
+          const target = Number(el.dataset.countTo || '0');
+          const decimals = Number(el.dataset.countDecimals || '0');
+          const suffix = el.dataset.countSuffix || '';
+          el.textContent = formatCounter(target, decimals, suffix);
+        });
+        if (spineFill) spineFill.style.height = '100%';
+        return;
+      }
 
-      const CELL = 20;
-      const RADIUS = 135;
-      let width = 0;
-      let height = 0;
-      let mx = -999;
-      let my = -999;
-      let spotAlpha = 0;
-      let lastMoveAt = 0;
-      let rafId = 0;
-      const ripples: Ripple[] = [];
+      const cleanups: (() => void)[] = [];
 
-      const resize = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      };
-
-      const onMove = (e: PointerEvent) => {
-        mx = e.clientX;
-        my = e.clientY;
-        lastMoveAt = performance.now();
-        spotAlpha = Math.min(1, spotAlpha + 0.25);
-      };
-
-      const onDown = (e: PointerEvent) => {
-        ripples.push({ x: e.clientX, y: e.clientY, r: 4, alpha: 0.7 });
-      };
-
-      const loop = (now: number) => {
-        ctx.clearRect(0, 0, width, height);
-
-        if (now - lastMoveAt > 120) {
-          spotAlpha *= 0.955;
-          if (spotAlpha < 0.005) spotAlpha = 0;
-        } else {
-          spotAlpha = Math.min(1, spotAlpha + 0.1);
-        }
-
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const rp = ripples[i];
-          rp.r += 6.5;
-          rp.alpha *= 0.94;
-          if (rp.alpha < 0.01) ripples.splice(i, 1);
-        }
-
-        if (spotAlpha > 0 || ripples.length > 0) {
-          const dotColor = getComputedStyle(document.documentElement).getPropertyValue('--ink-muted').trim() || '#5c574f';
-          ctx.fillStyle = dotColor;
-
-          const startCol = 0;
-          const endCol = Math.ceil(width / CELL);
-          const startRow = 0;
-          const endRow = Math.ceil(height / CELL);
-
-          for (let r = startRow; r <= endRow; r++) {
-            const gy = r * CELL;
-            for (let c = startCol; c <= endCol; c++) {
-              const gx = c * CELL;
-              let a = 0;
-              let px = gx;
-              let py = gy;
-
-              if (spotAlpha > 0) {
-                const d = Math.hypot(gx - mx, gy - my);
-                if (d < RADIUS) {
-                  a = Math.max(a, Math.pow(1 - d / RADIUS, 1.7) * 0.32 * spotAlpha);
-                }
-              }
-
-              for (const rp of ripples) {
-                const dx = gx - rp.x;
-                const dy = gy - rp.y;
-                const d = Math.hypot(dx, dy);
-                const band = Math.abs(d - rp.r);
-                if (band < 36) {
-                  const wave = (1 - band / 36) * rp.alpha;
-                  a = Math.max(a, wave * 0.34);
-                  const push = wave * 7;
-                  const ang = Math.atan2(dy || 0.01, dx || 0.01);
-                  px += Math.cos(ang) * push;
-                  py += Math.sin(ang) * push;
-                }
-              }
-
-              if (a > 0.008) {
-                ctx.globalAlpha = a;
-                ctx.beginPath();
-                ctx.arc(px, py, 1.6, 0, Math.PI * 2);
-                ctx.fill();
+      // Scroll-triggered reveal observer
+      if (revealEls.length > 0) {
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                revealObserver.unobserve(entry.target);
               }
             }
-          }
-          ctx.globalAlpha = 1;
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+        );
+        revealEls.forEach((el) => revealObserver.observe(el));
+        cleanups.push(() => revealObserver.disconnect());
+      }
+
+      // One-shot stat count-up observer
+      if (countEls.length > 0) {
+        const countObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              if (el.dataset.counted === '1') continue;
+              el.dataset.counted = '1';
+              countObserver.unobserve(el);
+
+              const target = Number(el.dataset.countTo || '0');
+              const decimals = Number(el.dataset.countDecimals || '0');
+              const suffix = el.dataset.countSuffix || '';
+              const duration = 900;
+              const start = performance.now();
+
+              const tick = (now: number) => {
+                const t = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - t, 3);
+                el.textContent = formatCounter(target * eased, decimals, suffix);
+                if (t < 1) requestAnimationFrame(tick);
+                else el.textContent = formatCounter(target, decimals, suffix);
+              };
+
+              requestAnimationFrame(tick);
+            }
+          },
+          { threshold: 0.25 }
+        );
+        countEls.forEach((el) => countObserver.observe(el));
+        cleanups.push(() => countObserver.disconnect());
+      }
+
+      // rAF-throttled scroll handler for cue, story spine fill, and SVG parallax
+      let scrollRaf = 0;
+      const updateScrollEffects = () => {
+        scrollRaf = 0;
+        const sy = window.scrollY;
+
+        if (scrollCue) {
+          scrollCue.classList.toggle('is-hidden', sy > 40);
         }
 
-        rafId = requestAnimationFrame(loop);
+        if (spine && spineFill) {
+          const rect = spine.getBoundingClientRect();
+          const vh = window.innerHeight;
+          const startY = vh * 0.72;
+          const progress = (startY - rect.top) / Math.max(1, rect.height);
+          const clamped = Math.max(0, Math.min(1, progress));
+          spineFill.style.height = `${(clamped * 100).toFixed(2)}%`;
+        }
+
+        for (const el of parallaxEls) {
+          const speed = Number(el.dataset.parallax || '0');
+          el.style.transform = `translate3d(0, ${(sy * speed).toFixed(2)}px, 0)`;
+        }
       };
 
-      resize();
-      window.addEventListener('resize', resize);
-      window.addEventListener('pointermove', onMove, { passive: true });
-      window.addEventListener('pointerdown', onDown, { passive: true });
-      rafId = requestAnimationFrame(loop);
+      const onScroll = () => {
+        if (!scrollRaf) {
+          scrollRaf = requestAnimationFrame(updateScrollEffects);
+        }
+      };
+
+      updateScrollEffects();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      cleanups.push(() => {
+        window.removeEventListener('scroll', onScroll);
+        if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      });
+
+      // Passive dot-grid spotlight background
+      const canvas = document.querySelector('[data-ascii-bg]') as HTMLCanvasElement | null;
+      if (canvas && !canvas.hasAttribute('data-ascii-bound')) {
+        canvas.setAttribute('data-ascii-bound', '1');
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const CELL = 20;
+          const RADIUS = 135;
+          let width = 0;
+          let height = 0;
+          let mx = -999;
+          let my = -999;
+          let spotAlpha = 0;
+          let lastMoveAt = 0;
+          let rafId = 0;
+
+          const resize = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+
+          const onMove = (e: PointerEvent) => {
+            mx = e.clientX;
+            my = e.clientY;
+            lastMoveAt = performance.now();
+            spotAlpha = Math.min(1, spotAlpha + 0.25);
+          };
+
+          const loop = (now: number) => {
+            ctx.clearRect(0, 0, width, height);
+
+            if (now - lastMoveAt > 120) {
+              spotAlpha *= 0.955;
+              if (spotAlpha < 0.005) spotAlpha = 0;
+            } else {
+              spotAlpha = Math.min(1, spotAlpha + 0.1);
+            }
+
+            if (spotAlpha > 0) {
+              const dotColor =
+                getComputedStyle(document.documentElement)
+                  .getPropertyValue('--ink-muted')
+                  .trim() || '#5c574f';
+              ctx.fillStyle = dotColor;
+
+              const endCol = Math.ceil(width / CELL);
+              const endRow = Math.ceil(height / CELL);
+
+              for (let r = 0; r <= endRow; r++) {
+                const gy = r * CELL;
+                for (let c = 0; c <= endCol; c++) {
+                  const gx = c * CELL;
+                  const d = Math.hypot(gx - mx, gy - my);
+                  if (d < RADIUS) {
+                    const a = Math.pow(1 - d / RADIUS, 1.7) * 0.3 * spotAlpha;
+                    if (a > 0.008) {
+                      ctx.globalAlpha = a;
+                      ctx.beginPath();
+                      ctx.arc(gx, gy, 1.6, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
+                  }
+                }
+              }
+              ctx.globalAlpha = 1;
+            }
+
+            rafId = requestAnimationFrame(loop);
+          };
+
+          resize();
+          window.addEventListener('resize', resize);
+          window.addEventListener('pointermove', onMove, { passive: true });
+          rafId = requestAnimationFrame(loop);
+
+          cleanups.push(() => {
+            cancelAnimationFrame(rafId);
+            window.removeEventListener('resize', resize);
+            window.removeEventListener('pointermove', onMove);
+          });
+        }
+      }
 
       document.addEventListener(
         'astro:before-swap',
         () => {
-          cancelAnimationFrame(rafId);
-          window.removeEventListener('resize', resize);
-          window.removeEventListener('pointermove', onMove);
-          window.removeEventListener('pointerdown', onDown);
+          cleanups.forEach((fn) => fn());
         },
         { once: true }
       );
     };
 
-    document.addEventListener('astro:page-load', initDotGridBg);
+    document.addEventListener('astro:page-load', initLandingPage);
   </script>
 </DocLayout>

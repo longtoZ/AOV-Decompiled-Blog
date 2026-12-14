@@ -365,9 +365,10 @@
         });
       }
 
+      const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       let data: any = null;
       try {
-        const res = await fetch('/replays/1797077223.json');
+        const res = await fetch(`${base}/replays/1797077223.json`);
         data = await res.json();
       } catch {
         if (label) label.textContent = 'Failed to load replay';
@@ -385,7 +386,7 @@
         const cfg = String(info?.cfg || '');
         if (!cfg || heroImgs[cfg]) return;
         const img = new Image();
-        img.src = `/images/heroes/${cfg}.png`;
+        img.src = `${base}/images/heroes/${cfg}.png`;
         img.onload = () => draw();
         heroImgs[cfg] = img;
       });
@@ -460,7 +461,7 @@
           const cfg = info.cfg || '';
           html += `
             <div class="rs-hero-row ${camp === 1 ? '' : 'is-red'} ${isSplit ? 'is-split' : ''}">
-              ${cfg ? `<img class="rs-hero-av" src="/images/heroes/${cfg}.png" alt="" />` : ''}
+              ${cfg ? `<img class="rs-hero-av" src="${base}/images/heroes/${cfg}.png" alt="" />` : ''}
               <div class="rs-hero-info">
                 <div class="rs-hero-top">
                   <span class="rs-hero-name">${name}</span>

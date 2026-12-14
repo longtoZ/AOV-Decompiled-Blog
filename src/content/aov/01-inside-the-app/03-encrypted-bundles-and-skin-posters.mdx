@@ -11,6 +11,8 @@ sources:
 
 import BundleDecryptDiagram from '../../../components/BundleDecryptDiagram.astro';
 
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 # Encrypted AssetBundles & CDN Skin Posters
 
 Numbers in `Databin` tell us *how strong* a hero is, but a live minimap also needs **portraits, skill icons, and splash art**. In Arena of Valor, those visuals come from two completely different pipelines: **encrypted Unity AssetBundles** stored on the phone for avatars, and **Tencent's public CDN** for full skin posters.
@@ -45,12 +47,12 @@ Standard `UnityPy` fails because AoV flips encryption flag `0x400` in the `Unity
 Pairing `UnityPyAOV` with our extraction driver (`work/extract_aov_pngs.py`), all **140 encrypted AssetBundles** unpacked cleanly into **310 PNGs** with **0 failures**. Here are six real hero icons straight from those bundles:
 
 <div class="asset-avatar-grid">
-  <figure><img src="/images/assets/avatar-105.png" alt="Hero 105 avatar" /><figcaption>105 (Lianpo / Toro)</figcaption></figure>
-  <figure><img src="/images/assets/avatar-106.png" alt="Hero 106 avatar" /><figcaption>106 (XiaoQiao / Krixi)</figcaption></figure>
-  <figure><img src="/images/assets/avatar-107.png" alt="Hero 107 avatar" /><figcaption>107 (Zhaoyun / Zanis)</figcaption></figure>
-  <figure><img src="/images/assets/avatar-109.png" alt="Hero 109 avatar" /><figcaption>109 (Daji / Veera)</figcaption></figure>
-  <figure><img src="/images/assets/avatar-111.png" alt="Hero 111 avatar" /><figcaption>111 (Violet)</figcaption></figure>
-  <figure><img src="/images/assets/avatar-112.png" alt="Hero 112 avatar" /><figcaption>112 (Gongshuban)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/avatar-105.png`} alt="Hero 105 avatar" /><figcaption>105 (Lianpo / Toro)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/avatar-106.png`} alt="Hero 106 avatar" /><figcaption>106 (XiaoQiao / Krixi)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/avatar-107.png`} alt="Hero 107 avatar" /><figcaption>107 (Zhaoyun / Zanis)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/avatar-109.png`} alt="Hero 109 avatar" /><figcaption>109 (Daji / Veera)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/avatar-111.png`} alt="Hero 111 avatar" /><figcaption>111 (Violet)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/avatar-112.png`} alt="Hero 112 avatar" /><figcaption>112 (Gongshuban)</figcaption></figure>
 </div>
 
 ### Extracted 5v5 Map Terrain (16 Baked Tiles)
@@ -58,7 +60,7 @@ Pairing `UnityPyAOV` with our extraction driver (`work/extract_aov_pngs.py`), al
 The encrypted `map_scene` bundles also store the 5v5 arena floor as **16 baked terrain tiles** (`Mapping_Terrain_Bake_01..16`, `512×512` each at `lv1` and `2048×2048` at `lv2`). Stitching all 16 tiles into a `4×4` grid reconstructs the overhead terrain:
 
 <figure class="asset-map-figure">
-  <img src="/images/assets/map-terrain-5v5.jpg" alt="Stitched 5v5 Arena of Valor terrain from 16 Mapping_Terrain_Bake tiles" />
+  <img src={`${base}/images/assets/map-terrain-5v5.jpg`} alt="Stitched 5v5 Arena of Valor terrain from 16 Mapping_Terrain_Bake tiles" />
   <figcaption>4×4 stitched 5v5 terrain from <code>scene_artist_5v5_v4_lv1_raw__ART_5V5_06_Lv5_Mapping_Terrain_Bake_01..16</code>.</figcaption>
 </figure>
 
@@ -89,9 +91,9 @@ Using a resumable worker script (`download_skin_posters.py`), we downloaded **1,
 | **Cached UI & Event Art** | Emulator `CDNImage/` cache | **678 images** (recovered via magic bytes) |
 
 <div class="asset-poster-grid">
-  <figure><img src="/images/assets/poster-10500.jpg" alt="Skin 10500 poster" /><figcaption>Default (10500)</figcaption></figure>
-  <figure><img src="/images/assets/poster-10501.jpg" alt="Skin 10501 poster" /><figcaption>Skin 01 (10501)</figcaption></figure>
-  <figure><img src="/images/assets/poster-10502.jpg" alt="Skin 10502 poster" /><figcaption>Skin 02 (10502)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/poster-10600.jpg`} alt="106_XiaoQiao default poster" /><figcaption>106_XiaoQiao (10600)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/poster-10700.jpg`} alt="107_ZhaoYun default poster" /><figcaption>107_ZhaoYun (10700)</figcaption></figure>
+  <figure><img src={`${base}/images/assets/poster-11100.jpg`} alt="111_Sunshangxiang default poster" /><figcaption>111_Sunshangxiang (11100)</figcaption></figure>
 </div>
 
 With the game's code, database, and entire art library unlocked on disk, let's see how ten phones stay synchronized over mobile data every 66 ms.

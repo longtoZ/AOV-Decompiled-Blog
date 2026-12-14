@@ -18,6 +18,7 @@ interface Props {
 
 const { title, currentId, groups = [], headings = [] } = Astro.props;
 const isArticle = groups.length > 0;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <!doctype html>
@@ -26,6 +27,8 @@ const isArticle = groups.length > 0;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title} | AoV Reverse Engineering</title>
+    <link rel="icon" type="image/png" href={`${base}/favicon.png`} />
+    <link rel="apple-touch-icon" href={`${base}/favicon.png`} />
     <ClientRouter />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -45,7 +48,7 @@ const isArticle = groups.length > 0;
     </script>
   </head>
   <body>
-    {isArticle && <div class="reading-progress" data-reading-progress aria-hidden="true"></div>}
+    <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
 
     <header class="site-header">
       <div class="header-left">
@@ -64,7 +67,7 @@ const isArticle = groups.length > 0;
             <span>Chapters</span>
           </button>
         )}
-        <a class="site-brand" href="/">AoV Reverse Engineering</a>
+        <a class="site-brand" href={`${base}/`}>AoV Reverse Engineering</a>
       </div>
       <div class="header-right">
         <span class="site-tag">Field notes on how a 5v5 MOBA works</span>
@@ -103,7 +106,7 @@ const isArticle = groups.length > 0;
                 {group.items.map((item) => (
                   <li>
                     <a
-                      href={`/aov/${item.id}`}
+                      href={`${base}/aov/${item.id}`}
                       class:list={['sidebar-link', { 'is-active': item.id === currentId }]}
                     >
                       {item.data.title}
@@ -148,6 +151,8 @@ const isArticle = groups.length > 0;
 
     <script>
       import { initJargonTooltips } from '../lib/jargon';
+
+      const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
       let scrollCleanup: (() => void) | null = null;
       let observerCleanup: (() => void) | null = null;
@@ -337,7 +342,7 @@ const isArticle = groups.length > 0;
                 }
               }
               return `
-              <a class="search-hit" href="/aov/${m.id}">
+              <a class="search-hit" href="${base}/aov/${m.id}">
                 <span class="search-hit-sec">${escHtml(m.section)}</span>
                 <strong class="search-hit-title">${hi(m.title, term)}</strong>
                 <span class="search-hit-sum">${hi(snip, term)}</span>
@@ -351,7 +356,7 @@ const isArticle = groups.length > 0;
           sModal.hidden = false;
           if (!sIndex) {
             try {
-              const r = await fetch('/search-index.json');
+              const r = await fetch(`${base}/search-index.json`);
               sIndex = await r.json();
             } catch {
               sIndex = [];
