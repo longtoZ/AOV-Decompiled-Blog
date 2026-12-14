@@ -1,0 +1,100 @@
+<div class="diagram-card">
+  <div class="diagram-head">
+    <div>
+      <div class="diagram-title">How AoV Decrypts Each TGCP Packet</div>
+      <div class="diagram-sub">From encrypted UDP/TCP bytes to readable 66 ms frame commands</div>
+    </div>
+  </div>
+
+  <svg viewBox="0 0 720 190" class="archify-svg" role="img" aria-label="TGCP AES-CBC decryption flow">
+    <defs>
+      <marker id="pd-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--accent)" />
+      </marker>
+    </defs>
+
+    <!-- Inputs on left -->
+    <rect x="16" y="24" width="160" height="44" rx="8" class="pd-node" />
+    <text x="96" y="44" text-anchor="middle" class="pd-lbl">Encrypted TGCP Body</text>
+    <text x="96" y="59" text-anchor="middle" class="pd-sub">Random-looking bytes</text>
+
+    <rect x="16" y="114" width="160" height="44" rx="8" class="pd-node is-wine" />
+    <text x="96" y="134" text-anchor="middle" class="pd-lbl is-white">Login ACK (Mode 2)</text>
+    <text x="96" y="149" text-anchor="middle" class="pd-sub is-white">AES session key</text>
+
+    <!-- Arrows into AES-CBC -->
+    <path d="M 176 46 C 205 46, 205 78, 232 78" class="pd-edge" marker-end="url(#pd-arrow)" />
+    <path d="M 176 136 C 205 136, 205 104, 232 104" class="pd-edge" marker-end="url(#pd-arrow)" />
+
+    <!-- AES-CBC -->
+    <rect x="234" y="64" width="144" height="54" rx="8" class="pd-node is-accent" />
+    <text x="306" y="87" text-anchor="middle" class="pd-lbl">AES-CBC Decrypt</text>
+    <text x="306" y="104" text-anchor="middle" class="pd-sub">Fixed IV: 00 01 … 0F</text>
+
+    <path d="M 378 91 L 414 91" class="pd-edge" marker-end="url(#pd-arrow)" />
+
+    <!-- Strip Padding -->
+    <rect x="416" y="68" width="114" height="46" rx="8" class="pd-node" />
+    <text x="473" y="89" text-anchor="middle" class="pd-lbl">Unpad</text>
+    <text x="473" y="104" text-anchor="middle" class="pd-sub">Strip PKCS bytes</text>
+
+    <path d="M 530 91 L 564 91" class="pd-edge" marker-end="url(#pd-arrow)" />
+
+    <!-- Output -->
+    <rect x="566" y="64" width="138" height="54" rx="8" class="pd-node is-ok" />
+    <text x="635" y="87" text-anchor="middle" class="pd-lbl">TDR FrameBatch</text>
+    <text x="635" y="104" text-anchor="middle" class="pd-sub">Walk &amp; skill commands</text>
+  </svg>
+</div>
+
+<style>
+  .archify-svg {
+    width: 100%;
+    height: auto;
+    margin-top: 0.75rem;
+    display: block;
+  }
+  .pd-node {
+    fill: var(--paper-elevated);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .pd-node.is-wine {
+    fill: var(--accent);
+  }
+  .pd-node.is-accent {
+    stroke: var(--accent);
+    stroke-width: 1.8;
+  }
+  .pd-node.is-ok {
+    stroke: #2f7d4c;
+    stroke-width: 1.8;
+  }
+  .pd-lbl {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .pd-sub {
+    font-family: var(--font-sans);
+    font-size: 10px;
+    fill: var(--ink-muted);
+  }
+  .pd-lbl.is-white,
+  .pd-sub.is-white {
+    fill: #ffffff;
+  }
+  .pd-edge {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-dasharray: 5 4;
+    animation: pdFlow 1.4s linear infinite;
+  }
+  @keyframes pdFlow {
+    to {
+      stroke-dashoffset: -18;
+    }
+  }
+</style>

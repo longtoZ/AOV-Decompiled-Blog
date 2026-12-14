@@ -1,0 +1,111 @@
+<div class="diagram-card">
+  <div class="diagram-head">
+    <div>
+      <div class="diagram-title">Editing &amp; Re-Signing an APK: Three Outcomes</div>
+      <div class="diagram-sub">Why your own custom stamp passes Android's installer—yet gets caught by AoV's login server</div>
+    </div>
+  </div>
+
+  <svg viewBox="0 0 720 230" class="archify-svg" role="img" aria-label="APK signing and re-signing outcomes">
+    <defs>
+      <marker id="as-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--accent)" />
+      </marker>
+    </defs>
+
+    <!-- Row 1: Original APK -->
+    <rect x="14" y="18" width="196" height="46" rx="8" class="as-node is-ok" />
+    <text x="112" y="38" text-anchor="middle" class="as-lbl">1. Original AoV APK</text>
+    <text x="112" y="54" text-anchor="middle" class="as-sub">Publisher stamp #12345</text>
+
+    <path d="M 210 41 L 254 41" class="as-edge" marker-end="url(#as-arrow)" />
+
+    <rect x="256" y="18" width="190" height="46" rx="8" class="as-node is-ok" />
+    <text x="351" y="38" text-anchor="middle" class="as-lbl">Android Installer: PASS</text>
+    <text x="351" y="54" text-anchor="middle" class="as-sub">Weight matches #12345</text>
+
+    <path d="M 446 41 L 490 41" class="as-edge" marker-end="url(#as-arrow)" />
+
+    <rect x="492" y="18" width="214" height="46" rx="8" class="as-node is-ok" />
+    <text x="599" y="38" text-anchor="middle" class="as-lbl">AoV Server &amp; Login: PASS</text>
+    <text x="599" y="54" text-anchor="middle" class="as-sub">Stamp is #12345 ✓</text>
+
+    <!-- Row 2: Edited without re-sign -->
+    <rect x="14" y="92" width="196" height="46" rx="8" class="as-node" />
+    <text x="112" y="112" text-anchor="middle" class="as-lbl">2. Edited APK (No Re-sign)</text>
+    <text x="112" y="128" text-anchor="middle" class="as-sub">1 byte changed, old #12345</text>
+
+    <path d="M 210 115 L 254 115" class="as-edge" marker-end="url(#as-arrow)" />
+
+    <rect x="256" y="92" width="210" height="46" rx="8" class="as-node is-fail" />
+    <text x="361" y="112" text-anchor="middle" class="as-lbl is-white">Android Installer: BLOCKED</text>
+    <text x="361" y="128" text-anchor="middle" class="as-sub is-white">File weight no longer matches</text>
+
+    <!-- Row 3: Edited + Custom Stamp -->
+    <rect x="14" y="166" width="196" height="46" rx="8" class="as-node" />
+    <text x="112" y="186" text-anchor="middle" class="as-lbl">3. Edited + Custom Stamp</text>
+    <text x="112" y="202" text-anchor="middle" class="as-sub">Signed with our own #99999</text>
+
+    <path d="M 210 189 L 254 189" class="as-edge" marker-end="url(#as-arrow)" />
+
+    <rect x="256" y="166" width="190" height="46" rx="8" class="as-node is-ok" />
+    <text x="351" y="186" text-anchor="middle" class="as-lbl">Android Installer: PASS</text>
+    <text x="351" y="202" text-anchor="middle" class="as-sub">Weight matches #99999</text>
+
+    <path d="M 446 189 L 490 189" class="as-edge" marker-end="url(#as-arrow)" />
+
+    <rect x="492" y="166" width="214" height="46" rx="8" class="as-node is-fail" />
+    <text x="599" y="186" text-anchor="middle" class="as-lbl is-white">AoV Server: REJECTED</text>
+    <text x="599" y="202" text-anchor="middle" class="as-sub is-white">#99999 ≠ #12345 (wrong owner)</text>
+  </svg>
+</div>
+
+<style>
+  .archify-svg {
+    width: 100%;
+    height: auto;
+    margin-top: 0.75rem;
+    display: block;
+  }
+  .as-node {
+    fill: var(--paper-elevated);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .as-node.is-ok {
+    stroke: #2f7d4c;
+    stroke-width: 1.8;
+  }
+  .as-node.is-fail {
+    fill: var(--accent);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .as-lbl {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .as-sub {
+    font-family: var(--font-sans);
+    font-size: 10px;
+    fill: var(--ink-muted);
+  }
+  .as-lbl.is-white,
+  .as-sub.is-white {
+    fill: #ffffff;
+  }
+  .as-edge {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-dasharray: 5 4;
+    animation: asFlow 1.4s linear infinite;
+  }
+  @keyframes asFlow {
+    to {
+      stroke-dashoffset: -18;
+    }
+  }
+</style>

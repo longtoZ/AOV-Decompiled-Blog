@@ -1,0 +1,95 @@
+---
+title: "App Integrity: APK Signing & File Hash Manifests"
+section: "Security"
+order: 1
+summary: "A slow, plain-language walkthrough of Android APK signing, why re-signing with your own key passes installation, and how AoV catches it anyway."
+status: "draft"
+sources:
+  - "docs/extraction/app_integrity"
+  - "docs/architecture/24-security-and-app-integrity.md"
+---
+
+import SecurityLayersDiagram from '../../../components/SecurityLayersDiagram.astro';
+import ApkSigningFlowDiagram from '../../../components/ApkSigningFlowDiagram.astro';
+
+# App Integrity: APK Signing & File Hash Manifests
+
+Before we look at Arena of Valor specifically, it helps to understand a basic problem every mobile game faces: **once an app is downloaded onto your phone, how do your phone and the game server know nobody has edited it?**
+
+If anyone could simply unzip a game, change a few files, and zip it back up, cheating would be trivial. Modern mobile games prevent that by stacking **four separate layers of defense**—starting the moment you tap *Install* and continuing all the way into live match memory.
+
+<SecurityLayersDiagram />
+
+## The 4-Layer Defense Model
+
+| Layer | When It Runs | What It Protects |
+| :--- | :--- | :--- |
+| **1. App Signature** | Install & Login | Proves the installer hasn't been edited since the publisher built it |
+| **2. File Hash Manifest** | App Startup | Checks the digital fingerprints of unpacked files on disk |
+| **3. Live Runtime Guard** | Inside RAM | Watches for debuggers, injected tools, and sends encrypted heartbeats |
+| **4. Match Consensus** | Every `33.0 s` in Match | Compares battle numbers across all 10 phones to catch desyncs |
+
+---
+
+## Layer 1: APK Signing (The UV Pen & Flashlight Model)
+
+Every Android `.apk` file is really just a regular `.zip` folder containing code, images, and settings. The only special addition is a hidden **`APK Signing Block`** (`"APK Sig Block 42"`) tucked right before the zip's table of contents. Normal zip tools ignore this block, but Android reads it every time you install or open an app.
+
+### Why a Single Password Wouldn't Work
+
+Imagine if a game company locked its `.apk` with a normal house key—one key that both locks and unlocks the file. Because millions of phones need to check the lock, the company would have to hand that key out to everyone. The moment they did, anyone could use the same key to lock their own modified, hacked version of the app.
+
+Instead, Android uses **two matched pieces** that work like an **invisible UV pen and a UV flashlight**:
+
+| Real-World Analogy | Technical Term | Who Has It? | Exact Job |
+| :--- | :--- | :--- | :--- |
+| **Weight Scale** | `SHA-256` Hash | Everyone | Weighs every single byte of the `.apk`—changing even one letter changes the weight completely |
+| **Publisher's Secret UV Pen** | `Private Key` | **Only the publisher** | Writes that exact weight as an invisible **Signature Sticker** |
+| **Publisher's UV Flashlight (`#12345`)** | `Public Key / Cert` | **Everyone** (taped to the `.apk`) | **Reads** the publisher's sticker, but **cannot write** a new one |
+
+Because only the publisher owns the secret UV pen, nobody else on earth can write a valid `#12345` sticker.
+
+---
+
+### Attempt 1: Change the Content Without Re-Signing
+
+To see why this system is so strong, suppose someone unzips an `.apk`, turns on `debuggable="true"`, and zips it back up. Changing that single setting changes the file's digital "weight" from `"8f43a9"` to **`"1199bb"`**.
+
+If you leave the publisher's original `#12345` sticker on the edited `.apk` and try to install it, Android runs two quick steps:
+1. It weighs the `.apk` and gets **`"1199bb"`**.
+2. It shines the `#12345` flashlight on the sticker and reads **`"8f43a9"`**.
+
+Because `"8f43a9"` does not match `"1199bb"`, **Android immediately refuses to install the app.**
+
+### Attempt 2: Stamp It With Your Own Custom Pen & Flashlight (`#99999`)
+
+Here is the clever part that surprises many beginners: **anyone can create their own free UV pen and flashlight** (using standard Android developer tools).
+
+If you delete the publisher's sticker, weigh your edited `.apk` (`"1199bb"`), and stamp it with your own custom pen and flashlight (`#99999`), look what happens when you tap *Install*:
+1. Android weighs the `.apk` → **`"1199bb"`**.
+2. Android shines your `#99999` flashlight on your `#99999` sticker → **`"1199bb"`**.
+3. The math matches! **Android installs your modified app cleanly.**
+
+<ApkSigningFlowDiagram />
+
+---
+
+### How AoV Catches Your Custom Stamp
+
+Passing Android's installer only proves one thing: *nobody edited the file after it was stamped.* Android itself does not care **who** stamped it.
+
+**Arena of Valor does care.** The moment your re-signed app opens and tries to log in, three separate checks ask: *"Was this app signed by our real `#12345` publisher key?"*
+
+- **Game Server & `K#sign`:** AoV reads its own signing certificate from Android and sends proof of it during login. When the server sees **`#99999`** instead of **`#12345`**, it **rejects the login**.
+- **Google / Facebook / Garena OAuth:** Platform login tokens are issued only after Android reports the app's real certificate directly to the login provider. A mismatched stamp means no login token.
+- **Why even `root` can't simply swap the key:** Android stores the installed `.apk` at `/data/app/.../base.apk` and the certificate record in `/data/system/packages.xml`. Normal apps cannot touch either path—and even with full root access, overwriting `#99999` with `#12345` immediately breaks the `SHA-256` math because you still don't have the publisher's secret UV pen to write a real `#12345` sticker.
+
+---
+
+## Layer 2: Startup File Hashes (`assets/res.data`)
+
+Even if an app passes installation, AoV adds a second disk check right at startup. Remember that AoV unpacks its real engine (`libil2cpp.so` and `global-metadata.dat`) from `libResources.so`.
+
+As soon as the game launches, its startup code reads a built-in checklist (`assets/res.data`) and checks the **MD5** fingerprint of all **20 native `.so` libraries** and `global-metadata.dat`. If even one unpacked file on disk has been patched or swapped, the fingerprint won't match—and the game stops before you ever reach the lobby.
+
+Next, let's see what happens once the app is running in **RAM**—and how AoV's runtime anti-cheat guards live memory.

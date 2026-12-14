@@ -1,0 +1,115 @@
+<div class="diagram-card">
+  <div class="diagram-head">
+    <div>
+      <div class="diagram-title">Standard APK vs. XAPK Bundle</div>
+      <div class="diagram-sub">How Android packages small apps vs. multi-gigabyte 3D games</div>
+    </div>
+  </div>
+
+  <svg viewBox="0 0 720 240" class="archify-svg" role="img" aria-label="General APK vs XAPK architecture diagram">
+    <defs>
+      <marker id="ax-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--accent)" />
+      </marker>
+    </defs>
+
+    <!-- Left lane: Standard APK -->
+    <text x="180" y="24" text-anchor="middle" class="ax-lane-title">Standard .apk</text>
+    <rect x="20" y="76" width="126" height="44" rx="8" class="ax-node" />
+    <text x="83" y="103" text-anchor="middle" class="ax-lbl">app.apk (ZIP)</text>
+
+    <path d="M 146 98 C 170 98, 170 58, 194 58" class="ax-edge" marker-end="url(#ax-arrow)" />
+    <path d="M 146 98 C 170 98, 170 112, 194 112" class="ax-edge" marker-end="url(#ax-arrow)" />
+    <path d="M 146 98 C 170 98, 170 166, 194 166" class="ax-edge" marker-end="url(#ax-arrow)" />
+
+    <rect x="196" y="38" width="146" height="40" rx="8" class="ax-node is-ok" />
+    <text x="269" y="62" text-anchor="middle" class="ax-lbl">classes.dex (Java)</text>
+
+    <rect x="196" y="92" width="146" height="40" rx="8" class="ax-node is-ok" />
+    <text x="269" y="116" text-anchor="middle" class="ax-lbl">lib/ (Native .so)</text>
+
+    <rect x="196" y="146" width="146" height="40" rx="8" class="ax-node" />
+    <text x="269" y="170" text-anchor="middle" class="ax-lbl">assets/ &amp; res/</text>
+
+    <!-- Divider -->
+    <line x1="360" y1="16" x2="360" y2="224" stroke="var(--rule)" stroke-dasharray="4 4" />
+
+    <!-- Right lane: XAPK -->
+    <text x="540" y="24" text-anchor="middle" class="ax-lane-title is-wine">XAPK Bundle</text>
+    <rect x="376" y="76" width="114" height="44" rx="8" class="ax-node is-wine" />
+    <text x="433" y="103" text-anchor="middle" class="ax-lbl is-white">game.xapk</text>
+
+    <path d="M 490 98 C 510 98, 510 64, 530 64" class="ax-edge" marker-end="url(#ax-arrow)" />
+    <path d="M 490 98 C 510 98, 510 156, 530 156" class="ax-edge" marker-end="url(#ax-arrow)" />
+
+    <rect x="532" y="42" width="168" height="46" rx="8" class="ax-node" />
+    <text x="616" y="62" text-anchor="middle" class="ax-lbl">base.apk</text>
+    <text x="616" y="78" text-anchor="middle" class="ax-sub">App code &amp; manifest</text>
+
+    <rect x="532" y="132" width="168" height="48" rx="8" class="ax-node is-warn" />
+    <text x="616" y="153" text-anchor="middle" class="ax-lbl">OBB/ (main.*.obb)</text>
+    <text x="616" y="169" text-anchor="middle" class="ax-sub">GBs of maps, 3D &amp; audio</text>
+  </svg>
+</div>
+
+<style>
+  .archify-svg {
+    width: 100%;
+    height: auto;
+    margin-top: 0.75rem;
+    display: block;
+  }
+  .ax-lane-title {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .ax-lane-title.is-wine {
+    fill: var(--accent);
+  }
+  .ax-node {
+    fill: var(--paper-elevated);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .ax-node.is-wine {
+    fill: var(--accent);
+  }
+  .ax-node.is-ok {
+    stroke: #2f7d4c;
+    stroke-width: 1.8;
+  }
+  .ax-node.is-warn {
+    stroke: var(--accent);
+    stroke-width: 1.8;
+  }
+  .ax-lbl {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .ax-lbl.is-white {
+    fill: #ffffff;
+  }
+  .ax-sub {
+    font-family: var(--font-sans);
+    font-size: 10px;
+    fill: var(--ink-muted);
+  }
+  .ax-edge {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-dasharray: 5 4;
+    animation: axFlow 1.4s linear infinite;
+  }
+  @keyframes axFlow {
+    to {
+      stroke-dashoffset: -18;
+    }
+  }
+</style>

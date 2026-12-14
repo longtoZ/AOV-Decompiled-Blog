@@ -1,0 +1,82 @@
+---
+title: "Runtime Anti-Cheat: Frida Bans, Nonces & CrypticInt32"
+section: "Security"
+order: 2
+summary: "From general runtime anti-cheat concepts (heartbeats, nonces, and memory scrambling) to AoV's libanogs.so, CrypticInt32, and CalcuBattleHash."
+status: "draft"
+sources:
+  - "docs/extraction/app_integrity"
+  - "memwatch/README.md"
+---
+
+import CrypticXorDemo from '../../../components/CrypticXorDemo.astro';
+import BattleHashDiagram from '../../../components/BattleHashDiagram.astro';
+import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
+
+# Runtime Anti-Cheat: Frida Bans, Nonces & `CrypticInt32`
+
+Checking files on disk only protects the game *before* it starts. Once you are in a match, everything—hero health, gold, positions, and cooldowns—lives in **RAM** (live memory). That is where **Layer 3** and **Layer 4** take over.
+
+## Layer 3: Live Runtime Protection (`libanogs.so`)
+
+In any online game, the server cannot see what is happening inside your phone's memory directly. So the game embeds a **runtime guard** inside the app itself. Its job is twofold:
+1. **Spot tampering tools** (debuggers, memory editors, or injected scripts) trying to attach to the game.
+2. **Prove to the server** every few seconds that the client is still clean.
+
+### Why You Can't Just Replay a "Clean" Check Packet
+
+A natural question is: *"Why not record one clean security packet and send it again?"*
+
+Servers prevent this using a **one-time random nonce**—a fresh random number (like `"849201"`) sent by the server for each check. The client mixes that number with its app certificate, a live memory checksum, and the current time, then seals the whole bundle. On the next check, the server sends a brand-new number (`"331077"`), so replaying the old packet fails immediately.
+
+---
+
+### How `libanogs.so` Blocks Frida & Emulators
+
+In Arena of Valor, that live guard is **`libanogs.so`** (alongside `anort`). It scans `/proc/self` for **`ptrace`** debuggers, unexpected libraries, and unisolated PC emulators, and attaches encrypted `extra_data` blobs (up to `2,048 B`) to periodic match packets.
+
+> **Why the obvious approach didn't work:** Dynamic hooks (`frida-server`, `frida-il2cpp-bridge`) crash the game and trigger automatic **1-hour** then **3-day** bans, while root-hiding setups (`Kitsune Mask`, `LSPosed`, `Shamiko`, `Hide My Emulator`) fail compatibility. Even an external Computer Vision pipeline (`35–70 ms` scrcpy + `20–50 ms` USB 2.0 + `5–12 ms` YOLO on RTX 3050 = **50–120 ms** total) hits a USB 2.0 latency wall and struggles to classify **1,000+ hero skins**.
+
+<ImagePlaceholder
+  title="Anti-Cheat Emulator / Hook Detection Notice"
+  caption="Screenshot of the 1-hour / 3-day emulator or tampering warning triggered by Frida injection."
+  filename="10-anti-cheat-ban.png"
+/>
+
+---
+
+### Scrambling Numbers in RAM (`CrypticInt32`)
+
+Even if you read RAM passively without injecting anything, searching for *"3,200 HP"* or *"300 gold"* finds nothing. Games hide sensitive numbers by **XOR-masking** them: instead of storing `3,200` directly, the game stores **two numbers** side by side—a **rotating random mask** and the **scrambled value** (`real_value XOR mask`).
+
+Every time your HP or gold changes, the mask changes too, so memory looks like random noise. In AoV, this wrapper is called **`CrypticInt32`**, and it protects current HP, mana, gold, hero level, and skill cooldowns. Once we traced the game's own reader functions in `libil2cpp.so`, unmasking any stat took a single **XOR** operation.
+
+<CrypticXorDemo />
+
+---
+
+## Layer 4: Lockstep Consensus (`CalcuBattleHash`)
+
+Even if someone somehow bypassed Layers 1, 2, and 3 and edited their own hero's gold, damage, or health in memory, **Layer 4** catches it automatically—without even needing an anti-cheat driver.
+
+Because Arena of Valor uses a **Lockstep** engine, all 10 phones run the exact same simulation from the exact same commands. Every **500 frames (`33.0 seconds`)**, each phone calls `LFrameSyncBattleLogic.CalcuBattleHash` to summarize the entire match into a single 8-byte fingerprint:
+
+### What Goes Into the 82 Values
+
+| Category | Examples Packed Into the Buffer |
+| :--- | :--- |
+| **Hero Positions** | All 10 heroes' exact `(X, Y, Z)` map coordinates |
+| **Vitals** | Current HP, max HP, and active shields |
+| **Economy & Skills** | Gold, hero levels, and skill cooldown states |
+| **Match State** | Visibility flags and deterministic random-seed state |
+
+### How the Fingerprint Is Calculated
+
+1. **Pack:** The game writes those **82 battle integers** into a byte buffer in a strict, fixed order.
+2. **Hash (`MD5`):** It runs **MD5** over the buffer to produce a 16-byte (128-bit) digest.
+3. **Fold to 64 bits:** It folds that 16-byte MD5 digest down into an **8-byte (64-bit)** hash and sends it to the server inside a `CSID_RELAYHASHCHECK` packet.
+4. **Compare All 10 Phones:** If 9 phones agree and 1 phone sends a different hash—even if just one hero's gold or HP differed by `1`—the server immediately flags a **desync**.
+
+<BattleHashDiagram />
+
+So how do we read live match state cleanly without modifying the APK or hooking the game? That brings us to our read-only viewer.

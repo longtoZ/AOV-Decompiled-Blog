@@ -11,6 +11,7 @@ sources:
 ---
 
 import PacketLayersDemo from '../../../components/PacketLayersDemo.astro';
+import PacketDecryptDiagram from '../../../components/PacketDecryptDiagram.astro';
 import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 
 # Network Protocol: Encrypted UDP, Frame Batches, and Replays
@@ -23,16 +24,24 @@ If you capture Arena of Valor traffic with Wireshark or PCAPdroid during a live 
 
 1. **UDP Transport:** Fast-paced games use **UDP** instead of TCP so a single dropped packet doesn't stall the entire match while waiting for a retransmission.
 2. **Custom Reliability Layer:** Because raw UDP can drop or reorder packets on mobile data, AoV wraps its own sequence numbers and acknowledgments on top.
-3. **Session Encryption:** The inner payload is encrypted using session keys held inside the game's memory.
+3. **Session Encryption (TGCP + AES-CBC):** The inner payload is encrypted using **AES-CBC** inside AoV's **TGCP** wrapper.
 
-Once we peeled all three layers off and decrypted both the lobby TCP and relay UDP streams, we rebuilt **11,676 consecutive frames** with zero gaps—exposing every walk, stop, basic attack, and skill command in the match:
+## How AoV Encrypts (and Decrypts) Each Packet
 
-```csharp
-// One 66 ms frame batch (no hero X/Y/Z coordinates sent!)
-var frame = new FrameBatch { FrameNumber = 1234 };
-frame.Commands.Add(new WalkCommand { PlayerId = 4, Angle = 90 });
-frame.Commands.Add(new CastSkill   { PlayerId = 7, Slot = 1 });
-```
+Tracing the networking library (`gcloud` / `TGCP`) showed that the encryption is surprisingly structured once you know where the key lives:
+
+1. **Key Handshake (Mode 2):** When the client connects and receives its login acknowledgment (`ACK`), the server sends a length-prefixed **AES session key** inside the packet's header extension.
+2. **AES-CBC with a Fixed IV:** Every encrypted message body after that is locked with **AES-CBC** using that session key and a fixed 16-byte initialization vector (`00 01 02 … 0F`).
+3. **Unpadding to Frame Batches:** Once `decode_aov_pcap.py` decrypts the body and strips the PKCS padding, the inner **TDR** message and 66 ms frame-batch commands appear in plain sight.
+
+<PacketDecryptDiagram />
+
+Once we peeled all three layers off and decrypted **42,579** messages across the lobby TCP and relay UDP streams, we rebuilt **11,676 consecutive frames** with zero gaps:
+
+| Stage | What It Looks Like |
+| :--- | :--- |
+| **Encrypted on the wire (UDP)** | `01 02 00 00 9A BC DE F0 00 01 1A 3B …` followed by 16-byte AES-128-CBC ciphertext blocks |
+| **Decrypted Frame Batch (66 ms)** | Frame `1234` → `Walk(Player 4, 90°)` + `CastSkill(Player 7, Slot 1)` (no `X/Y/Z` coordinates) |
 
 <ImagePlaceholder
   title="Encrypted UDP Capture vs. Decoded Frame Commands"
