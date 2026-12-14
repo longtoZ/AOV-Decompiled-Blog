@@ -127,6 +127,6 @@ Once we adjusted for that shift, we unscrambled **`CrypticInt32`** HP, max HP, s
 
 On December 13, everything came together on the Windows side. **`live_view.py`** (verified by `test_live_view.py` and documented in `POS_STREAM.md`) rendered all ten heroes, towers, and jungle camps from `LGameActorMgr` onto a live **Navmesh** minimap.
 
-To give the viewer real names, stats, and portraits instead of raw IDs, we wrote `databin_to_json.py` to convert **316 Databin** tables into clean JSON, and `extract_asset_pngs.py` to unpack **140 Unity AssetBundles** into PNG icons.
+To give the viewer real names, stats, and portraits instead of raw IDs, we wrote `databin_to_json.py` to convert **316 Databin** tables into clean JSON, and on **December 14** cracked `libunity.so`'s two-layer AssetBundle encryption (`UnityPyAOV` → **310 PNGs** from 140 bundles) alongside **1,358 CDN skin posters** (`aov-art-crawler`)—turning the colored dots on our replay minimap into real hero avatars.
 
 Five weeks after getting banned on day one, we finally had a clean, zero-touch window into every heartbeat of a 5v5 match.

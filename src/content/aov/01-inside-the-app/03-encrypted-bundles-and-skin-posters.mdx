@@ -1,0 +1,97 @@
+---
+title: "Encrypted AssetBundles & CDN Skin Posters"
+section: "Inside the App"
+order: 3
+summary: "Step-by-step walkthrough of pulling and decrypting hero avatars from Unity AssetBundles, then downloading 1,358 skin posters from the CDN."
+status: "draft"
+sources:
+  - "docs/extraction/bundle_encryption.md"
+  - "docs/extraction/skin_posters_status.md"
+---
+
+import BundleDecryptDiagram from '../../../components/BundleDecryptDiagram.astro';
+
+# Encrypted AssetBundles & CDN Skin Posters
+
+Numbers in `Databin` tell us *how strong* a hero is, but a live minimap also needs **portraits, skill icons, and splash art**. In Arena of Valor, those visuals come from two completely different pipelines: **encrypted Unity AssetBundles** stored on the phone for avatars, and **Tencent's public CDN** for full skin posters.
+
+---
+
+## Part 1: Pulling & Extracting Hero Avatars
+
+### Step 1: Locate and Pull the Bundles
+
+Hero icons and map textures aren't packed inside the tiny initial installer—the game downloads them into the emulator's `Resources` folder:
+
+| Source | Path on LDPlayer | What We Pulled |
+| :--- | :--- | :--- |
+| **Downloaded Assets** | `/sdcard/Android/data/com.ngame.allstar.eu/files/Resources/1.64.1/assetbundle/` | `hero_icons` and `map_scene` `.assetbundle` files |
+| **Engine Binary** | APK `lib/arm64-v8a/libunity.so` | The native library that actually decrypts those bundles |
+
+Pulling them to our Windows PC with `adb pull` gave us **140 `.assetbundle` files**—but opening them with standard `UnityPy` failed immediately with *"The BundleFile is encrypted, but no key was provided!"*
+
+### Step 2: How `UnityPyAOV` Decrypts Each Bundle
+
+Standard `UnityPy` fails because AoV flips encryption flag `0x400` in the `UnityFS` header and scrambles the bundle in three stages—all implemented in [`PhucVN2009/UnityPyAOV`](https://github.com/PhucVN2009/UnityPyAOV) (`work/tools/UnityPyAOV/`):
+
+<BundleDecryptDiagram />
+
+1. **Unshuffle & decrypt the 16-byte header (`file[0x1D:0x2D]`):** Before decrypting, the parser unshuffles the bytes (reversing the first 8 bytes, then reversing two 4-byte groups) and runs **AES-128-CBC** with the key and IV recovered from `libunity.so`—revealing the real `size`, `compressedSize`, and `uncompressedSize`.
+2. **Decrypt & decompress `blocksInfo` (`file[0x40 : 0x40 + csz]`):** Using the 16-byte static seed from `libunity.so` as both the key and IV, it runs **SM4-CBC** (leaving any partial tail byte untouched), decompresses with **LZ4**, and reads AoV's custom directory where `size` and `offset` are swapped.
+3. **Read the data blocks:** For each block inside the bundle, it runs **SM4-CBC** *only* if block flag `0x200` is set (most hero-icon and map bundles are actually unencrypted once `blocksInfo` is unlocked), then passes the inner `CAB-…` archive to `UnityPy`.
+
+### Step 3: Unpack to PNGs
+
+Pairing `UnityPyAOV` with our extraction driver (`work/extract_aov_pngs.py`), all **140 encrypted AssetBundles** unpacked cleanly into **310 PNGs** with **0 failures**. Here are six real hero icons straight from those bundles:
+
+<div class="asset-avatar-grid">
+  <figure><img src="/images/assets/avatar-105.png" alt="Hero 105 avatar" /><figcaption>105 (Lianpo / Toro)</figcaption></figure>
+  <figure><img src="/images/assets/avatar-106.png" alt="Hero 106 avatar" /><figcaption>106 (XiaoQiao / Krixi)</figcaption></figure>
+  <figure><img src="/images/assets/avatar-107.png" alt="Hero 107 avatar" /><figcaption>107 (Zhaoyun / Zanis)</figcaption></figure>
+  <figure><img src="/images/assets/avatar-109.png" alt="Hero 109 avatar" /><figcaption>109 (Daji / Veera)</figcaption></figure>
+  <figure><img src="/images/assets/avatar-111.png" alt="Hero 111 avatar" /><figcaption>111 (Violet)</figcaption></figure>
+  <figure><img src="/images/assets/avatar-112.png" alt="Hero 112 avatar" /><figcaption>112 (Gongshuban)</figcaption></figure>
+</div>
+
+### Extracted 5v5 Map Terrain (16 Baked Tiles)
+
+The encrypted `map_scene` bundles also store the 5v5 arena floor as **16 baked terrain tiles** (`Mapping_Terrain_Bake_01..16`, `512×512` each at `lv1` and `2048×2048` at `lv2`). Stitching all 16 tiles into a `4×4` grid reconstructs the overhead terrain:
+
+<figure class="asset-map-figure">
+  <img src="/images/assets/map-terrain-5v5.jpg" alt="Stitched 5v5 Arena of Valor terrain from 16 Mapping_Terrain_Bake tiles" />
+  <figcaption>4×4 stitched 5v5 terrain from <code>scene_artist_5v5_v4_lv1_raw__ART_5V5_06_Lv5_Mapping_Terrain_Bake_01..16</code>.</figcaption>
+</figure>
+
+---
+
+## Part 2: Pulling Full Skin Posters
+
+### Step 1: Build the Skin ID List from `Databin`
+
+Full splash-art posters are too large to ship inside the APK or `assetbundle/` folder. To fetch them, we first needed every valid skin ID. Decoding `heroSkin.json` (**3,075 skins**) and `HeroSkinShop.json` (**1,337 shop entries**) gave us the exact `<heroID><skin##>` numbering (for example, `10500` for Lianpo's default art and `10501` for his first skin).
+
+### Step 2: How the CDN Crawler Fetches Posters
+
+Following [`tony-antonelli/aov-art-crawler`](https://github.com/tony-antonelli/aov-art-crawler) (and verified against `global-metadata.dat`), the game's splash-art server uses a predictable, unauthenticated URL pattern:
+
+1. **Build the ID:** Join `<heroID>` and its 2-digit `<skin##>` (for example, `105` + `01` = `10501`).
+2. **Fill the CDN template:** Request `HeroTrainingLoading/<skinID>.jpg` from any of Tencent's regional mirrors (EU, CHS, JP, VN, or TW—all serve identical ~130–150 KB JPEGs).
+3. **Fetch with plain HTTP GET:** Send a standard browser `User-Agent` header (no login token needed), skip IDs that return 404, and back off on rate limits.
+
+### Step 3: Download and Organize by Hero
+
+Using a resumable worker script (`download_skin_posters.py`), we downloaded **1,358 full skin posters** and sorted them into **133 per-hero folders** (`105_Lianpo/skin01_10501.jpg`), plus harvested **678 cached UI/event images** from the emulator's `CDNImage/` cache by inspecting their magic bytes.
+
+| Asset Collection | Source | Total Extracted |
+| :--- | :--- | :--- |
+| **Hero Avatars & Map Art** | 140 encrypted `.assetbundle` files | **310 PNGs** (`0` failures) |
+| **Full Skin Posters** | Game CDN (`HeroTrainingLoading/<skinID>.jpg`) | **1,358 JPEGs** across **133 hero folders** |
+| **Cached UI & Event Art** | Emulator `CDNImage/` cache | **678 images** (recovered via magic bytes) |
+
+<div class="asset-poster-grid">
+  <figure><img src="/images/assets/poster-10500.jpg" alt="Skin 10500 poster" /><figcaption>Default (10500)</figcaption></figure>
+  <figure><img src="/images/assets/poster-10501.jpg" alt="Skin 10501 poster" /><figcaption>Skin 01 (10501)</figcaption></figure>
+  <figure><img src="/images/assets/poster-10502.jpg" alt="Skin 10502 poster" /><figcaption>Skin 02 (10502)</figcaption></figure>
+</div>
+
+With the game's code, database, and entire art library unlocked on disk, let's see how ten phones stay synchronized over mobile data every 66 ms.

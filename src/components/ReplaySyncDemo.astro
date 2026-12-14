@@ -170,6 +170,17 @@
   :global(.rs-hero-row.is-split) {
     margin-top: 0.25rem;
   }
+  :global(.rs-hero-av) {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1.5px solid #4fc3f7;
+  }
+  :global(.rs-hero-row.is-red .rs-hero-av) {
+    border-color: #ff8a65;
+  }
   :global(.rs-hero-info) {
     flex: 1;
     min-width: 0;
@@ -369,6 +380,16 @@
       const tris = data.tris || [];
       if (!frames.length) return;
 
+      const heroImgs: Record<string, HTMLImageElement> = {};
+      Object.values(actors).forEach((info: any) => {
+        const cfg = String(info?.cfg || '');
+        if (!cfg || heroImgs[cfg]) return;
+        const img = new Image();
+        img.src = `/images/heroes/${cfg}.png`;
+        img.onload = () => draw();
+        heroImgs[cfg] = img;
+      });
+
       let idx = 0;
       let playing = false;
       let speed = 1;
@@ -436,8 +457,10 @@
             return `<span class="rs-sk">${lbl}</span>`;
           }).join('');
 
+          const cfg = info.cfg || '';
           html += `
             <div class="rs-hero-row ${camp === 1 ? '' : 'is-red'} ${isSplit ? 'is-split' : ''}">
+              ${cfg ? `<img class="rs-hero-av" src="/images/heroes/${cfg}.png" alt="" />` : ''}
               <div class="rs-hero-info">
                 <div class="rs-hero-top">
                   <span class="rs-hero-name">${name}</span>
@@ -633,18 +656,38 @@
           ctx.stroke();
           ctx.restore();
 
-          ctx.beginPath();
-          ctx.fillStyle = camp === 1 ? '#4fc3f7' : '#ff8a65';
-          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#0f141a';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
+          const r = 9.5;
+          const ringCol = camp === 1 ? '#4fc3f7' : '#ff8a65';
+          const img = info.cfg ? heroImgs[String(info.cfg)] : null;
+
+          if (img && img.complete && img.naturalWidth > 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(px, py, r, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(img, px - r, py - r, r * 2, r * 2);
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.arc(px, py, r, 0, Math.PI * 2);
+            ctx.strokeStyle = ringCol;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.fillStyle = ringCol;
+            ctx.arc(px, py, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#0f141a';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
 
           if (info.name) {
             ctx.font = '600 10px Inter, sans-serif';
             ctx.fillStyle = '#e2e8f0';
-            ctx.fillText(info.name, px + 7, py + 3);
+            ctx.fillText(info.name, px + r + 3, py + 3);
           }
         }
 
