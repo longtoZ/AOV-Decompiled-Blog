@@ -7,10 +7,12 @@ status: "draft"
 sources:
   - "docs/extraction/app_integrity"
   - "memwatch/README.md"
+  - "docs/ANTI-CHEAT-RESIDENT-SCAN.md"
 ---
 
 import CrypticXorDemo from '../../../components/CrypticXorDemo.astro';
 import BattleHashDiagram from '../../../components/BattleHashDiagram.astro';
+import TrapPageSigbusDiagram from '../../../components/TrapPageSigbusDiagram.astro';
 import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 
 # Anti-Cheat khi chạy: Lệnh cấm Frida, Nonce & `CrypticInt32`
@@ -42,6 +44,18 @@ Trong Arena of Valor, bộ bảo vệ trực tiếp đó là **`libanogs.so`** (
   caption="Ảnh chụp màn hình cảnh báo giả lập hoặc can thiệp bị cấm 1 giờ / 3 ngày do tiêm Frida."
   filename="10-anti-cheat-ban.png"
 />
+
+---
+
+### Trang bẫy & `SIGBUS` im lặng (Phát hiện bằng `mincore()`)
+
+Ngay cả một trình quét bộ nhớ thụ động, chỉ đọc cũng có thể kích hoạt anti-cheat trên điện thoại thật. Khi trình đọc chạm vào một trang bộ nhớ 4 KB chưa từng được dùng đến trong không gian địa chỉ của game, kernel sẽ nạp trang đó vào RAM — biến nó thành **resident** và làm tăng bộ đếm lỗi trang nhỏ (minor page-fault) trong `/proc/<pid>/stat`.
+
+Game tận dụng tác dụng phụ này bằng cách ánh xạ các **trang bẫy (trap page)** mồi nhử mà nó cố tình không bao giờ chạm tới, rồi gọi `mincore()` để hỏi kernel xem những trang nào của mình đang nằm trong RAM. Một lần quét toàn bộ vùng nhớ sẽ chạm vào mọi thứ — bao gồm cả các bẫy đó — khiến câu trả lời đổi từ *không* sang *có*.
+
+Khi kiểm tra bị kích hoạt, game triệt tiêu cơ chế báo cáo crash thông thường và tự thoát im lặng với **tín hiệu 7 (`SIGBUS` / Bus error)** — khiến nó trông như một lỗi phần cứng nhưng để lại `/data/tombstones/` trống rỗng, không có mục nào trong `dumpsys dropbox` và không có gì trong `dmesg`. Trên một chiếc điện thoại `arm64` thật, một lần quét không lọc đã làm game chết chỉ sau **~35 giây** ngay cả khi đang đứng yên ở sảnh (chưa vào trận, chưa có tướng nào), trong khi chỉ để tệp nhị phân trên máy hoàn toàn không gây văng game.
+
+<TrapPageSigbusDiagram />
 
 ---
 

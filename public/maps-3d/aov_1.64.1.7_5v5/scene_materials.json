@@ -1,0 +1,4134 @@
+{
+  "Mat_AOV_5V5Base_06_BlueGroup_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_BlueGroup_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.0,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.2462014,
+        0.29613832,
+        0.5149178,
+        0.8
+      ],
+      "_FogParam": [
+        0.0,
+        13.31,
+        0.0,
+        0.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "S_5V5_03shiye01b_HD": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_03shiye01b_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_ShadowInten": 1.0,
+      "_ShadowmapEnable": 0.0,
+      "_UseVA": 0.0,
+      "_VertexControll": 0.0,
+      "_VertexHeight": -0.1
+    },
+    "colors": {
+      "_GIToneColor": [
+        0.4253293,
+        0.5616844,
+        0.764151,
+        1.0
+      ],
+      "_VA1Scale": [
+        0.15,
+        0.15,
+        0.15,
+        0.0
+      ],
+      "_VA1Speed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "_VA2Scale": [
+        0.15,
+        0.15,
+        0.15,
+        0.0
+      ],
+      "_VA2Speed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "M_5V5_06_Plant_03_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_Plant_04_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_AmbFix": 0.15,
+      "_BakeEmissFactor": 0.4,
+      "_CutOff": 0.94,
+      "_NoLFix": 0.15,
+      "_ShadowFix": 0.15
+    },
+    "colors": {
+      "_EmissiveColor": [
+        29.508846,
+        23.94697,
+        1.6994623,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial04_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_13.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          4.0,
+          4.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_13.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "M_5V5_06_Props_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_Props_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "M_5V5_06_Highbrid_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_Highbrid_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_TreeBluePlant_02_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_TreeBluePlant_02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_AmbFix": 0.346,
+      "_BakeEmissFactor": 0.4,
+      "_CutOff": 0.869,
+      "_NoLFix": 1.0,
+      "_ShadowFix": 1.0
+    },
+    "colors": {
+      "_EmissiveColor": [
+        0.2668802,
+        0.35791513,
+        0.49056602,
+        0.078431375
+      ],
+      "_FogColor": [
+        0.25015837,
+        0.29613832,
+        0.5149178,
+        3.0
+      ],
+      "_FogParam": [
+        10.0,
+        25.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_RedGroup_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_RedGroup_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.0,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.37626222,
+        0.3813261,
+        0.5840786,
+        0.5
+      ],
+      "_FogParam": [
+        5.1,
+        19.13,
+        0.0,
+        0.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial05_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_12.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          1.0,
+          3.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_12.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "Mat_AOV_5V5Base_06_RedFlag_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_RedFlag_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.2874409,
+        0.30054384,
+        0.46778384,
+        2.7
+      ],
+      "_FogParam": [
+        1.08,
+        5.94,
+        0.0,
+        0.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_RedBase_01A_Lv3": {
+    "textures": {
+      "_EmissiveTex": {
+        "file": "T_AOV_5V5Base_06_RedBase_02_E.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Lightmap": {
+        "file": "SM_AOV_5V5Base_06_RedBase_final.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_RedBase_02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        1.2890376,
+        1.2120196,
+        1.2120196,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_5V5_06_TreeBlueGroup_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_TreeBlueGroup_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_HeightBlendWeight": 0.2,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_EmissiveColor": [
+        0.2668802,
+        0.35791513,
+        0.49056602,
+        0.078431375
+      ],
+      "_FogColor": [
+        0.25015837,
+        0.29613832,
+        0.5149178,
+        2.98
+      ],
+      "_FogParam": [
+        1.8,
+        10.42,
+        0.0,
+        0.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.17963877,
+        0.23584908,
+        0.11718286,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ]
+    }
+  },
+  "M_5V5_06_Buff_02_Lv3": {
+    "textures": {
+      "_EmissiveTex": {
+        "file": "T_5V5_06_Buff_02_E.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_MainTex": {
+        "file": "T_5V5_06_Buff_02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 1.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        6.031418,
+        64.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial01_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_16.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          1.0,
+          4.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_16.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "5V5_06_1TerrainRiverMaterial07_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_10.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          3.0,
+          3.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_10.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_NoiseMap": {
+        "file": "Caustic.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_ReflectTex": {
+        "file": "Sky_reflect.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_DiffuseNoise": 0.015,
+      "_MaskIntensity": 0.0,
+      "_ReflectEnd": 4.0,
+      "_ReflectNoise": 0.3,
+      "_ReflectSpeed1": 0.01,
+      "_ReflectSpeed2": 0.01,
+      "_ReflectStart": -0.6,
+      "_ReflectWeaken": 0.15,
+      "_Size": -60.6
+    },
+    "colors": {
+      "_NoiseParameter": [
+        6.0,
+        4.0,
+        2.0,
+        1.0
+      ],
+      "_SkyColor": [
+        0.514062,
+        0.7004163,
+        0.7169812,
+        1.0
+      ]
+    }
+  },
+  "Mat_5V5_06_BasePlant_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_BasePlant_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_AmbFix": 0.367,
+      "_BakeEmissFactor": 0.7,
+      "_CutOff": 0.398,
+      "_ForceRange": 2.0,
+      "_NoLFix": 1.0,
+      "_ShadowFix": 0.973,
+      "_XPower": 0.0,
+      "_XSpeed": 1.1,
+      "_YHeight": 3.0,
+      "_YOffset": 1.0,
+      "_YParam": 0.0,
+      "_ZPower": 0.0,
+      "_ZSpeed": 1.1
+    },
+    "colors": {
+      "_EmissiveColor": [
+        0.29429212,
+        0.6037736,
+        0.29429212,
+        1.0
+      ],
+      "_ForceParam": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_RailBule_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_RailBlue_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.0,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial14_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_03.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          2.0,
+          1.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_03.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "5V5_06_1TerrainRiverMaterial10_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_07.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          2.0,
+          2.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_07.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_NoiseMap": {
+        "file": "Caustic.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_ReflectTex": {
+        "file": "Sky_reflect.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_DiffuseNoise": 0.015,
+      "_MaskIntensity": 0.0,
+      "_ReflectEnd": 4.0,
+      "_ReflectNoise": 0.3,
+      "_ReflectSpeed1": 0.01,
+      "_ReflectSpeed2": 0.01,
+      "_ReflectStart": -0.6,
+      "_ReflectWeaken": 0.15,
+      "_Size": -60.6
+    },
+    "colors": {
+      "_NoiseParameter": [
+        6.0,
+        4.0,
+        2.0,
+        1.0
+      ],
+      "_SkyColor": [
+        0.514062,
+        0.7004163,
+        0.7169812,
+        1.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_TeleportRock_01A_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_TeleportRock_01A_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.19018145,
+        0.0,
+        1.1353015,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_RedTree_02_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_BasePlant_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_AmbFix": 0.15,
+      "_BakeEmissFactor": 0.4,
+      "_CutOff": 0.6,
+      "_NoLFix": 0.15,
+      "_ShadowFix": 0.15
+    },
+    "colors": {
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_RailRed_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_RailRed_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.0,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial09_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_08.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          1.0,
+          2.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_08.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "M_5V5_06_Boss_01b_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_Boss_02b_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_TreeBluePlant_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_TreeBluePlant_03_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_CutOff": 0.5,
+      "_Lightmap_Off": 0.0
+    },
+    "colors": {}
+  },
+  "5V5_06_1TerrainMaterial13_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_04.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          1.0,
+          1.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_04.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "M_5V5_06_Boss_02c_Lv3": {
+    "textures": {},
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_BlueBase_01D_Lv3": {
+    "textures": {
+      "_EmissiveTex": {
+        "file": "T_AOV_5V5Base_06_BlueBase_01D_E.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_BlueBase_01D_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.9773623,
+        1.555635,
+        1.0
+      ],
+      "_FogColor": [
+        1.0,
+        1.0,
+        1.0,
+        0.5
+      ],
+      "_FogParam": [
+        0.0,
+        50.0,
+        0.0,
+        0.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial06_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_11.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          2.0,
+          3.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_11.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "Mat_AOV_5V5Base_06_TreeRedBaseGroup02_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_TreeRedBaseGroup02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_AmbFix": 0.5,
+      "_BakeEmissFactor": 0.4,
+      "_CutOff": 0.838,
+      "_NoLFix": 0.198,
+      "_ShadowFix": 0.505
+    },
+    "colors": {
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.24540165,
+        0.29187196,
+        0.4433962,
+        2.89
+      ],
+      "_FogParam": [
+        3.39,
+        12.44,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "S_5V5_03shiye01a_High": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_03shiye01a_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_ShadowInten": 1.0,
+      "_ShadowmapEnable": 0.0,
+      "_UseVA": 0.0,
+      "_VertexControll": 0.0,
+      "_VertexHeight": -0.1
+    },
+    "colors": {
+      "_GIToneColor": [
+        0.46208614,
+        0.7493747,
+        0.8301887,
+        0.6901961
+      ],
+      "_VA1Scale": [
+        0.15,
+        0.15,
+        0.15,
+        0.0
+      ],
+      "_VA1Speed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "_VA2Scale": [
+        0.15,
+        0.15,
+        0.15,
+        0.0
+      ],
+      "_VA2Speed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainRiverMaterial12_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_05.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          4.0,
+          2.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_05.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_NoiseMap": {
+        "file": "Caustic.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_ReflectTex": {
+        "file": "Sky_reflect.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_DiffuseNoise": 0.015,
+      "_MaskIntensity": 0.0,
+      "_ReflectEnd": 4.0,
+      "_ReflectNoise": 0.3,
+      "_ReflectSpeed1": 0.01,
+      "_ReflectSpeed2": 0.01,
+      "_ReflectStart": -0.6,
+      "_ReflectWeaken": 0.15,
+      "_Size": -60.6
+    },
+    "colors": {
+      "_NoiseParameter": [
+        6.0,
+        4.0,
+        2.0,
+        1.0
+      ],
+      "_SkyColor": [
+        0.514062,
+        0.7004163,
+        0.7169812,
+        1.0
+      ]
+    }
+  },
+  "M_5V5_06_Teleport_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_Teleport_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "M_5v5_06_Boss_02_Lv3": {
+    "textures": {
+      "_EmissiveTex": {
+        "file": "T_5v5_06_boss_02_E.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_MainTex": {
+        "file": "T_5V5_06_Boss_02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 1.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        47.937256,
+        1.5058824,
+        12.8,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial07_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_10.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          3.0,
+          3.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_10.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "5V5_06_1TerrainMaterial12_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_05.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          4.0,
+          2.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_05.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "M_5V5_06_Plant_01_Lv3": {
+    "textures": {
+      "_EmissiveTex": {
+        "file": "T_5V5_06_Plant_01_E.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_MainTex": {
+        "file": "T_5V5_06_Plant_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_AmbFix": 0.15,
+      "_BakeEmissFactor": 0.4,
+      "_CutOff": 0.6,
+      "_NoLFix": 0.15,
+      "_ShadowFix": 0.15
+    },
+    "colors": {
+      "_EmissiveColor": [
+        29.508846,
+        23.94697,
+        1.6994623,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainRiverMaterial06_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_11.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          2.0,
+          3.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_11.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_NoiseMap": {
+        "file": "Caustic.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_ReflectTex": {
+        "file": "Sky_reflect.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_DiffuseNoise": 0.015,
+      "_MaskIntensity": 0.0,
+      "_ReflectEnd": 4.0,
+      "_ReflectNoise": 0.3,
+      "_ReflectSpeed1": 0.01,
+      "_ReflectSpeed2": 0.01,
+      "_ReflectStart": -0.6,
+      "_ReflectWeaken": 0.15,
+      "_Size": -60.6
+    },
+    "colors": {
+      "_NoiseParameter": [
+        6.0,
+        4.0,
+        2.0,
+        1.0
+      ],
+      "_SkyColor": [
+        0.514062,
+        0.7004163,
+        0.7169812,
+        1.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial10_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_07.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          2.0,
+          2.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_07.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "M_5v5_06_Boss_01_Lv3": {
+    "textures": {
+      "_EmissiveTex": {
+        "file": "T_5v5_06_boss_01_E.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_MainTex": {
+        "file": "T_5V5_06_boss_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 1.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        28.988235,
+        17.317648,
+        9.537255,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_RedGroup_04_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_RedGroup_04_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.0,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.33716366,
+        0.3813261,
+        0.6514058,
+        1.27
+      ],
+      "_FogParam": [
+        1.1,
+        20.67,
+        0.0,
+        0.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_BlueGroup_04_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_BlueGroup_04_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.0,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.2462014,
+        0.29613832,
+        0.5149178,
+        0.93
+      ],
+      "_FogParam": [
+        2.0,
+        18.1,
+        0.0,
+        0.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial02_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_15.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          2.0,
+          4.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_15.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "Mat_AOV_5V5Base_06_TeleportTree_02": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_TeleportTree_02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_CutOff": 1.0
+    },
+    "colors": {
+      "_BGColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial08_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_09.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          4.0,
+          3.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_09.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "Mat_AOV_5V5Base_06_RedGroup_08_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_RedGroup_09_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_RedGroup_05_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_RedGroup_05_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.33716366,
+        0.3813261,
+        0.6514058,
+        0.4
+      ],
+      "_FogParam": [
+        1.1,
+        20.67,
+        0.0,
+        0.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_BlueBase_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_BlueBase_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_RedTree_03_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_TreeRedBaseGroup04_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_AmbFix": 0.6,
+      "_BakeEmissFactor": 0.4,
+      "_CutOff": 0.8,
+      "_NoLFix": 1.0,
+      "_ShadowFix": 0.035
+    },
+    "colors": {
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "_FogColor": [
+        0.2867,
+        0.29892,
+        0.47,
+        2.9
+      ],
+      "_FogParam": [
+        1.99,
+        9.51,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "M_5V5_06_Boss_02b_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_Boss_01b_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_BlueGroup_01A_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_BlueGroup_01A_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.0,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.25015837,
+        0.29613832,
+        0.5149178,
+        0.71
+      ],
+      "_FogParam": [
+        11.26,
+        23.49,
+        0.0,
+        0.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "M_5V5_06_Props_02_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_03Props_02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_BlueBase_01C_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_BlueBase_01C_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial11_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_06.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          3.0,
+          2.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_06.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "5V5_06_1TerrainRiverMaterial05_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_12.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          1.0,
+          3.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_12.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_NoiseMap": {
+        "file": "Caustic.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_ReflectTex": {
+        "file": "Sky_reflect.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_DiffuseNoise": 0.015,
+      "_MaskIntensity": 0.0,
+      "_ReflectEnd": 4.0,
+      "_ReflectNoise": 0.3,
+      "_ReflectSpeed1": 0.01,
+      "_ReflectSpeed2": 0.01,
+      "_ReflectStart": -0.6,
+      "_ReflectWeaken": 0.15,
+      "_Size": -60.6
+    },
+    "colors": {
+      "_NoiseParameter": [
+        6.0,
+        4.0,
+        2.0,
+        1.0
+      ],
+      "_SkyColor": [
+        0.514062,
+        0.7004163,
+        0.7169812,
+        1.0
+      ]
+    }
+  },
+  "S_5V5_03SkyBox_01_High": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_03SkyBox_01_D_Hig.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_Global_SceneBrightness": 1.0
+    },
+    "colors": {
+      "_HurtColor": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_BlueGroup_02_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_BlueGroup_02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 1.32,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.16592675,
+        0.3679245,
+        1.0
+      ],
+      "_FogColor": [
+        0.2462014,
+        0.2917707,
+        0.5149178,
+        0.5
+      ],
+      "_FogParam": [
+        2.0,
+        7.8,
+        0.0,
+        0.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "M_5V5_06_Boss_02b_Crack_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_Boss_01b_D_Crack.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "S_5V5_03shiye01b_High": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_03shiye01b_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_ShadowInten": 1.0,
+      "_ShadowmapEnable": 0.0,
+      "_UseVA": 0.0,
+      "_VertexControll": 0.0,
+      "_VertexHeight": -0.1
+    },
+    "colors": {
+      "_GIToneColor": [
+        0.5157529,
+        0.668817,
+        0.8962264,
+        1.0
+      ],
+      "_VA1Scale": [
+        0.15,
+        0.15,
+        0.15,
+        0.0
+      ],
+      "_VA1Speed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "_VA2Scale": [
+        0.15,
+        0.15,
+        0.15,
+        0.0
+      ],
+      "_VA2Speed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_TeleportTree_01": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_TeleportTree_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_CutOff": 1.01
+    },
+    "colors": {
+      "_BGColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial03_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_14.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          3.0,
+          4.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_14.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "Mat_AOV_5V5Base_SideWallA_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_Boss_01b_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {},
+    "colors": {
+      "_FogColor": [
+        0.16029412,
+        0.17702207,
+        0.29411766,
+        9.3
+      ],
+      "_FogParam": [
+        37.0,
+        28.4,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainRiverMaterial01_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_16.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          1.0,
+          4.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_16.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_NoiseMap": {
+        "file": "Caustic.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_ReflectTex": {
+        "file": "Sky_reflect.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_DiffuseNoise": 0.015,
+      "_MaskIntensity": 0.0,
+      "_ReflectEnd": 4.0,
+      "_ReflectNoise": 0.3,
+      "_ReflectSpeed1": 0.01,
+      "_ReflectSpeed2": 0.01,
+      "_ReflectStart": -0.6,
+      "_ReflectWeaken": 0.15,
+      "_Size": -60.6
+    },
+    "colors": {
+      "_NoiseParameter": [
+        6.0,
+        4.0,
+        2.0,
+        1.0
+      ],
+      "_SkyColor": [
+        0.514062,
+        0.7004163,
+        0.7169812,
+        1.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_TeleportRock_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_TeleportRock_01B_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.16606443,
+        0.0,
+        1.3041189,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainRiverMaterial16_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_01.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          4.0,
+          1.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_01.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_NoiseMap": {
+        "file": "Caustic.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_ReflectTex": {
+        "file": "Sky_reflect.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_DiffuseNoise": 0.015,
+      "_MaskIntensity": 0.0,
+      "_ReflectEnd": 4.0,
+      "_ReflectNoise": 0.3,
+      "_ReflectSpeed1": 0.01,
+      "_ReflectSpeed2": 0.01,
+      "_ReflectStart": -0.6,
+      "_ReflectWeaken": 0.15,
+      "_Size": -60.6
+    },
+    "colors": {
+      "_NoiseParameter": [
+        6.0,
+        4.0,
+        2.0,
+        1.0
+      ],
+      "_SkyColor": [
+        0.514062,
+        0.7004163,
+        0.7169812,
+        1.0
+      ]
+    }
+  },
+  "M_5V5_06_SideFog_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_Side_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat1": {
+        "file": "T_5V5_06_TerrainGrass_01_D.webp",
+        "scale": [
+          0.4,
+          0.4
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.232,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 1.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.2900093,
+        0.33105603,
+        0.5169731,
+        0.9
+      ],
+      "_FogParam": [
+        8.54,
+        22.45,
+        0.0,
+        0.0
+      ],
+      "_GrassColor1": [
+        0.17254902,
+        0.24705882,
+        0.12156863,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.21842235,
+        0.3018868,
+        0.18939124,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.2901961,
+        0.3207547,
+        0.21522337,
+        1.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial15_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_02.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          3.0,
+          1.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_02.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "EF_15Water_01_Mat__2": {
+    "textures": {},
+    "floats": {
+      "_CutOff": 0.5,
+      "_DestBlend": 10.0,
+      "_FadeFactor": 1.0,
+      "_MMultiplier": 0.3,
+      "_MainTex_Wrap": 0.0,
+      "_PolygonOffset": 0.0,
+      "_Scroll2X": 1.0,
+      "_Scroll2Y": -5.0,
+      "_ScrollX": 2.0,
+      "_ScrollY": -5.0,
+      "_SrcBlend": 5.0,
+      "_ZTestMode": 4.0
+    },
+    "colors": {
+      "_Color": [
+        0.60294116,
+        0.8028398,
+        1.0,
+        0.19607843
+      ],
+      "_TintColor": [
+        0.5,
+        0.5,
+        0.5,
+        1.0
+      ],
+      "_UVXX": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "S_5V5_03xuebao_High": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_03xuebao_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.0,
+      "_FlowDirectionX": 0.0,
+      "_FlowDirectionY": 8.0,
+      "_FlowDistortionIntensity": 0.2,
+      "_FlowEnable": 0.0,
+      "_FogFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_Lightmap_Off": 0.0,
+      "_Metallic": 1.0,
+      "_MossEnable": 0.0,
+      "_Roughness": 1.0,
+      "_ShadowInten": 1.0,
+      "_ShadowmapEnable": 0.0,
+      "_UseVA": 0.0,
+      "_VertexControll": 0.0,
+      "_VertexHeight": -0.1,
+      "_WaterEnable": 0.0,
+      "_WaterFogWide": 2.0,
+      "_WaterHeight": 2.0
+    },
+    "colors": {
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FlowLightColor": [
+        1.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_GIToneColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_VA1Scale": [
+        0.15,
+        0.15,
+        0.15,
+        0.0
+      ],
+      "_VA1Speed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "_VA2Scale": [
+        0.15,
+        0.15,
+        0.15,
+        0.0
+      ],
+      "_VA2Speed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "_WFColor1": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_WFColor2": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainMaterial16_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_01.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          4.0,
+          1.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_01.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_MaskIntensity": 0.0,
+      "_Size": -60.6
+    },
+    "colors": {}
+  },
+  "M_5V5_06_Highbrid_02_Lv3": {
+    "textures": {},
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_TreeBlueGroup_01A_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_TreeBluePlant_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_CutOff": 0.189,
+      "_Lightmap_Off": 0.0
+    },
+    "colors": {}
+  },
+  "5V5_06_1TerrainRiverMaterial15_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_02.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          3.0,
+          1.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_02.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_NoiseMap": {
+        "file": "Caustic.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_ReflectTex": {
+        "file": "Sky_reflect.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_DiffuseNoise": 0.015,
+      "_MaskIntensity": 0.0,
+      "_ReflectEnd": 4.0,
+      "_ReflectNoise": 0.3,
+      "_ReflectSpeed1": 0.01,
+      "_ReflectSpeed2": 0.01,
+      "_ReflectStart": -0.6,
+      "_ReflectWeaken": 0.15,
+      "_Size": -60.6
+    },
+    "colors": {
+      "_NoiseParameter": [
+        6.0,
+        4.0,
+        2.0,
+        1.0
+      ],
+      "_SkyColor": [
+        0.514062,
+        0.7004163,
+        0.7169812,
+        1.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_BlueBase_01A_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_BlueBase_01A_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainRiverMaterial11_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_06.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          3.0,
+          2.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_06.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_NoiseMap": {
+        "file": "Caustic.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_ReflectTex": {
+        "file": "Sky_reflect.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_DiffuseNoise": 0.015,
+      "_MaskIntensity": 0.0,
+      "_ReflectEnd": 4.0,
+      "_ReflectNoise": 0.3,
+      "_ReflectSpeed1": 0.01,
+      "_ReflectSpeed2": 0.01,
+      "_ReflectStart": -0.6,
+      "_ReflectWeaken": 0.15,
+      "_Size": -60.6
+    },
+    "colors": {
+      "_NoiseParameter": [
+        6.0,
+        4.0,
+        2.0,
+        1.0
+      ],
+      "_SkyColor": [
+        0.514062,
+        0.7004163,
+        0.7169812,
+        1.0
+      ]
+    }
+  },
+  "5V5_06_1TerrainRiverMaterial02_Hig": {
+    "textures": {
+      "_MainTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Bake_15.webp",
+        "scale": [
+          -4.0,
+          -4.0
+        ],
+        "offset": [
+          2.0,
+          4.0
+        ]
+      },
+      "_MaskTex": {
+        "file": "ART_5V5_06_Lv5_Mapping_Terrain_Compare_15.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_NoiseMap": {
+        "file": "Caustic.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_ReflectTex": {
+        "file": "Sky_reflect.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_DiffuseNoise": 0.015,
+      "_MaskIntensity": 0.0,
+      "_ReflectEnd": 4.0,
+      "_ReflectNoise": 0.3,
+      "_ReflectSpeed1": 0.01,
+      "_ReflectSpeed2": 0.01,
+      "_ReflectStart": -0.6,
+      "_ReflectWeaken": 0.15,
+      "_Size": -60.6
+    },
+    "colors": {
+      "_NoiseParameter": [
+        6.0,
+        4.0,
+        2.0,
+        1.0
+      ],
+      "_SkyColor": [
+        0.514062,
+        0.7004163,
+        0.7169812,
+        1.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_RedBase_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_RedBase_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.0,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.2874409,
+        0.30498737,
+        0.47353154,
+        1.76
+      ],
+      "_FogParam": [
+        0.21,
+        5.54,
+        0.0,
+        0.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_RedGroup_02_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_RedGroup_02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.0,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_AmbientColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.2874409,
+        0.30054384,
+        0.46778384,
+        10.2
+      ],
+      "_FogParam": [
+        5.53,
+        14.54,
+        0.0,
+        0.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "Mat_AOV_5V5Base_06_TreeRedBaseGroup01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_AOV_5V5Base_06_TreeRedBaseGroup01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 0.4,
+      "_HeightBlendWeight": 0.2,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 0.0
+    },
+    "colors": {
+      "_EmissiveColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "_FogColor": [
+        0.27135998,
+        0.29327855,
+        0.53,
+        4.1
+      ],
+      "_FogParam": [
+        1.94,
+        14.25,
+        0.0,
+        0.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ]
+    }
+  },
+  "M_5V5_06_Grass_01_Lv3": {
+    "textures": {
+      "_MainTex": {
+        "file": "T_5V5_06_Grass_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_CullMode": 0.0,
+      "_CutOff": 0.15,
+      "_Lightmap_Off": 1.0,
+      "_XPower": 0.2,
+      "_XSpeed": 1.1,
+      "_YHeight": 3.0,
+      "_YOffset": 1.0,
+      "_YParam": 0.0,
+      "_ZPower": 0.2,
+      "_ZSpeed": 1.1
+    },
+    "colors": {
+      "_LightmapColor": [
+        0.13725491,
+        0.13725491,
+        0.13725491,
+        1.0
+      ],
+      "_LightmapFix": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "M_5V5_06_Buff_01_Lv3": {
+    "textures": {
+      "_EmissiveTex": {
+        "file": "T_5V5_06_Buff_01_E.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_MainTex": {
+        "file": "T_5V5_06_Buff_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "floats": {
+      "_BakeEmissFactor": 1.0,
+      "_HeightBlendWeight": 0.2,
+      "_LightmapEnable": 0.0,
+      "_Lightmap_Off": 0.0,
+      "_MossEnable": 0.0,
+      "_use_emission": 1.0
+    },
+    "colors": {
+      "_AlbedoColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_EmissiveColor": [
+        64.75521,
+        29.301386,
+        0.0,
+        1.0
+      ],
+      "_GrassColor1": [
+        0.18,
+        0.22,
+        0.13,
+        1.0
+      ],
+      "_GrassColor2": [
+        0.24,
+        0.31,
+        0.16,
+        1.0
+      ],
+      "_GrassColor3": [
+        0.37,
+        0.38,
+        0.26,
+        1.0
+      ],
+      "_LightmapST": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

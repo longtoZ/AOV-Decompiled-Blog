@@ -231,6 +231,24 @@ a:hover {
   grid-template-columns: 0px minmax(0, 1fr) 210px;
 }
 
+.doc-shell.is-wide {
+  grid-template-columns: 250px minmax(0, 1fr);
+}
+
+.doc-shell.is-wide[data-sidebar-collapsed="true"] {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+.doc-shell.is-wide .article-wrap {
+  max-width: none;
+  padding: 2rem 2.25rem 4rem;
+}
+
+.prose.prose-wide {
+  max-width: none;
+  width: 100%;
+}
+
 .doc-shell[data-sidebar-collapsed="true"] .sidebar {
   opacity: 0;
   transform: translateX(-16px);
@@ -1105,7 +1123,8 @@ a:hover {
     backdrop-filter: blur(2px);
   }
 
-  .article-wrap {
+  .article-wrap,
+  .doc-shell.is-wide .article-wrap {
     padding: 1.5rem 1rem 3.5rem;
   }
 

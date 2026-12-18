@@ -1,0 +1,1086 @@
+---
+interface Props {
+  lang?: 'en' | 'vi';
+}
+
+const { lang = 'en' } = Astro.props;
+
+const HEROES = [
+  { id: '105', name: 'Toro', skins: ['10500', '10510', '10508', '10507', '10506', '10505', '10504', '10503', '10502'] },
+  { id: '106', name: 'Krixi', skins: ['10600', '10622', '10621', '10620', '10618', '10617', '10615', '10613', '10611'] },
+  { id: '107', name: 'Zephys', skins: ['10700', '10716', '10715', '10714', '10712', '10711', '10709', '10708', '10707'] },
+  { id: '109', name: 'Veera', skins: ['10900', '10919', '10917', '10916', '10915', '10914', '10913', '10912', '10911'] },
+  { id: '110', name: 'Kahlii', skins: ['11000', '11011', '11010', '11009', '11008', '11007', '11006', '11005', '11004'] },
+  { id: '111', name: 'Violet', skins: ['11100', '11123', '11122', '11121', '11120', '11119', '11117', '11116', '11115'] },
+  { id: '112', name: 'Yorn', skins: ['11200', '11217', '11216', '11215', '11214', '11212', '11211', '11209', '11208'] },
+  { id: '116', name: 'Butterfly', skins: ['11600', '11633', '11622', '11621', '11620', '11619', '11618', '11616', '11614'] },
+  { id: '118', name: 'Alice', skins: ['11800', '11818', '11817', '11816', '11812', '11810', '11809', '11808', '11807'] },
+  { id: '123', name: 'Maloch', skins: ['12300', '12313', '12312', '12311', '12310', '12309', '12308', '12307', '12306'] },
+  { id: '130', name: 'Airi', skins: ['13000', '13019', '13018', '13017', '13015', '13013', '13012', '13011', '13010'] },
+  { id: '131', name: 'Murad', skins: ['13100', '13119', '13118', '13117', '13116', '13115', '13114', '13113', '13112'] },
+];
+
+const t = lang === 'vi'
+  ? {
+      stageHint: 'Kéo, bấm thẻ bên cạnh hoặc dùng mũi tên để xoay bộ thẻ • Di chuột lên thẻ chính để nghiêng 3D',
+      prevAria: 'Trang phục trước',
+      nextAria: 'Trang phục tiếp theo',
+      skinPrefix: 'Trang phục',
+      defaultSkin: 'Mặc định',
+      dockLabel: 'Chọn tướng',
+      variantsLabel: 'Biến thể trang phục',
+      heroIdLabel: 'ID Tướng',
+      skinIdLabel: 'ID Skin',
+      enterFs: 'Toàn màn hình (trong trang)',
+      exitFs: 'Thu nhỏ lại',
+    }
+  : {
+      stageHint: 'Drag, click side cards, or use arrows to cycle the stack • Hover front card for 3D foil tilt',
+      prevAria: 'Previous skin',
+      nextAria: 'Next skin',
+      skinPrefix: 'Skin',
+      defaultSkin: 'Default',
+      dockLabel: 'Select Hero',
+      variantsLabel: 'Skin Variants',
+      heroIdLabel: 'Hero ID',
+      skinIdLabel: 'Skin ID',
+      enterFs: 'Expand gallery to full viewport',
+      exitFs: 'Exit full viewport',
+    };
+
+const initialHero = HEROES[5]; // Violet
+const initialSkin = initialHero.skins[0];
+
+const wrapOffset = (idx: number, active: number, len: number) => {
+  let d = idx - active;
+  if (d > len / 2) d -= len;
+  if (d < -len / 2) d += len;
+  return d;
+};
+---
+
+<section
+  class="ags-root"
+  data-ags
+  data-heroes={JSON.stringify(HEROES)}
+  data-skin-prefix={t.skinPrefix}
+  data-default-skin={t.defaultSkin}
+  data-hero-id-label={t.heroIdLabel}
+  data-skin-id-label={t.skinIdLabel}
+>
+  <!-- Unified Full-Width Spotlight Stage -->
+  <div class="ags-stage" data-ags-stage>
+    <button
+      type="button"
+      class="ags-fs-btn"
+      data-ags-fs
+      data-label-enter={t.enterFs}
+      data-label-exit={t.exitFs}
+      aria-label={t.enterFs}
+      title={t.enterFs}
+      aria-pressed="false"
+    >
+      <svg class="ags-fs-expand" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.5 7.5V3.5H7.5M12.5 3.5H16.5V7.5M16.5 12.5V16.5H12.5M7.5 16.5H3.5V12.5" />
+      </svg>
+      <svg class="ags-fs-compress" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7.5 3.5V7.5H3.5M16.5 7.5H12.5V3.5M12.5 16.5V12.5H16.5M3.5 12.5H7.5V16.5" />
+      </svg>
+    </button>
+
+    <div class="ags-ambient" aria-hidden="true">
+      <img src={`/images/gallery/posters/${initialSkin}.jpg`} alt="" class="ags-ambient-img" data-ags-ambient />
+      <div class="ags-ambient-vignette"></div>
+      <div class="ags-switch-burst" data-ags-burst></div>
+      <div class="ags-hero-watermark" data-ags-watermark>{initialHero.name}</div>
+    </div>
+
+    <div class="ags-stage-inner">
+      <div class="ags-carousel-frame">
+        <button type="button" class="ags-nav ags-nav-prev" data-ags-prev aria-label={t.prevAria}>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.5 4.5 L7 10 L12.5 15.5" />
+          </svg>
+        </button>
+
+        <div class="ags-stack" data-ags-stack>
+          {initialHero.skins.map((skinId, idx) => {
+            const offset = wrapOffset(idx, 0, initialHero.skins.length);
+            return (
+              <div
+                class={`ags-stack-card ${offset === 0 ? 'is-front' : ''}`}
+                data-stack-idx={idx}
+                data-offset={offset}
+              >
+                <div class="ags-card-tilt">
+                  <img
+                    src={`/images/gallery/posters/${skinId}.jpg`}
+                    alt={`${initialHero.name} (${skinId})`}
+                    class="ags-poster"
+                  />
+                  <div class="ags-foil" aria-hidden="true"></div>
+                  <div class="ags-badge-hero">
+                    <img src={`/images/gallery/icons/${initialHero.id}.png`} alt={initialHero.name} />
+                    <div>
+                      <span class="ags-badge-name">{initialHero.name}</span>
+                      <span class="ags-badge-meta">{t.heroIdLabel} {initialHero.id}</span>
+                    </div>
+                  </div>
+                  <div class="ags-badge-skin">
+                    <span class="ags-skin-tag">{idx === 0 ? t.defaultSkin : `${t.skinPrefix} #${idx}`}</span>
+                    <span class="ags-skin-id">{t.skinIdLabel}: {skinId}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <button type="button" class="ags-nav ags-nav-next" data-ags-next aria-label={t.nextAria}>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7.5 4.5 L13 10 L7.5 15.5" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="ags-hint">{t.stageHint}</p>
+
+      <!-- Uncropped Skin Variant Pill Selector -->
+      <div class="ags-variants-wrap">
+        <span class="ags-sub-label">{t.variantsLabel}</span>
+        <div class="ags-pills" data-ags-pills role="listbox" aria-label={t.variantsLabel}>
+          {initialHero.skins.map((skinId, idx) => (
+            <button
+              type="button"
+              class={`ags-pill ${idx === 0 ? 'is-active' : ''}`}
+              data-skin-idx={idx}
+              data-skin-id={skinId}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="ags-pill-lbl">{idx === 0 ? t.defaultSkin : `${t.skinPrefix} #${idx}`}</span>
+              <span class="ags-pill-id">{skinId}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Magnetic Hero Head-Icon Dock (inside stage) -->
+      <div class="ags-dock-box">
+        <div class="ags-dock-header">
+          <span class="ags-sub-label">{t.dockLabel}</span>
+          <span class="ags-dock-active" data-ags-dock-label>{initialHero.name} ({initialHero.id})</span>
+        </div>
+        <div class="ags-dock" data-ags-dock role="tablist" aria-label={t.dockLabel}>
+          {HEROES.map((hero) => (
+            <button
+              type="button"
+              class={`ags-dock-item ${hero.id === initialHero.id ? 'is-active' : ''}`}
+              data-hero-id={hero.id}
+              title={`${hero.name} (${hero.id})`}
+              aria-selected={hero.id === initialHero.id ? 'true' : 'false'}
+            >
+              <img src={`/images/gallery/icons/${hero.id}.png`} alt={hero.name} />
+              <span class="ags-dock-tip">{hero.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ags-root {
+    margin: 1.25rem 0 2.5rem;
+    font-family: var(--font-sans);
+  }
+
+  /* Unified Spotlight Stage */
+  .ags-stage {
+    position: relative;
+    border-radius: 18px;
+    border: 1px solid var(--rule);
+    background: #0b0f17;
+    overflow: hidden;
+    padding: 2rem 1.5rem 1.75rem;
+    transform-origin: top left;
+  }
+
+  .ags-stage.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    border-radius: 0;
+    border: none;
+    padding: 1rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .ags-stage.is-fullscreen .ags-stage-inner {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    gap: 0.7rem;
+  }
+
+  .ags-stage.is-fullscreen .ags-stack {
+    max-width: min(820px, 64vw, 88vh);
+  }
+
+  .ags-fs-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 12;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(11, 15, 23, 0.68);
+    backdrop-filter: blur(10px);
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  }
+
+  .ags-fs-btn:hover {
+    background: rgba(56, 189, 248, 0.24);
+    border-color: #38bdf8;
+    transform: scale(1.06);
+  }
+
+  .ags-fs-compress {
+    display: none;
+  }
+
+  .ags-stage.is-fullscreen .ags-fs-expand {
+    display: none;
+  }
+
+  .ags-stage.is-fullscreen .ags-fs-compress {
+    display: block;
+  }
+
+  .ags-ambient {
+    position: absolute;
+    inset: -28px;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .ags-ambient-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(46px) saturate(1.75) brightness(0.58);
+    transform: scale(1.14);
+    transition: opacity 0.35s ease;
+  }
+
+  .ags-ambient-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 42%, rgba(11, 15, 23, 0.14), rgba(11, 15, 23, 0.88) 82%);
+  }
+
+  /* Hero Switch Radial Burst & Watermark */
+  .ags-switch-burst {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.55) 0%, rgba(168, 85, 247, 0.28) 38%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .ags-switch-burst.is-bursting {
+    animation: ags-burst-anim 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes ags-burst-anim {
+    0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.3); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); }
+  }
+
+  .ags-hero-watermark {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-serif);
+    font-size: clamp(4.5rem, 13vw, 9.5rem);
+    font-weight: 600;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.06);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .ags-hero-watermark.is-entering {
+    animation: ags-watermark-in 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes ags-watermark-in {
+    0% { opacity: 0; transform: translate(-50%, -42%) scale(0.86); letter-spacing: 0.14em; }
+    50% { opacity: 1; color: rgba(56, 189, 248, 0.16); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.06); }
+  }
+
+  .ags-stage-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.05rem;
+  }
+
+  /* Carousel Frame & 3D Stack */
+  .ags-carousel-frame {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 0;
+  }
+
+  .ags-stack {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    aspect-ratio: 16 / 9;
+    perspective: 1400px;
+    transform-style: preserve-3d;
+    touch-action: pan-y;
+    user-select: none;
+    transition: transform 0.18s ease-in, opacity 0.18s ease-in;
+  }
+
+  .ags-stack.is-exiting {
+    opacity: 0;
+    transform: scale(0.86) translateZ(-120px) rotateX(10deg);
+  }
+
+  :global(.ags-stack-card) {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.44s ease, filter 0.44s ease;
+    cursor: pointer;
+    will-change: transform, opacity;
+  }
+
+  :global(.ags-stack.is-dealing .ags-stack-card) {
+    opacity: 0 !important;
+    transform: translate3d(0, 22px, -130px) scale(0.82) rotateX(-8deg) !important;
+  }
+
+  :global(.ags-stack-card[data-offset="0"]) {
+    z-index: 5;
+    opacity: 1;
+    filter: brightness(1);
+    transform: translate3d(0, 0, 0) scale(1) rotateY(0deg);
+    cursor: crosshair;
+  }
+
+  :global(.ags-stack-card[data-offset="-1"]) {
+    z-index: 3;
+    opacity: 0.86;
+    filter: brightness(0.72);
+    transform: translate3d(-34%, 0, -90px) scale(0.84) rotateY(16deg);
+  }
+
+  :global(.ags-stack-card[data-offset="1"]) {
+    z-index: 3;
+    opacity: 0.86;
+    filter: brightness(0.72);
+    transform: translate3d(34%, 0, -90px) scale(0.84) rotateY(-16deg);
+  }
+
+  :global(.ags-stack-card[data-offset="-2"]) {
+    z-index: 1;
+    opacity: 0.52;
+    filter: brightness(0.48);
+    transform: translate3d(-58%, 0, -180px) scale(0.7) rotateY(26deg);
+  }
+
+  :global(.ags-stack-card[data-offset="2"]) {
+    z-index: 1;
+    opacity: 0.52;
+    filter: brightness(0.48);
+    transform: translate3d(58%, 0, -180px) scale(0.7) rotateY(-26deg);
+  }
+
+  :global(.ags-stack-card[data-offset="-3"]),
+  :global(.ags-stack-card[data-offset="-4"]) {
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    filter: brightness(0.35);
+    transform: translate3d(-72%, 0, -240px) scale(0.58) rotateY(32deg);
+  }
+
+  :global(.ags-stack-card[data-offset="3"]),
+  :global(.ags-stack-card[data-offset="4"]) {
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    filter: brightness(0.35);
+    transform: translate3d(72%, 0, -240px) scale(0.58) rotateY(-32deg);
+  }
+
+  :global(.ags-card-tilt) {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.16s ease-out, box-shadow 0.25s ease;
+    box-shadow: 0 24px 52px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.16);
+    background: #111827;
+  }
+
+  :global(.ags-stack-card.is-front .ags-card-tilt) {
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), 0 0 0 1.5px rgba(56, 189, 248, 0.42);
+  }
+
+  :global(.ags-poster) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Holographic Foil Sheen */
+  :global(.ags-foil) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    background:
+      radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.34), rgba(56, 189, 248, 0.16) 28%, transparent 60%),
+      linear-gradient(125deg, transparent 20%, rgba(168, 85, 247, 0.14) 45%, rgba(56, 189, 248, 0.18) 55%, transparent 80%);
+    mix-blend-mode: color-dodge;
+  }
+
+  :global(.ags-stack-card.is-front:hover .ags-foil) {
+    opacity: 1;
+  }
+
+  /* Floating Parallax Badges (visible on front card) */
+  :global(.ags-badge-hero),
+  :global(.ags-badge-skin) {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+    backdrop-filter: blur(10px);
+    background: rgba(11, 15, 23, 0.74);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+    border-radius: 999px;
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.16s ease-out;
+  }
+
+  :global(.ags-stack-card.is-front .ags-badge-hero),
+  :global(.ags-stack-card.is-front .ags-badge-skin) {
+    opacity: 1;
+  }
+
+  :global(.ags-badge-hero) {
+    left: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px 6px 6px;
+    transform: translate3d(calc(var(--px, 0px) * 0.6), calc(var(--py, 0px) * 0.6), 34px);
+  }
+
+  :global(.ags-badge-hero img) {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+  }
+
+  :global(.ags-badge-name) {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  :global(.ags-badge-meta) {
+    display: block;
+    font-size: 0.72rem;
+    color: rgba(226, 232, 240, 0.78);
+  }
+
+  :global(.ags-badge-skin) {
+    right: 14px;
+    top: 14px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    transform: translate3d(calc(var(--px, 0px) * -0.4), calc(var(--py, 0px) * -0.4), 26px);
+  }
+
+  :global(.ags-skin-tag) {
+    font-weight: 700;
+    color: #38bdf8;
+  }
+
+  :global(.ags-skin-id) {
+    color: rgba(226, 232, 240, 0.85);
+    font-family: var(--font-mono, monospace);
+  }
+
+  /* Prev / Next Buttons */
+  .ags-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 8;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(11, 15, 23, 0.72);
+    backdrop-filter: blur(8px);
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  }
+
+  .ags-nav:hover {
+    background: rgba(56, 189, 248, 0.28);
+    border-color: #38bdf8;
+    transform: translateY(-50%) scale(1.06);
+  }
+
+  .ags-nav-prev { left: 8px; }
+  .ags-nav-next { right: 8px; }
+
+  .ags-hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: rgba(226, 232, 240, 0.74);
+    text-align: center;
+  }
+
+  /* Uncropped Skin Variant Pills */
+  .ags-variants-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ags-sub-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: rgba(226, 232, 240, 0.68);
+  }
+
+  .ags-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  :global(.ags-pill) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(15, 23, 42, 0.72);
+    color: rgba(241, 245, 249, 0.88);
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  }
+
+  :global(.ags-pill:hover) {
+    border-color: rgba(56, 189, 248, 0.65);
+    transform: translateY(-1px);
+  }
+
+  :global(.ags-pill.is-active) {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.22);
+    color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  }
+
+  :global(.ags-pill-lbl) {
+    font-weight: 600;
+  }
+
+  :global(.ags-pill-id) {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    color: rgba(186, 230, 253, 0.82);
+  }
+
+  /* Magnetic Hero Dock (inside stage) */
+  .ags-dock-box {
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.95rem 1.2rem 1.1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(11, 15, 23, 0.58);
+    backdrop-filter: blur(12px);
+  }
+
+  .ags-dock-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.7rem;
+  }
+
+  .ags-dock-active {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #38bdf8;
+  }
+
+  .ags-dock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+  }
+
+  .ags-dock-item {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    padding: 2px;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    background: rgba(15, 23, 42, 0.85);
+    cursor: pointer;
+    transform: scale(var(--dock-scale, 1));
+    transition: transform 0.14s ease-out, border-color 0.16s ease, box-shadow 0.16s ease;
+    transform-origin: center bottom;
+  }
+
+  .ags-dock-item img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ags-dock-item.is-active {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.3), 0 8px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .ags-dock-tip {
+    position: absolute;
+    left: 50%;
+    bottom: -22px;
+    transform: translateX(-50%);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #f8fafc;
+    background: rgba(11, 15, 23, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 1px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+    z-index: 4;
+  }
+
+  .ags-dock-item:hover .ags-dock-tip {
+    opacity: 1;
+  }
+
+  @media (max-width: 720px) {
+    .ags-stage { padding: 1.25rem 0.75rem 1.25rem; }
+    :global(.ags-stack-card[data-offset="-1"]) { transform: translate3d(-16%, 0, -80px) scale(0.88) rotateY(10deg); }
+    :global(.ags-stack-card[data-offset="1"]) { transform: translate3d(16%, 0, -80px) scale(0.88) rotateY(-10deg); }
+    :global(.ags-stack-card[data-offset="-2"]),
+    :global(.ags-stack-card[data-offset="2"]) { opacity: 0; pointer-events: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ags-stack,
+    :global(.ags-stack-card),
+    :global(.ags-card-tilt),
+    .ags-dock-item {
+      transition: none !important;
+    }
+    .ags-switch-burst.is-bursting,
+    .ags-hero-watermark.is-entering {
+      animation: none !important;
+    }
+    :global(.ags-card-tilt),
+    .ags-dock-item {
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  interface HeroItem {
+    id: string;
+    name: string;
+    skins: string[];
+  }
+
+  const wrapOffset = (idx: number, active: number, len: number) => {
+    let d = idx - active;
+    if (d > len / 2) d -= len;
+    if (d < -len / 2) d += len;
+    return d;
+  };
+
+  const initGallery = () => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    for (const root of document.querySelectorAll<HTMLElement>('[data-ags]')) {
+      if (root.hasAttribute('data-bound')) continue;
+      root.setAttribute('data-bound', '1');
+
+      const heroes: HeroItem[] = JSON.parse(root.dataset.heroes || '[]');
+      const skinPrefix = root.dataset.skinPrefix || 'Skin';
+      const defaultSkinLbl = root.dataset.defaultSkin || 'Default';
+      const heroIdLbl = root.dataset.heroIdLabel || 'Hero ID';
+      const skinIdLbl = root.dataset.skinIdLabel || 'Skin ID';
+      if (!heroes.length) continue;
+
+      let activeHeroIdx = 5; // Violet
+      let activeSkinIdx = 0;
+      let dragStartX: number | null = null;
+      let switchToken = 0;
+
+      const stage = root.querySelector<HTMLElement>('[data-ags-stage]');
+      const fsBtn = root.querySelector<HTMLButtonElement>('[data-ags-fs]');
+      const ambient = root.querySelector<HTMLImageElement>('[data-ags-ambient]');
+      const burst = root.querySelector<HTMLElement>('[data-ags-burst]');
+      const watermark = root.querySelector<HTMLElement>('[data-ags-watermark]');
+      const stack = root.querySelector<HTMLElement>('[data-ags-stack]');
+      const prevBtn = root.querySelector<HTMLButtonElement>('[data-ags-prev]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-ags-next]');
+      const pillsEl = root.querySelector<HTMLElement>('[data-ags-pills]');
+      const dock = root.querySelector<HTMLElement>('[data-ags-dock]');
+      const dockLabel = root.querySelector<HTMLElement>('[data-ags-dock-label]');
+
+      const updateAmbient = () => {
+        const hero = heroes[activeHeroIdx];
+        const skinId = hero.skins[activeSkinIdx] || hero.skins[0];
+        if (ambient) ambient.src = `/images/gallery/posters/${skinId}.jpg`;
+      };
+
+      const updateStackOffsets = () => {
+        if (!stack) return;
+        const cards = stack.querySelectorAll<HTMLElement>('[data-stack-idx]');
+        const len = cards.length;
+        cards.forEach((c) => {
+          const idx = Number(c.dataset.stackIdx || '0');
+          const offset = wrapOffset(idx, activeSkinIdx, len);
+          c.setAttribute('data-offset', String(offset));
+          c.classList.toggle('is-front', offset === 0);
+          const tilt = c.querySelector<HTMLElement>('.ags-card-tilt');
+          if (tilt && offset !== 0) {
+            tilt.style.setProperty('--rx', '0deg');
+            tilt.style.setProperty('--ry', '0deg');
+            tilt.style.setProperty('--px', '0px');
+            tilt.style.setProperty('--py', '0px');
+          }
+        });
+      };
+
+      const renderStackForHero = (hero: HeroItem) => {
+        if (!stack) return;
+        stack.innerHTML = hero.skins
+          .map((skinId, idx) => {
+            const offset = wrapOffset(idx, activeSkinIdx, hero.skins.length);
+            const tag = idx === 0 ? defaultSkinLbl : `${skinPrefix} #${idx}`;
+            return `<div class="ags-stack-card ${offset === 0 ? 'is-front' : ''}" data-stack-idx="${idx}" data-offset="${offset}">
+              <div class="ags-card-tilt">
+                <img src="/images/gallery/posters/${skinId}.jpg" alt="${hero.name} (${skinId})" class="ags-poster" />
+                <div class="ags-foil" aria-hidden="true"></div>
+                <div class="ags-badge-hero">
+                  <img src="/images/gallery/icons/${hero.id}.png" alt="${hero.name}" />
+                  <div>
+                    <span class="ags-badge-name">${hero.name}</span>
+                    <span class="ags-badge-meta">${heroIdLbl} ${hero.id}</span>
+                  </div>
+                </div>
+                <div class="ags-badge-skin">
+                  <span class="ags-skin-tag">${tag}</span>
+                  <span class="ags-skin-id">${skinIdLbl}: ${skinId}</span>
+                </div>
+              </div>
+            </div>`;
+          })
+          .join('');
+      };
+
+      const renderPills = (hero: HeroItem) => {
+        if (!pillsEl) return;
+        pillsEl.innerHTML = hero.skins
+          .map((skinId, idx) => {
+            const lbl = idx === 0 ? defaultSkinLbl : `${skinPrefix} #${idx}`;
+            const cls = idx === activeSkinIdx ? 'ags-pill is-active' : 'ags-pill';
+            return `<button type="button" class="${cls}" data-skin-idx="${idx}" data-skin-id="${skinId}" aria-selected="${idx === activeSkinIdx}">
+              <span class="ags-pill-lbl">${lbl}</span>
+              <span class="ags-pill-id">${skinId}</span>
+            </button>`;
+          })
+          .join('');
+      };
+
+      const triggerHeroEffects = (hero: HeroItem) => {
+        if (watermark) {
+          watermark.textContent = hero.name;
+          if (!reducedMotion) {
+            watermark.classList.remove('is-entering');
+            void watermark.offsetWidth;
+            watermark.classList.add('is-entering');
+          }
+        }
+        if (burst && !reducedMotion) {
+          burst.classList.remove('is-bursting');
+          void burst.offsetWidth;
+          burst.classList.add('is-bursting');
+        }
+      };
+
+      const selectHero = (hIdx: number, sIdx = 0) => {
+        const heroChanged = hIdx !== activeHeroIdx;
+        activeHeroIdx = hIdx;
+        activeSkinIdx = sIdx;
+        const hero = heroes[activeHeroIdx];
+
+        dock?.querySelectorAll<HTMLElement>('.ags-dock-item').forEach((btn, idx) => {
+          const active = idx === activeHeroIdx;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        if (dockLabel) dockLabel.textContent = `${hero.name} (${hero.id})`;
+        renderPills(hero);
+        updateAmbient();
+
+        if (!heroChanged) {
+          updateStackOffsets();
+          return;
+        }
+
+        triggerHeroEffects(hero);
+
+        if (!stack || reducedMotion) {
+          renderStackForHero(hero);
+          return;
+        }
+
+        const myToken = ++switchToken;
+        stack.classList.remove('is-dealing');
+        stack.classList.add('is-exiting');
+
+        window.setTimeout(() => {
+          if (myToken !== switchToken) return;
+          stack.classList.remove('is-exiting');
+          stack.classList.add('is-dealing');
+          renderStackForHero(hero);
+          void stack.offsetWidth;
+          requestAnimationFrame(() => {
+            if (myToken !== switchToken) return;
+            stack.classList.remove('is-dealing');
+          });
+        }, 180);
+      };
+
+      const stepSkin = (delta: number) => {
+        const len = heroes[activeHeroIdx].skins.length;
+        const nextIdx = (activeSkinIdx + delta + len) % len;
+        selectHero(activeHeroIdx, nextIdx);
+      };
+
+      const toggleFullscreen = (force?: boolean) => {
+        if (!stage || !fsBtn) return;
+        const willOpen = force !== undefined ? force : !stage.classList.contains('is-fullscreen');
+        if (willOpen === stage.classList.contains('is-fullscreen')) return;
+
+        const first = stage.getBoundingClientRect();
+        if (willOpen) {
+          root.style.minHeight = `${first.height}px`;
+        } else {
+          root.style.minHeight = '';
+        }
+
+        stage.classList.toggle('is-fullscreen', willOpen);
+        document.body.style.overflow = willOpen ? 'hidden' : '';
+        fsBtn.setAttribute('aria-pressed', String(willOpen));
+        const lbl = willOpen ? fsBtn.dataset.labelExit || '' : fsBtn.dataset.labelEnter || '';
+        fsBtn.setAttribute('aria-label', lbl);
+        fsBtn.setAttribute('title', lbl);
+
+        if (reducedMotion) return;
+
+        const last = stage.getBoundingClientRect();
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        const sx = first.width / Math.max(last.width, 1);
+        const sy = first.height / Math.max(last.height, 1);
+
+        stage.style.transition = 'none';
+        stage.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+        stage.style.borderRadius = willOpen ? '18px' : '0px';
+        void stage.offsetWidth;
+
+        requestAnimationFrame(() => {
+          stage.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+          stage.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+          stage.style.borderRadius = willOpen ? '0px' : '18px';
+        });
+
+        window.setTimeout(() => {
+          stage.style.transition = '';
+          stage.style.transform = '';
+          stage.style.borderRadius = '';
+        }, 400);
+      };
+
+      fsBtn?.addEventListener('click', () => toggleFullscreen());
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && stage?.classList.contains('is-fullscreen')) {
+          toggleFullscreen(false);
+        }
+      });
+
+      prevBtn?.addEventListener('click', () => stepSkin(-1));
+      nextBtn?.addEventListener('click', () => stepSkin(1));
+
+      if (stack) {
+        stack.addEventListener('click', (e) => {
+          const card = (e.target as HTMLElement).closest<HTMLElement>('[data-stack-idx]');
+          if (!card) return;
+          const idx = Number(card.dataset.stackIdx || '0');
+          if (idx !== activeSkinIdx) selectHero(activeHeroIdx, idx);
+        });
+
+        stack.addEventListener('pointerdown', (e) => {
+          dragStartX = e.clientX;
+        });
+
+        stack.addEventListener('pointerup', (e) => {
+          if (dragStartX === null) return;
+          const dx = e.clientX - dragStartX;
+          dragStartX = null;
+          if (Math.abs(dx) > 42) {
+            stepSkin(dx < 0 ? 1 : -1);
+          }
+        });
+
+        if (!reducedMotion) {
+          stack.addEventListener('pointermove', (e) => {
+            const frontTilt = stack.querySelector<HTMLElement>('.ags-stack-card.is-front .ags-card-tilt');
+            if (!frontTilt) return;
+            const rect = frontTilt.getBoundingClientRect();
+            if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+            const x = (e.clientX - rect.left) / rect.width;
+            const y = (e.clientY - rect.top) / rect.height;
+            frontTilt.style.setProperty('--rx', `${((0.5 - y) * 12).toFixed(2)}deg`);
+            frontTilt.style.setProperty('--ry', `${((x - 0.5) * 14).toFixed(2)}deg`);
+            frontTilt.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+            frontTilt.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+            frontTilt.style.setProperty('--px', `${((x - 0.5) * 16).toFixed(1)}px`);
+            frontTilt.style.setProperty('--py', `${((y - 0.5) * 16).toFixed(1)}px`);
+          });
+
+          stack.addEventListener('pointerleave', () => {
+            const frontTilt = stack.querySelector<HTMLElement>('.ags-stack-card.is-front .ags-card-tilt');
+            if (!frontTilt) return;
+            frontTilt.style.setProperty('--rx', '0deg');
+            frontTilt.style.setProperty('--ry', '0deg');
+            frontTilt.style.setProperty('--px', '0px');
+            frontTilt.style.setProperty('--py', '0px');
+          });
+        }
+      }
+
+      pillsEl?.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-skin-idx]');
+        if (!btn) return;
+        selectHero(activeHeroIdx, Number(btn.dataset.skinIdx || '0'));
+      });
+
+      if (dock) {
+        dock.addEventListener('click', (e) => {
+          const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-hero-id]');
+          if (!btn) return;
+          const idx = heroes.findIndex((h) => h.id === btn.dataset.heroId);
+          if (idx >= 0) selectHero(idx, 0);
+        });
+
+        if (!reducedMotion) {
+          const items = dock.querySelectorAll<HTMLElement>('.ags-dock-item');
+          dock.addEventListener('pointermove', (e) => {
+            items.forEach((item) => {
+              const r = item.getBoundingClientRect();
+              const cx = r.left + r.width / 2;
+              const dist = Math.abs(e.clientX - cx);
+              const scale = Math.max(1, 1.38 - dist / 140);
+              item.style.setProperty('--dock-scale', scale.toFixed(3));
+            });
+          });
+          dock.addEventListener('pointerleave', () => {
+            items.forEach((item) => item.style.setProperty('--dock-scale', '1'));
+          });
+        }
+      }
+    }
+  };
+
+  initGallery();
+  document.addEventListener('astro:page-load', initGallery);
+  document.addEventListener('astro:before-swap', () => {
+    document.body.style.overflow = '';
+  });
+</script>

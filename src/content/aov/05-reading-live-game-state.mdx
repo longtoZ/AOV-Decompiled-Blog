@@ -8,9 +8,11 @@ sources:
   - "memwatch/POS_STREAM.md"
   - "memwatch/README.md"
   - "JOURNEY-SUMMARY.md"
+  - "docs/ANTI-CHEAT-RESIDENT-SCAN.md"
 ---
 
 import LiveStreamFlowDiagram from '../../components/LiveStreamFlowDiagram.astro';
+import ResidentScanDiagram from '../../components/ResidentScanDiagram.astro';
 import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
 
 # Reading Live Match State Safely
@@ -28,7 +30,7 @@ Injecting hooks triggers anti-cheat bans, and rebuilding the entire battle engin
 
 ## Zero-Touch Streaming (`pos_stream` → `live_view.py`)
 
-On a rooted Android emulator, **`pos_stream`** opens `/proc/<pid>/mem` strictly read-only (`O_RDONLY` + `pread`). It never pauses, hooks, or writes a single byte to the game process.
+On a rooted Android phone or emulator, **`pos_stream`** opens `/proc/<pid>/mem` strictly read-only (`O_RDONLY` + `pread`). It never pauses, hooks, or writes a single byte to the game process.
 
 At match start, `--auto` scans once (~4–6 s, or **0.4 s** structurally via actor back-pointers) for the 10 consecutive hero `LActorRoot` objects and locks onto the frame counter—automatically recovering if the game recycles an object mid-match. Reading vitals and cooldowns adds only **~6 extra `pread` calls** per hero per frame (~4,000/s at **60 Hz**), streaming compact JSONL lines over ADB or TCP:
 
@@ -48,5 +50,22 @@ On PC, **`live_view.py`** renders those updates on the 956-triangle **Navmesh** 
   caption="Screenshot of the live minimap, HP/mana bars, sight circles, and radial cooldown rings next to the running game."
   filename="11-live-view-side-by-side.png"
 />
+
+## Staying Invisible on a Real Phone: Resident-Only Scanning
+
+As covered in the [Runtime Anti-Cheat](/aov/04-security-and-anti-cheat/02-runtime-anti-cheat-and-ram) chapter, walking entire memory regions on a real phone touches decoy **trap pages** and triggers a silent `SIGBUS` exit via `mincore()`.
+
+To stay invisible, `pos_stream.c` now **asks before touching**: before scanning any memory region, a pagemap module reads `/proc/<pid>/pagemap` (requiring root) and checks each page's **present bit**, building a list of contiguous **resident stretches** already loaded in RAM. An iterator feeds those stretches to all five bulk scans—hero discovery, single-hero rescan, match identity, automatic `objid`/roster discovery, and both passes of frame-counter discovery—while targeted per-frame reads remain unchanged because they only touch pages the game is actively using.
+
+Because Android does not swap active game memory to storage under normal conditions, live hero data and the frame counter are already resident; the skipped pages are the decoys (and any momentarily non-resident page is picked up on the next pass a second or two later). If `/proc/<pid>/pagemap` cannot be read, `pos_stream` prints a warning to `stderr` and falls back to whole-region scanning (`--full-scan` also preserves the old behavior for testing).
+
+<ResidentScanDiagram />
+
+| Verification Check | Resident-Only Filter | Unfiltered (`--full-scan`) |
+| :--- | :--- | :--- |
+| **Synthetic (`fake_actor.c` / `check_attrs.sh`)** | **~100 KB** scanned (~80× reduction); finds both fake heroes and exact stats | **~8.7 MB** scanned; finds the same heroes |
+| **Real phone (`arm64`, foreground lobby)** | Survives **> 8 minutes** of continuous scanning | Killed by the game in **~35 seconds** |
+
+Two caveats remain: `mem_watch` (the ground-truth recorder) still scans whole regions and needs the same resident-only port before recording on a real phone, and removing the page-fault signal does not guarantee immunity to other future checks (such as timing or hot-page checksums).
 
 Need a quick refresher on any term from this series? Check the plain-English **Glossary** next.

@@ -16,9 +16,10 @@ interface Props {
   currentId?: string;
   groups?: NavGroup[];
   headings?: HeadingItem[];
+  wide?: boolean;
 }
 
-const { title, lang = 'en', currentId, groups = [], headings = [] } = Astro.props;
+const { title, lang = 'en', currentId, groups = [], headings = [], wide = false } = Astro.props;
 const isArticle = groups.length > 0;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const prefix = getLocalePrefix(lang);
@@ -133,7 +134,7 @@ const switchHref = getSwitchLangHref(Astro.url.pathname, lang);
     </div>
 
     {isArticle ? (
-      <div class="doc-shell" data-doc-shell>
+      <div class:list={['doc-shell', { 'is-wide': wide }]} data-doc-shell>
         <div class="sidebar-backdrop" data-sidebar-backdrop aria-hidden="true"></div>
         <aside class="sidebar" aria-label={t.chaptersBtn}>
           {groups.map((group, idx) => (
@@ -164,26 +165,28 @@ const switchHref = getSwitchLangHref(Astro.url.pathname, lang);
           <slot />
         </main>
 
-        <aside class="toc-rail" aria-label={t.onThisPage}>
-          {headings.length > 0 && (
-            <div class="toc-rail-inner">
-              <p class="toc-rail-title">{t.onThisPage}</p>
-              <ul class="toc-rail-list">
-                {headings.map((h) => (
-                  <li>
-                    <a
-                      href={`#${h.slug}`}
-                      data-toc-link={h.slug}
-                      class:list={['toc-rail-link', { 'is-sub': h.depth === 3 }]}
-                    >
-                      {h.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </aside>
+        {!wide && (
+          <aside class="toc-rail" aria-label={t.onThisPage}>
+            {headings.length > 0 && (
+              <div class="toc-rail-inner">
+                <p class="toc-rail-title">{t.onThisPage}</p>
+                <ul class="toc-rail-list">
+                  {headings.map((h) => (
+                    <li>
+                      <a
+                        href={`#${h.slug}`}
+                        data-toc-link={h.slug}
+                        class:list={['toc-rail-link', { 'is-sub': h.depth === 3 }]}
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
+        )}
       </div>
     ) : (
       <main>

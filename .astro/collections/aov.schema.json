@@ -20,6 +20,10 @@
           "type": "string",
           "default": "draft"
         },
+        "wide": {
+          "type": "boolean",
+          "default": false
+        },
         "sources": {
           "type": "array",
           "items": {

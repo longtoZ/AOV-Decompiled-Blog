@@ -1,0 +1,156 @@
+<figure class="arch-fig" data-trap-sigbus>
+  <div class="arch-canvas">
+    <svg viewBox="0 0 820 265" class="arch-svg" role="img" aria-label="Full-region scan faulting trap pages and triggering silent SIGBUS">
+      <defs>
+        <pattern id="tps-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.6" />
+        </pattern>
+        <marker id="tps-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--ink-muted)" />
+        </marker>
+        <marker id="tps-arr-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--callout-border)" />
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="820" height="265" fill="url(#tps-dots)" />
+
+      <!-- Connecting Wires -->
+      <path id="tps-p1" d="M 214 132 L 266 132" class="tps-wire" marker-end="url(#tps-arr)" />
+      <path id="tps-p2" d="M 544 102 C 568 102, 574 82, 598 82" class="tps-wire tps-wire-warn" marker-end="url(#tps-arr-warn)" />
+      <path id="tps-p3" d="M 702 126 L 702 152" class="tps-wire tps-wire-warn" marker-end="url(#tps-arr-warn)" />
+
+      <circle r="3.6" class="tps-pulse">
+        <animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#tps-p1" /></animateMotion>
+      </circle>
+      <circle r="3.6" class="tps-pulse tps-pulse-warn">
+        <animateMotion dur="1.7s" begin="0.5s" repeatCount="indefinite"><mpath href="#tps-p2" /></animateMotion>
+      </circle>
+
+      <!-- Left Node: Full-Region Scan -->
+      <g class="tps-node" data-tps="scan" tabindex="0">
+        <rect x="24" y="80" width="190" height="104" rx="10" class="node-card" />
+        <text x="40" y="110" class="node-title">Full-Region Scan</text>
+        <text x="40" y="130" class="node-sub">pos_stream --full-scan</text>
+        <text x="40" y="148" class="node-sub">Reads every 4 KB page</text>
+        <text x="40" y="166" class="node-sub">via /proc/&lt;pid&gt;/mem</text>
+      </g>
+
+      <!-- Center Zone: Game Address Space (4 KB Pages) -->
+      <g class="tps-node" data-tps="pages" tabindex="0">
+        <rect x="268" y="34" width="276" height="196" rx="12" class="node-card" />
+        <text x="284" y="58" class="node-title">Game Address Space (4 KB Pages)</text>
+        <text x="284" y="75" class="node-sub">Touch faults untouched pages into RAM</text>
+
+        <!-- Row 1: 3 Active Pages -->
+        <rect x="284" y="92" width="76" height="54" rx="7" class="tps-tile tps-tile-ok" />
+        <text x="322" y="115" text-anchor="middle" class="tile-lbl">Active</text>
+        <text x="322" y="132" text-anchor="middle" class="tile-sub">In RAM</text>
+
+        <rect x="368" y="92" width="76" height="54" rx="7" class="tps-tile tps-tile-ok" />
+        <text x="406" y="115" text-anchor="middle" class="tile-lbl">Active</text>
+        <text x="406" y="132" text-anchor="middle" class="tile-sub">In RAM</text>
+
+        <rect x="452" y="92" width="76" height="54" rx="7" class="tps-tile tps-tile-ok" />
+        <text x="490" y="115" text-anchor="middle" class="tile-lbl">Active</text>
+        <text x="490" y="132" text-anchor="middle" class="tile-sub">In RAM</text>
+
+        <!-- Row 2: 3 Trap Pages -->
+        <rect x="284" y="156" width="76" height="54" rx="7" class="tps-tile tps-tile-trap" />
+        <text x="322" y="179" text-anchor="middle" class="tile-lbl tile-lbl-warn">Trap</text>
+        <text x="322" y="196" text-anchor="middle" class="tile-sub">Faulted!</text>
+
+        <rect x="368" y="156" width="76" height="54" rx="7" class="tps-tile tps-tile-trap" />
+        <text x="406" y="179" text-anchor="middle" class="tile-lbl tile-lbl-warn">Trap</text>
+        <text x="406" y="196" text-anchor="middle" class="tile-sub">Faulted!</text>
+
+        <rect x="452" y="156" width="76" height="54" rx="7" class="tps-tile tps-tile-trap" />
+        <text x="490" y="179" text-anchor="middle" class="tile-lbl tile-lbl-warn">Trap</text>
+        <text x="490" y="196" text-anchor="middle" class="tile-sub">Faulted!</text>
+      </g>
+
+      <!-- Right-Top Node: mincore() Self-Check -->
+      <g class="tps-node" data-tps="mincore" tabindex="0">
+        <rect x="600" y="34" width="196" height="92" rx="10" class="node-card node-warn" />
+        <text x="616" y="60" class="node-title">mincore() Self-Check</text>
+        <text x="616" y="80" class="node-sub">Are trap pages resident?</text>
+        <text x="616" y="98" class="node-sub">/proc/&lt;pid&gt;/stat faults</text>
+        <text x="616" y="114" class="tile-lbl tile-lbl-warn">&rarr; YES (Detected)</text>
+      </g>
+
+      <!-- Right-Bottom Node: Silent SIGBUS -->
+      <g class="tps-node" data-tps="sigbus" tabindex="0">
+        <rect x="600" y="154" width="196" height="76" rx="10" class="node-card node-warn" />
+        <text x="616" y="180" class="node-title">Silent SIGBUS (Sig 7)</text>
+        <text x="616" y="199" class="node-sub">~35 s in lobby &middot; 0 tombstones</text>
+        <text x="616" y="216" class="node-sub">0 dropbox &middot; 0 dmesg</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="arch-caption" data-tps-cap>
+    Hover any stage to see how a full-region scan faults decoy trap pages into RAM and triggers a silent SIGBUS exit.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
+  .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .tps-wire { fill: none; stroke: var(--ink-muted); stroke-width: 1.8; opacity: 0.6; }
+  .tps-wire-warn { stroke: var(--callout-border); stroke-dasharray: 4 3; opacity: 0.85; }
+  .tps-pulse { fill: var(--accent); }
+  .tps-pulse-warn { fill: var(--callout-border); }
+  .tps-node { cursor: pointer; transition: opacity 0.18s ease; }
+  .node-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: stroke 0.18s ease, stroke-width 0.18s ease; }
+  .node-warn { stroke: var(--callout-border); }
+  .node-title { fill: var(--ink); font-size: 12px; font-weight: 700; }
+  .node-sub { fill: var(--ink-muted); font-size: 10.2px; }
+  .tps-tile { stroke-width: 1.4; }
+  .tps-tile-ok { fill: var(--accent-soft); stroke: var(--accent); }
+  .tps-tile-trap { fill: var(--paper-elevated); stroke: var(--callout-border); stroke-dasharray: 4 2.5; }
+  .tile-lbl { fill: var(--ink); font-size: 10.5px; font-weight: 700; }
+  .tile-lbl-warn { fill: var(--callout-border); }
+  .tile-sub { fill: var(--ink-muted); font-size: 9.5px; }
+  .tps-node.is-dim { opacity: 0.25; }
+  .tps-node.is-hi .node-card { stroke: var(--accent); stroke-width: 2.3; }
+  .tps-node.is-hi .node-warn { stroke: var(--callout-border); stroke-width: 2.3; }
+  .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; min-height: 1.4em; }
+</style>
+
+<script>
+  const DEF = 'Hover any stage to see how a full-region scan faults decoy trap pages into RAM and triggers a silent SIGBUS exit.';
+  const CAPS: Record<string, string> = {
+    scan: 'Full-Region Scan: Reading every mapped 4 KB page in /proc/<pid>/mem forces the kernel to load untouched pages into RAM.',
+    pages: 'Game Address Space: Active pages are already resident, but decoy trap pages were never touched—until the scanner reads them.',
+    mincore: 'mincore() Self-Check: The game asks the kernel which pages are resident and checks minor page-fault counts in /proc/<pid>/stat.',
+    sigbus: 'Silent SIGBUS: Caught inside the app (~35 s in the lobby) to mimic a hardware fault with empty tombstones, dropbox, and dmesg.',
+  };
+
+  const init = () => {
+    for (const fig of document.querySelectorAll('[data-trap-sigbus]')) {
+      if (fig.hasAttribute('data-bound')) continue;
+      fig.setAttribute('data-bound', '1');
+      const nodes = fig.querySelectorAll('[data-tps]');
+      const cap = fig.querySelector('[data-tps-cap]');
+      const reset = () => {
+        nodes.forEach((n) => n.classList.remove('is-dim', 'is-hi'));
+        if (cap) cap.textContent = DEF;
+      };
+      nodes.forEach((n) => {
+        const id = n.getAttribute('data-tps') || '';
+        const focus = () => {
+          nodes.forEach((x) => {
+            x.classList.toggle('is-hi', x === n);
+            x.classList.toggle('is-dim', x !== n);
+          });
+          if (cap) cap.textContent = CAPS[id] || DEF;
+        };
+        n.addEventListener('mouseenter', focus);
+        n.addEventListener('click', focus);
+      });
+      fig.addEventListener('mouseleave', reset);
+    }
+  };
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

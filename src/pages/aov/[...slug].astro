@@ -23,8 +23,8 @@ const t = UI.en;
 const sectionLabel = SECTION_LABELS.en[entry.data.section] || entry.data.section;
 ---
 
-<DocLayout title={entry.data.title} lang="en" currentId={entry.id} groups={groups} headings={pageHeadings}>
-  <article class="prose">
+<DocLayout title={entry.data.title} lang="en" currentId={entry.id} groups={groups} headings={pageHeadings} wide={entry.data.wide}>
+  <article class:list={['prose', { 'prose-wide': entry.data.wide }]}>
     <div class="article-eyebrow">
       <span class="badge">{sectionLabel}</span>
       <span class="status-pill">{entry.data.status}</span>

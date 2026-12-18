@@ -7,10 +7,12 @@ status: "draft"
 sources:
   - "docs/extraction/app_integrity"
   - "memwatch/README.md"
+  - "docs/ANTI-CHEAT-RESIDENT-SCAN.md"
 ---
 
 import CrypticXorDemo from '../../../components/CrypticXorDemo.astro';
 import BattleHashDiagram from '../../../components/BattleHashDiagram.astro';
+import TrapPageSigbusDiagram from '../../../components/TrapPageSigbusDiagram.astro';
 import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 
 # Runtime Anti-Cheat: Frida Bans, Nonces & `CrypticInt32`
@@ -42,6 +44,18 @@ In Arena of Valor, that live guard is **`libanogs.so`** (alongside `anort`). It 
   caption="Screenshot of the 1-hour / 3-day emulator or tampering warning triggered by Frida injection."
   filename="10-anti-cheat-ban.png"
 />
+
+---
+
+### Trap Pages & Silent `SIGBUS` (`mincore()` Detection)
+
+Even a passive, read-only memory scanner can trip anti-cheat on a real phone. When a reader touches an untouched 4 KB page of the game's address space, the kernel faults that page into RAM—making it **resident** and incrementing the process's minor page-fault count in `/proc/<pid>/stat`.
+
+The game exploits this side effect by mapping decoy **trap pages** that it deliberately never touches, then calling `mincore()` to ask the kernel which of its own pages are resident. A full-region discovery scan touches everything—including those traps—and flips the answer from *no* to *yes*.
+
+When the check trips, the game suppresses normal crash reporting and exits quietly with **signal 7 (`SIGBUS` / Bus error)**—making it look like a hardware fault while leaving `/data/tombstones/` empty, no entry in `dumpsys dropbox`, and nothing in `dmesg`. On a real `arm64` phone, an unfiltered scan killed the game in **~35 seconds** even while sitting idle in the lobby (with no match or heroes loaded), whereas simply keeping the binary on the device caused no crash.
+
+<TrapPageSigbusDiagram />
 
 ---
 

@@ -1,0 +1,552 @@
+{
+  "PGD_13Terrain_01b_D": {
+    "textures": {
+      "_MainTex": {
+        "file": "PGD_13Terrain_04_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Props_dark_02_D": {
+    "textures": {
+      "_MainTex": {
+        "file": "PGD_13Props_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13SkyBox_01": {
+    "textures": {
+      "_MainTex": {
+        "file": "PGD_13Sky01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Terrain_04b_D": {
+    "textures": {
+      "_MainTex": {
+        "file": "PGD_13Terrain_04_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Water_01_D": {
+    "textures": {
+      "_MainTex": {
+        "file": "PGD_13Water_01_D.webp",
+        "scale": [
+          12.0,
+          12.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Props_dark_01_D": {
+    "textures": {
+      "_MainTex": {
+        "file": "PGD_13Props_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13DecalAlpha_02": {
+    "textures": {
+      "_MainTex": {
+        "file": "PGD_13Props_02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Terrain_02_D": {
+    "textures": {
+      "_Mask": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat0": {
+        "file": "PGD_13Terrain_04_D.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat1": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13PropsGround02": {
+    "textures": {
+      "_MainTex": {
+        "file": "PGD_13Props_02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "fire_h_0015alpha": {
+    "textures": {
+      "_AlphaTex": {
+        "file": "fire_h_0009_Alpha_alpha_1776cfc7fbddc4cc2ef20e4405704b5b.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_MainTex": {
+        "file": "fire_h_0009_Alpha_solid_1776cfc7fbddc4cc2ef20e4405704b5b.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Terrain_03_D": {
+    "textures": {
+      "_Mask": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat0": {
+        "file": "PGD_13Terrain_04_D.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat1": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Terrain_04_D": {
+    "textures": {
+      "_Mask": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat0": {
+        "file": "PGD_13Terrain_06_D.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat1": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13BushA_01_D_1": {
+    "textures": {
+      "_MainTex": {
+        "file": "PGD_13BushA_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Props_01_D": {
+    "textures": {
+      "_MainTex": {
+        "file": "PGD_13Props_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Terrain_01_D": {
+    "textures": {
+      "_Mask": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat0": {
+        "file": "PGD_13Terrain_02_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat1": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Terrain_05_D": {
+    "textures": {
+      "_Mask": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat0": {
+        "file": "PGD_13Terrain_04_D.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat1": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13PropsGround01": {
+    "textures": {
+      "_MaskImage": {
+        "file": "PGD_13Props_02_M.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat0": {
+        "file": "PGD_13Props_02_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat1": {
+        "file": "PGD_13Water_01_D.webp",
+        "scale": [
+          12.0,
+          12.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat2": {
+        "file": "PGD_13VFXRiver_01_D.webp",
+        "scale": [
+          10.0,
+          10.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_TwistTex": {
+        "file": "PGD_13VFXRiver_01_D.webp",
+        "scale": [
+          8.0,
+          8.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13BushA_01_D": {
+    "textures": {
+      "_AlphaTex": {
+        "file": "PGD_13BushA_01_M.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_MainTex": {
+        "file": "PGD_13BushA_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Plant01_D": {
+    "textures": {
+      "_AlphaTex": {
+        "file": "PGD_13Plant01_M.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_MainTex": {
+        "file": "PGD_13Plant01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13BaseFloor_01": {
+    "textures": {
+      "_MainTex": {
+        "file": "PGD_13BaseFloor_01_D.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "fire_h_0009": {
+    "textures": {
+      "_AlphaTex": {
+        "file": "fire_h_0009_alpha_a5b4e993a9922bac020a9f9a71743aea.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_MainTex": {
+        "file": "fire_h_0009_solid_a5b4e993a9922bac020a9f9a71743aea.webp",
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "PGD_13Terrain_06_D": {
+    "textures": {
+      "_Mask": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat0": {
+        "file": "PGD_13Terrain_04_D.webp",
+        "scale": [
+          2.0,
+          2.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "_Splat1": {
+        "file": "PGD_13Terrain_05_D.webp",
+        "scale": [
+          3.0,
+          3.0
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

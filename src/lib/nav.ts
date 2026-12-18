@@ -11,6 +11,7 @@ const SECTION_ORDER = [
   'Live Viewer',
   'Journey & Lab',
   'Reference',
+  'Showcase',
 ];
 
 export function sortEntries<T extends AovEntry>(entries: T[]): T[] {

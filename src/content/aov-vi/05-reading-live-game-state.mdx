@@ -8,9 +8,11 @@ sources:
   - "memwatch/POS_STREAM.md"
   - "memwatch/README.md"
   - "JOURNEY-SUMMARY.md"
+  - "docs/ANTI-CHEAT-RESIDENT-SCAN.md"
 ---
 
 import LiveStreamFlowDiagram from '../../components/LiveStreamFlowDiagram.astro';
+import ResidentScanDiagram from '../../components/ResidentScanDiagram.astro';
 import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
 
 # Đọc trạng thái trận đấu trực tiếp một cách an toàn
@@ -28,7 +30,7 @@ Việc tiêm hook sẽ kích hoạt lệnh cấm anti-cheat, còn việc dựng 
 
 ## Truyền phát không chạm (`pos_stream` → `live_view.py`)
 
-Trên một trình giả lập Android đã root, **`pos_stream`** mở `/proc/<pid>/mem` hoàn toàn ở chế độ chỉ đọc (`O_RDONLY` + `pread`). Nó không bao giờ tạm dừng, hook hay ghi dù chỉ một byte vào tiến trình game.
+Trên một điện thoại hoặc trình giả lập Android đã root, **`pos_stream`** mở `/proc/<pid>/mem` hoàn toàn ở chế độ chỉ đọc (`O_RDONLY` + `pread`). Nó không bao giờ tạm dừng, hook hay ghi dù chỉ một byte vào tiến trình game.
 
 Khi bắt đầu trận đấu, `--auto` quét một lần (~4–6 giây, hoặc **0.4 giây** theo cấu trúc qua các con trỏ ngược của actor) để tìm 10 đối tượng `LActorRoot` tướng nằm liên tiếp nhau và khóa vào bộ đếm frame — đồng thời tự động khôi phục nếu game tái sử dụng một đối tượng giữa trận. Việc đọc các chỉ số sinh tồn và hồi chiêu chỉ thêm **~6 lệnh gọi `pread`** cho mỗi tướng mỗi frame (~4.000/s ở **60 Hz**), truyền phát các dòng JSONL gọn nhẹ qua ADB hoặc TCP:
 
@@ -48,5 +50,22 @@ Trên PC, **`live_view.py`** vẽ các cập nhật đó lên **Navmesh** 956 ta
   caption="Ảnh chụp màn hình minimap trực tiếp, thanh HP/mana, vòng tầm nhìn và vòng hồi chiêu đặt cạnh game đang chạy."
   filename="11-live-view-side-by-side.png"
 />
+
+## Giữ ẩn danh trên điện thoại thật: Quét chỉ trang đang nằm trong RAM
+
+Như đã đề cập ở chương [Anti-Cheat khi chạy](/vi/aov/04-security-and-anti-cheat/02-runtime-anti-cheat-and-ram), việc duyệt toàn bộ các vùng nhớ trên điện thoại thật sẽ chạm vào các **trang bẫy (trap page)** mồi nhử và kích hoạt thoát game im lặng bằng `SIGBUS` thông qua `mincore()`.
+
+Để giữ ẩn danh, `pos_stream.c` giờ **hỏi trước khi chạm**: trước khi quét bất kỳ vùng nhớ nào, một module pagemap sẽ đọc `/proc/<pid>/pagemap` (yêu cầu quyền root) để kiểm tra **bit hiện diện (present bit)** của từng trang, tạo danh sách các **đoạn trang liên tiếp đang nằm trong RAM (resident)**. Một bộ lặp sẽ cấp từng đoạn đó cho cả năm lượt quét lớn — tìm tướng, quét lại từng tướng, nhận diện trận đấu, tự động tìm `objid`/danh sách tướng và cả hai lượt tìm bộ đếm frame — trong khi các lượt đọc mục tiêu theo từng frame vẫn giữ nguyên vì chúng chỉ chạm vào các trang mà game đang chủ động sử dụng.
+
+Vì Android không đẩy bộ nhớ game đang hoạt động xuống bộ nhớ lưu trữ trong điều kiện bình thường, dữ liệu tướng trực tiếp và bộ đếm frame đều đã nằm sẵn trong RAM; những trang bị bỏ qua chính là các trang bẫy (và nếu có trang nào tạm thời chưa nằm trong RAM thì nó sẽ được nhặt lại ở lượt quét kế tiếp sau một hoặc hai giây). Nếu không đọc được `/proc/<pid>/pagemap`, `pos_stream` sẽ in cảnh báo ra `stderr` và lùi về cách quét toàn vùng như cũ (`--full-scan` cũng giữ lại hành vi cũ để kiểm thử).
+
+<ResidentScanDiagram />
+
+| Kiểm chứng | Bộ lọc chỉ trang trong RAM | Không lọc (`--full-scan`) |
+| :--- | :--- | :--- |
+| **Giả lập tổng hợp (`fake_actor.c` / `check_attrs.sh`)** | Quét **~100 KB** (giảm ~80×); tìm đúng cả 2 tướng giả và toàn bộ chỉ số | Quét **~8.7 MB**; tìm ra cùng số tướng |
+| **Điện thoại thật (`arm64`, đứng ở sảnh)** | Sống sót **hơn 8 phút** quét liên tục | Bị game tự đóng sau **~35 giây** |
+
+Vẫn còn hai lưu ý: `mem_watch` (bộ ghi dữ liệu chuẩn) hiện vẫn quét toàn bộ vùng nhớ và cần được chuyển sang cơ chế chỉ đọc trang trong RAM tương tự trước khi ghi trên điện thoại thật; đồng thời việc loại bỏ tín hiệu lỗi trang không đảm bảo miễn nhiễm với các cơ chế kiểm tra khác trong tương lai (như đo thời gian hay checksum các trang nóng).
 
 Cần ôn nhanh bất kỳ thuật ngữ nào trong loạt bài này? Hãy xem **Bảng thuật ngữ** dễ hiểu ở chương tiếp theo.

@@ -76,6 +76,40 @@ const callouts = [
             <a class="masthead-cta" href={`${base}${prefix}/aov/00-overview`}>{t.ctaStart}</a>
             <a class="masthead-sec" href={`${base}${prefix}/aov/06-glossary`}>{t.ctaGlossary}</a>
           </div>
+
+          <div class="masthead-showcase" aria-label={lang === 'vi' ? 'Trưng bày tương tác' : 'Interactive Showcases'}>
+            <a class="showcase-btn showcase-btn-map" href={`${base}${prefix}/aov/11-map-evolution`}>
+              <span class="showcase-glow" aria-hidden="true"></span>
+              <span class="showcase-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 17 12 22 22 17" />
+                  <polyline points="2 12 12 17 22 12" />
+                </svg>
+              </span>
+              <span class="showcase-text">
+                <strong>{lang === 'vi' ? 'Tiến hóa Bản đồ 5v5' : '5v5 Map Evolution'}</strong>
+                <small>{lang === 'vi' ? 'Map 1.0 → 5.0 · 3D & So sánh' : 'Map 1.0 → 5.0 · 3D & Compare'}</small>
+              </span>
+              <span class="showcase-pill">{lang === 'vi' ? '3D Mới' : '3D Live'}</span>
+            </a>
+
+            <a class="showcase-btn showcase-btn-gallery" href={`${base}${prefix}/aov/10-asset-gallery`}>
+              <span class="showcase-glow" aria-hidden="true"></span>
+              <span class="showcase-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+              </span>
+              <span class="showcase-text">
+                <strong>{lang === 'vi' ? 'Thư viện Skin & Tướng' : 'Asset Gallery'}</strong>
+                <small>{lang === 'vi' ? '1.392 poster & 310 tướng' : '1,392 skins & 310 heroes'}</small>
+              </span>
+              <span class="showcase-pill">{lang === 'vi' ? 'Trưng bày' : 'Showcase'}</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -548,4 +582,113 @@ const callouts = [
 
     document.addEventListener('astro:page-load', initLandingPage);
   </script>
+
+  <style>
+    .masthead-showcase {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .showcase-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--paper-elevated);
+      border: 1.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--rule);
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .showcase-btn:hover {
+      transform: translate(-1.5px, -1.5px);
+      border-color: var(--accent);
+      box-shadow: 4px 4px 0 var(--ink);
+      text-decoration: none;
+    }
+
+    .showcase-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .showcase-glow {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, var(--accent-soft) 50%, transparent 80%);
+      transform: translateX(-100%);
+      transition: transform 0.55s ease;
+      pointer-events: none;
+    }
+
+    .showcase-btn:hover .showcase-glow {
+      transform: translateX(100%);
+    }
+
+    .showcase-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .showcase-btn-gallery .showcase-icon {
+      background: var(--callout-border);
+    }
+
+    .showcase-text {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    .showcase-text strong {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .showcase-text small {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .showcase-pill {
+      margin-left: 4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .showcase-btn-gallery .showcase-pill {
+      background: var(--callout-bg);
+      border-color: var(--callout-border);
+      color: var(--callout-border);
+    }
+  </style>
 </DocLayout>

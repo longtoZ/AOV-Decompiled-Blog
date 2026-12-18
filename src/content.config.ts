@@ -7,6 +7,7 @@ const aovSchema = z.object({
   order: z.number(),
   summary: z.string(),
   status: z.string().default('draft'),
+  wide: z.boolean().default(false),
   sources: z.array(z.string()).default([]),
 });
 

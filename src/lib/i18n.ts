@@ -10,6 +10,7 @@ export const SECTION_LABELS: Record<Lang, Record<string, string>> = {
     'Live Viewer': 'Live Viewer',
     'Journey & Lab': 'Journey & Lab',
     Reference: 'Reference',
+    Showcase: 'Showcase',
   },
   vi: {
     Introduction: 'Giới thiệu',
@@ -20,6 +21,7 @@ export const SECTION_LABELS: Record<Lang, Record<string, string>> = {
     'Live Viewer': 'Xem trực tiếp',
     'Journey & Lab': 'Hành trình & Phòng Lab',
     Reference: 'Tham khảo',
+    Showcase: 'Trưng bày',
   },
 };
 

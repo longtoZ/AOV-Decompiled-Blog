@@ -1,0 +1,956 @@
+---
+interface Props {
+  lang?: 'en' | 'vi';
+}
+
+const { lang = 'en' } = Astro.props;
+
+const MAPS = [
+  {
+    era: '1.0',
+    version: 'v1.17.2.1',
+    img: '/images/maps/aov_1.0_render.png',
+    viewerUrl: '/maps-3d/aov_1.17.2.1_5v5/index.html',
+    titleEn: 'Classic Horizon (Map 1.0)',
+    titleVi: 'Chân Trời Cổ Điển (Map 1.0)',
+    descEn: 'Original launch 5v5 arena with hand-painted stone lanes, compact jungle walls, and warm earthen tones.',
+    descVi: 'Đấu trường 5v5 nguyên bản với đường đá vẽ tay, tường rừng gọn và tông màu đất ấm cổ điển.',
+  },
+  {
+    era: '2.0',
+    version: 'v1.24.1.2',
+    img: '/images/maps/aov_2.0_render.png',
+    viewerUrl: '/maps-3d/aov_1.24.1.2_5v5/index.html',
+    titleEn: 'Refined Battlefield (Map 2.0)',
+    titleVi: 'Chiến Trường Nâng Cấp (Map 2.0)',
+    descEn: 'Cleaner prop geometry, sharper lane contrast, and early performance-oriented terrain splatting.',
+    descVi: 'Hình khối vật thể gọn hơn, độ tương phản đường đi rõ nét và đổ bóng địa hình tối ưu hiệu năng.',
+  },
+  {
+    era: '3.0',
+    version: 'v1.41.2.1',
+    img: '/images/maps/aov_3.0_render.png',
+    viewerUrl: '/maps-3d/aov_1.41.2.1_5v5/index.html',
+    titleEn: 'Athanor Reborn (Map 3.0)',
+    titleVi: 'Athanor Tái Sinh (Map 3.0)',
+    descEn: 'Major visual overhaul introducing richer river water, circular horizon skybox, and redesigned bases.',
+    descVi: 'Đại tu đồ họa lớn với dòng sông sống động hơn, bầu trời 360 độ và thiết kế nhà chính mới.',
+  },
+  {
+    era: '4.0',
+    version: 'v1.44.1.10',
+    img: '/images/maps/aov_4.0_render.png',
+    viewerUrl: '/maps-3d/aov_1.44.1.10_5v5/index.html',
+    titleEn: 'Daylight Meadow (Map 4.0)',
+    titleVi: 'Thảo Nguyên Ánh Sáng (Map 4.0)',
+    descEn: 'Brighter daylight palette, updated mid-river crest, and expanded 3D foliage across the jungle.',
+    descVi: 'Bảng màu ban ngày tươi sáng hơn, phù hiệu giữa sông mới và thảm bụi rậm 3D mở rộng trong rừng.',
+    noteEn: 'Note: Low-detail reconstruction due to limited extracted resources and custom engine shaders.',
+    noteVi: 'Lưu ý: Bản dựng chi tiết thấp do thiếu tài nguyên trích xuất và shader riêng của engine.',
+  },
+  {
+    era: '5.0',
+    version: 'v1.64.1.7',
+    img: '/images/maps/aov_5.0_render.png',
+    viewerUrl: '/maps-3d/aov_1.64.1.7_5v5/index.html',
+    titleEn: 'Next-Gen Arena (Map 5.0)',
+    titleVi: 'Đấu Trường Thế Hệ Mới (Map 5.0)',
+    descEn: 'Pre-baked high-detail terrain tiles, caustic river reflections, and modernized crystal/tower architecture.',
+    descVi: 'Địa hình bake độ chi tiết cao, mặt sông phản chiếu ánh nước và kiến trúc trụ/nhà chính hiện đại.',
+  },
+];
+
+const t = lang === 'vi'
+  ? {
+      modeTimeline: 'Dòng thời gian',
+      modeCompare: 'So sánh 2 phiên bản',
+      mode3d: 'Tương tác 3D',
+      prevAria: 'Bản đồ trước',
+      nextAria: 'Bản đồ tiếp theo',
+      enterFs: 'Toàn màn hình',
+      exitFs: 'Thu nhỏ',
+      leftLabel: 'Bên trái',
+      rightLabel: 'Bên phải',
+      dragHint: 'Kéo thanh trượt để so sánh • Dùng phím mũi tên hoặc bấm thẻ phiên bản',
+      hint3d: 'Kéo chuột trái để xoay • Chuột phải để di chuyển • Cuộn để thu phóng',
+      loading3d: 'Đang tải bản đồ 3D...',
+      eraPrefix: 'Map',
+    }
+  : {
+      modeTimeline: 'Timeline',
+      modeCompare: 'Compare Eras',
+      mode3d: 'Explore in 3D',
+      prevAria: 'Previous map',
+      nextAria: 'Next map',
+      enterFs: 'Fullscreen',
+      exitFs: 'Exit fullscreen',
+      leftLabel: 'Before',
+      rightLabel: 'After',
+      dragHint: 'Drag the divider to compare • Use arrow keys or click era pills to switch',
+      hint3d: 'Left-drag: Rotate • Right-drag: Pan • Scroll: Zoom',
+      loading3d: 'Loading 3D map...',
+      eraPrefix: 'Map',
+    };
+
+const initialMap = MAPS[0];
+const compareLeftDefault = MAPS[0];
+const compareRightDefault = MAPS[4];
+---
+
+<section
+  class="mes-root"
+  data-mes
+  data-lang={lang}
+  data-maps={JSON.stringify(MAPS)}
+>
+  <div class="mes-toolbar">
+    <div class="mes-modes" role="tablist">
+      <button type="button" class="mes-mode-btn is-active" data-mes-mode="timeline" role="tab" aria-selected="true">
+        {t.modeTimeline}
+      </button>
+      <button type="button" class="mes-mode-btn" data-mes-mode="compare" role="tab" aria-selected="false">
+        {t.modeCompare}
+      </button>
+      <button type="button" class="mes-mode-btn" data-mes-mode="3d" role="tab" aria-selected="false">
+        {t.mode3d}
+      </button>
+    </div>
+
+    <div class="mes-compare-controls" data-mes-compare-controls hidden>
+      <label class="mes-select-wrap">
+        <span>{t.leftLabel}</span>
+        <select data-mes-left>
+          {MAPS.map((m, i) => (
+            <option value={i} selected={i === 0}>{`${t.eraPrefix} ${m.era} (${m.version})`}</option>
+          ))}
+        </select>
+      </label>
+      <span class="mes-vs">vs</span>
+      <label class="mes-select-wrap">
+        <span>{t.rightLabel}</span>
+        <select data-mes-right>
+          {MAPS.map((m, i) => (
+            <option value={i} selected={i === 4}>{`${t.eraPrefix} ${m.era} (${m.version})`}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+
+    <button
+      type="button"
+      class="mes-fs-btn"
+      data-mes-fs
+      data-label-enter={t.enterFs}
+      data-label-exit={t.exitFs}
+      aria-label={t.enterFs}
+      title={t.enterFs}
+      aria-pressed="false"
+    >
+      <svg class="mes-fs-expand" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.5 7.5V3.5H7.5M12.5 3.5H16.5V7.5M16.5 12.5V16.5H12.5M7.5 16.5H3.5V12.5" />
+      </svg>
+      <svg class="mes-fs-compress" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7.5 3.5V7.5H3.5M16.5 7.5H12.5V3.5M12.5 16.5V12.5H16.5M3.5 12.5H7.5V16.5" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Timeline Stage -->
+  <div class="mes-stage" data-mes-timeline>
+    <div class="mes-ambient" aria-hidden="true">
+      <img src={initialMap.img} alt="" class="mes-ambient-img" data-mes-ambient />
+      <div class="mes-ambient-vignette"></div>
+    </div>
+
+    <div class="mes-viewport">
+      <button type="button" class="mes-nav mes-nav-prev" data-mes-prev aria-label={t.prevAria}>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12.5 4.5 L7 10 L12.5 15.5" />
+        </svg>
+      </button>
+
+      <div class="mes-frame">
+        <img
+          src={initialMap.img}
+          alt=""
+          class="mes-main-img mes-under-img"
+          data-mes-under
+          aria-hidden="true"
+        />
+        <img
+          src={initialMap.img}
+          alt={lang === 'vi' ? initialMap.titleVi : initialMap.titleEn}
+          class="mes-main-img mes-over-img"
+          data-mes-img
+        />
+        <div class="mes-badge" data-mes-badge>{`${t.eraPrefix} ${initialMap.era} · ${initialMap.version}`}</div>
+      </div>
+
+      <button type="button" class="mes-nav mes-nav-next" data-mes-next aria-label={t.nextAria}>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7.5 4.5 L13 10 L7.5 15.5" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mes-caption" data-mes-caption>
+      <h3 class="mes-title" data-mes-title>{lang === 'vi' ? initialMap.titleVi : initialMap.titleEn}</h3>
+      <p class="mes-desc" data-mes-desc>{lang === 'vi' ? initialMap.descVi : initialMap.descEn}</p>
+      <p class="mes-note" data-mes-note hidden></p>
+    </div>
+
+    <div class="mes-pills" role="tablist" data-mes-pills>
+      {MAPS.map((m, idx) => (
+        <button
+          type="button"
+          class={`mes-pill ${idx === 0 ? 'is-active' : ''}`}
+          data-mes-idx={idx}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+        >
+          <span class="mes-pill-era">{`${t.eraPrefix} ${m.era}`}</span>
+          <span class="mes-pill-ver">{m.version}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 3D Interactive Stage -->
+  <div class="mes-stage mes-3d-stage" data-mes-3d hidden>
+    <div class="mes-3d-box">
+      <div class="mes-3d-loader" data-mes-3d-loader>
+        <div class="mes-spinner" aria-hidden="true"></div>
+        <span class="mes-3d-loader-text">{t.loading3d}</span>
+      </div>
+      <iframe
+        class="mes-3d-iframe"
+        data-mes-iframe
+        title="AoV 3D Map Viewer"
+        loading="lazy"
+        allow="fullscreen"
+      ></iframe>
+    </div>
+    <p class="mes-hint">{t.hint3d}</p>
+    <div class="mes-pills mes-pills-3d" role="tablist">
+      {MAPS.map((m, idx) => (
+        <button
+          type="button"
+          class={`mes-pill ${idx === 0 ? 'is-active' : ''}`}
+          data-mes-idx={idx}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+        >
+          <span class="mes-pill-era">{`${t.eraPrefix} ${m.era}`}</span>
+          <span class="mes-pill-ver">{m.version}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Compare Stage -->
+  <div class="mes-stage mes-compare-stage" data-mes-compare hidden>
+    <div class="mes-compare-box" data-mes-compare-box style="--split: 50%;">
+      <img
+        src={compareRightDefault.img}
+        alt={compareRightDefault.version}
+        class="mes-cmp-img mes-cmp-right"
+        data-mes-cmp-right-img
+        draggable="false"
+      />
+      <div class="mes-cmp-left-wrap" data-mes-cmp-left-wrap>
+        <img
+          src={compareLeftDefault.img}
+          alt={compareLeftDefault.version}
+          class="mes-cmp-img mes-cmp-left"
+          data-mes-cmp-left-img
+          draggable="false"
+        />
+      </div>
+      <div class="mes-cmp-label mes-cmp-label-left" data-mes-cmp-left-label>
+        {`${t.eraPrefix} ${compareLeftDefault.era} (${compareLeftDefault.version})`}
+      </div>
+      <div class="mes-cmp-label mes-cmp-label-right" data-mes-cmp-right-label>
+        {`${t.eraPrefix} ${compareRightDefault.era} (${compareRightDefault.version})`}
+      </div>
+      <div class="mes-cmp-handle" data-mes-handle>
+        <div class="mes-cmp-line"></div>
+        <div class="mes-cmp-knob">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 6 L3 10 L7 14 M13 6 L17 10 L13 14" />
+          </svg>
+        </div>
+      </div>
+    </div>
+    <p class="mes-hint">{t.dragHint}</p>
+  </div>
+</section>
+
+<style>
+  .mes-root {
+    margin: 1.5rem 0 2.5rem;
+    border-radius: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: #0b111b;
+    overflow: hidden;
+    color: #e2e8f0;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+
+  .mes-root.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    margin: 0;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .mes-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(15, 23, 38, 0.92);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  .mes-modes {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 10px;
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+  }
+
+  .mes-mode-btn {
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .mes-mode-btn.is-active {
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  .mes-compare-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .mes-compare-controls[hidden],
+  .mes-stage[hidden] {
+    display: none;
+  }
+
+  .mes-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: #94a3b8;
+  }
+
+  .mes-select-wrap select {
+    background: #131c2e;
+    color: #f1f5f9;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .mes-vs {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  .mes-fs-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(30, 41, 59, 0.7);
+    color: #cbd5e1;
+    cursor: pointer;
+  }
+
+  .mes-fs-btn:hover {
+    background: rgba(51, 65, 85, 0.85);
+    color: #fff;
+  }
+
+  .mes-fs-compress { display: none; }
+  .mes-root.is-fullscreen .mes-fs-expand { display: none; }
+  .mes-root.is-fullscreen .mes-fs-compress { display: block; }
+
+  .mes-stage {
+    position: relative;
+    padding: 20px 18px 22px;
+    overflow: hidden;
+  }
+
+  .mes-ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .mes-ambient-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(42px) saturate(1.3);
+    opacity: 0.24;
+    transform: scale(1.12);
+    transition: opacity 0.3s ease;
+  }
+
+  .mes-ambient-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(11, 17, 27, 0.2), rgba(11, 17, 27, 0.92));
+  }
+
+  .mes-viewport {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mes-nav {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(15, 23, 38, 0.82);
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .mes-nav:hover {
+    background: #2563eb;
+    transform: scale(1.06);
+  }
+
+  .mes-frame {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #070b12;
+    aspect-ratio: 16 / 9;
+    max-height: 62vh;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .mes-main-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .mes-over-img {
+    transition: opacity 750ms cubic-bezier(0.22, 1, 0.36, 1), transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .mes-caption.is-updating {
+    animation: mesCaptionIn 550ms ease-out forwards;
+  }
+
+  @keyframes mesCaptionIn {
+    0% { opacity: 0.45; transform: translateY(4px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .mes-note {
+    display: inline-block;
+    margin: 8px auto 0;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+  }
+
+  .mes-note[hidden] {
+    display: none;
+  }
+
+  .mes-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: rgba(9, 14, 24, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #f8fafc;
+    backdrop-filter: blur(6px);
+  }
+
+  .mes-caption {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    margin: 16px auto 14px;
+    max-width: 680px;
+  }
+
+  .mes-title {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .mes-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+
+  .mes-pills {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .mes-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 7px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(15, 23, 38, 0.78);
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+  }
+
+  .mes-pill:hover {
+    border-color: rgba(96, 165, 250, 0.6);
+    transform: translateY(-1px);
+  }
+
+  .mes-pill.is-active {
+    background: rgba(37, 99, 235, 0.22);
+    border-color: #3b82f6;
+    color: #ffffff;
+  }
+
+  .mes-pill-era {
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .mes-pill-ver {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .mes-pill.is-active .mes-pill-ver {
+    color: #bfdbfe;
+  }
+
+  /* Compare slider */
+  .mes-compare-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 68vh;
+    margin: 0 auto;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #070b12;
+    user-select: none;
+    touch-action: none;
+    cursor: ew-resize;
+  }
+
+  .mes-cmp-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .mes-cmp-left-wrap {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
+  }
+
+  .mes-cmp-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split, 50%);
+    transform: translateX(-50%);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mes-cmp-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+  }
+
+  .mes-cmp-knob {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: #2563eb;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  }
+
+  .mes-cmp-label {
+    position: absolute;
+    top: 12px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    background: rgba(9, 14, 24, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #f8fafc;
+    pointer-events: none;
+  }
+
+  .mes-cmp-label-left { left: 12px; }
+  .mes-cmp-label-right { right: 12px; }
+
+  .mes-3d-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 68vh;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #070b12;
+  }
+
+  .mes-3d-iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .mes-3d-loader {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: rgba(7, 11, 18, 0.88);
+    backdrop-filter: blur(6px);
+    color: #e2e8f0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: opacity 320ms ease, visibility 320ms ease;
+  }
+
+  .mes-3d-loader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .mes-spinner {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 3px solid rgba(148, 163, 184, 0.25);
+    border-top-color: #3b82f6;
+    animation: mesSpin 0.85s linear infinite;
+  }
+
+  @keyframes mesSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  .mes-pills-3d {
+    margin-top: 14px;
+  }
+
+  .mes-hint {
+    margin: 12px 0 0;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #94a3b8;
+  }
+
+  @media (max-width: 640px) {
+    .mes-nav {
+      width: 32px;
+      height: 32px;
+    }
+    .mes-stage {
+      padding: 12px 10px 16px;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-mes]').forEach((root) => {
+    const maps = JSON.parse(root.getAttribute('data-maps') || '[]');
+    const lang = root.getAttribute('data-lang') || 'en';
+    const eraPrefix = 'Map';
+
+    const timelineStage = root.querySelector('[data-mes-timeline]');
+    const compareStage = root.querySelector('[data-mes-compare]');
+    const stage3d = root.querySelector('[data-mes-3d]');
+    const iframeEl = root.querySelector('[data-mes-iframe]');
+    const loader3d = root.querySelector('[data-mes-3d-loader]');
+    const compareControls = root.querySelector('[data-mes-compare-controls]');
+    const modeBtns = root.querySelectorAll('[data-mes-mode]');
+
+    const imgEl = root.querySelector('[data-mes-img]');
+    const underEl = root.querySelector('[data-mes-under]');
+    const ambientEl = root.querySelector('[data-mes-ambient]');
+    const badgeEl = root.querySelector('[data-mes-badge]');
+    const captionEl = root.querySelector('[data-mes-caption]');
+    const titleEl = root.querySelector('[data-mes-title]');
+    const descEl = root.querySelector('[data-mes-desc]');
+    const noteEl = root.querySelector('[data-mes-note]');
+    const pills = root.querySelectorAll('[data-mes-idx]');
+
+    maps.forEach((m) => {
+      const pre = new Image();
+      pre.src = m.img;
+    });
+
+    let fallbackTimer = null;
+    function show3dLoader() {
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      loader3d?.classList.remove('is-hidden');
+    }
+    function hide3dLoader() {
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      loader3d?.classList.add('is-hidden');
+    }
+
+    iframeEl?.addEventListener('load', () => {
+      if (iframeEl.src && !iframeEl.src.endsWith('about:blank')) {
+        fallbackTimer = setTimeout(hide3dLoader, 1200);
+      }
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'aov-3d-ready') {
+        hide3dLoader();
+      }
+    });
+
+    let activeIdx = 0;
+
+    function setMap(idx) {
+      const nextIdx = (idx + maps.length) % maps.length;
+      if (nextIdx === activeIdx) return;
+      const prevMap = maps[activeIdx];
+      activeIdx = nextIdx;
+      const m = maps[activeIdx];
+      if (!m) return;
+
+      if (underEl && prevMap) {
+        underEl.src = prevMap.img;
+      }
+
+      imgEl.style.transition = 'none';
+      imgEl.style.opacity = '0';
+      imgEl.style.transform = 'scale(1.02)';
+      imgEl.src = m.img;
+      imgEl.alt = lang === 'vi' ? m.titleVi : m.titleEn;
+      void imgEl.offsetWidth;
+      imgEl.style.transition = '';
+      imgEl.style.opacity = '1';
+      imgEl.style.transform = 'scale(1)';
+
+      captionEl?.classList.remove('is-updating');
+      void captionEl?.offsetWidth;
+      captionEl?.classList.add('is-updating');
+
+      ambientEl.src = m.img;
+      badgeEl.textContent = `${eraPrefix} ${m.era} · ${m.version}`;
+      titleEl.textContent = lang === 'vi' ? m.titleVi : m.titleEn;
+      descEl.textContent = lang === 'vi' ? m.descVi : m.descEn;
+
+      const noteText = lang === 'vi' ? m.noteVi : m.noteEn;
+      if (noteEl) {
+        if (noteText) {
+          noteEl.textContent = noteText;
+          noteEl.removeAttribute('hidden');
+        } else {
+          noteEl.textContent = '';
+          noteEl.setAttribute('hidden', '');
+        }
+      }
+
+      pills.forEach((p) => {
+        const on = Number(p.getAttribute('data-mes-idx')) === activeIdx;
+        p.classList.toggle('is-active', on);
+        p.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+
+      if (stage3d && !stage3d.hasAttribute('hidden') && iframeEl) {
+        show3dLoader();
+        iframeEl.src = m.viewerUrl;
+      }
+    }
+
+    root.querySelector('[data-mes-prev]')?.addEventListener('click', () => setMap(activeIdx - 1));
+    root.querySelector('[data-mes-next]')?.addEventListener('click', () => setMap(activeIdx + 1));
+    pills.forEach((p) => {
+      p.addEventListener('click', () => setMap(Number(p.getAttribute('data-mes-idx'))));
+    });
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-mes-mode');
+        const isCompare = mode === 'compare';
+        const is3d = mode === '3d';
+        modeBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        timelineStage.toggleAttribute('hidden', isCompare || is3d);
+        compareStage.toggleAttribute('hidden', !isCompare);
+        stage3d?.toggleAttribute('hidden', !is3d);
+        compareControls.toggleAttribute('hidden', !isCompare);
+        if (iframeEl) {
+          if (is3d) {
+            show3dLoader();
+            iframeEl.src = maps[activeIdx].viewerUrl;
+          } else {
+            hide3dLoader();
+            iframeEl.src = 'about:blank';
+          }
+        }
+      });
+    });
+
+    const fsBtn = root.querySelector('[data-mes-fs]');
+    fsBtn?.addEventListener('click', () => {
+      const fs = root.classList.toggle('is-fullscreen');
+      fsBtn.setAttribute('aria-pressed', fs ? 'true' : 'false');
+      const lbl = fs ? fsBtn.getAttribute('data-label-exit') : fsBtn.getAttribute('data-label-enter');
+      if (lbl) {
+        fsBtn.setAttribute('aria-label', lbl);
+        fsBtn.setAttribute('title', lbl);
+      }
+    });
+
+    const leftSelect = root.querySelector('[data-mes-left]');
+    const rightSelect = root.querySelector('[data-mes-right]');
+    const cmpLeftImg = root.querySelector('[data-mes-cmp-left-img]');
+    const cmpRightImg = root.querySelector('[data-mes-cmp-right-img]');
+    const cmpLeftLabel = root.querySelector('[data-mes-cmp-left-label]');
+    const cmpRightLabel = root.querySelector('[data-mes-cmp-right-label]');
+
+    function updateCompare() {
+      const l = maps[Number(leftSelect.value)];
+      const r = maps[Number(rightSelect.value)];
+      if (l) {
+        cmpLeftImg.src = l.img;
+        cmpLeftLabel.textContent = `${eraPrefix} ${l.era} (${l.version})`;
+      }
+      if (r) {
+        cmpRightImg.src = r.img;
+        cmpRightLabel.textContent = `${eraPrefix} ${r.era} (${r.version})`;
+      }
+    }
+    leftSelect?.addEventListener('change', updateCompare);
+    rightSelect?.addEventListener('change', updateCompare);
+
+    const cmpBox = root.querySelector('[data-mes-compare-box]');
+    let dragging = false;
+    function setSplitFromClientX(clientX) {
+      const rect = cmpBox.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      cmpBox.style.setProperty('--split', `${pct.toFixed(2)}%`);
+    }
+    cmpBox?.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      cmpBox.setPointerCapture(e.pointerId);
+      setSplitFromClientX(e.clientX);
+    });
+    cmpBox?.addEventListener('pointermove', (e) => {
+      if (dragging) setSplitFromClientX(e.clientX);
+    });
+    cmpBox?.addEventListener('pointerup', () => { dragging = false; });
+    cmpBox?.addEventListener('pointercancel', () => { dragging = false; });
+
+    document.addEventListener('keydown', (e) => {
+      if (!timelineStage.hasAttribute('hidden')) {
+        if (e.key === 'ArrowLeft') setMap(activeIdx - 1);
+        else if (e.key === 'ArrowRight') setMap(activeIdx + 1);
+      }
+      if (e.key === 'Escape' && root.classList.contains('is-fullscreen')) {
+        fsBtn?.click();
+      }
+    });
+  });
+</script>
