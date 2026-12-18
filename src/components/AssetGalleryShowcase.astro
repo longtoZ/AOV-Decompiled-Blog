@@ -741,6 +741,8 @@ const wrapOffset = (idx: number, active: number, len: number) => {
 
   @media (max-width: 720px) {
     .ags-stage { padding: 1.25rem 0.75rem 1.25rem; }
+    .ags-stage.is-fullscreen .ags-stack { max-width: 100%; }
+    .ags-dock-item { width: 42px; height: 42px; }
     :global(.ags-stack-card[data-offset="-1"]) { transform: translate3d(-16%, 0, -80px) scale(0.88) rotateY(10deg); }
     :global(.ags-stack-card[data-offset="1"]) { transform: translate3d(16%, 0, -80px) scale(0.88) rotateY(-10deg); }
     :global(.ags-stack-card[data-offset="-2"]),
