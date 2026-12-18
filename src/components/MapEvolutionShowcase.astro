@@ -289,11 +289,11 @@ const compareRightDefault = MAPS[4];
   .mes-root {
     margin: 1.5rem 0 2.5rem;
     border-radius: 16px;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    background: #0b111b;
+    border: 1px solid var(--rule);
+    background: var(--paper-elevated);
     overflow: hidden;
-    color: #e2e8f0;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    color: var(--ink);
+    box-shadow: 0 18px 44px rgba(31, 29, 26, 0.10);
   }
 
   .mes-root.is-fullscreen {
@@ -314,22 +314,22 @@ const compareRightDefault = MAPS[4];
     justify-content: space-between;
     gap: 12px;
     padding: 12px 16px;
-    background: rgba(15, 23, 38, 0.92);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    background: var(--paper-sunk);
+    border-bottom: 1px solid var(--rule);
   }
 
   .mes-modes {
     display: inline-flex;
     padding: 3px;
     border-radius: 10px;
-    background: rgba(30, 41, 59, 0.7);
-    border: 1px solid rgba(148, 163, 184, 0.15);
+    background: var(--paper);
+    border: 1px solid var(--rule);
   }
 
   .mes-mode-btn {
     border: 0;
     background: transparent;
-    color: #94a3b8;
+    color: var(--ink-muted);
     font-size: 0.85rem;
     font-weight: 600;
     padding: 6px 14px;
@@ -339,8 +339,8 @@ const compareRightDefault = MAPS[4];
   }
 
   .mes-mode-btn.is-active {
-    background: #2563eb;
-    color: #ffffff;
+    background: var(--accent);
+    color: var(--paper);
   }
 
   .mes-compare-controls {
@@ -360,13 +360,13 @@ const compareRightDefault = MAPS[4];
     align-items: center;
     gap: 6px;
     font-size: 0.8rem;
-    color: #94a3b8;
+    color: var(--ink-muted);
   }
 
   .mes-select-wrap select {
-    background: #131c2e;
-    color: #f1f5f9;
-    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--rule);
     border-radius: 8px;
     padding: 5px 10px;
     font-size: 0.82rem;
@@ -377,7 +377,7 @@ const compareRightDefault = MAPS[4];
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
-    color: #64748b;
+    color: var(--ink-muted);
   }
 
   .mes-fs-btn {
@@ -388,15 +388,16 @@ const compareRightDefault = MAPS[4];
     width: 34px;
     height: 34px;
     border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: rgba(30, 41, 59, 0.7);
-    color: #cbd5e1;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
     cursor: pointer;
   }
 
   .mes-fs-btn:hover {
-    background: rgba(51, 65, 85, 0.85);
-    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--paper);
   }
 
   .mes-fs-compress { display: none; }
@@ -429,7 +430,7 @@ const compareRightDefault = MAPS[4];
   .mes-ambient-vignette {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 45%, rgba(11, 17, 27, 0.2), rgba(11, 17, 27, 0.92));
+    background: radial-gradient(circle at 50% 45%, transparent, var(--paper) 95%);
   }
 
   .mes-viewport {
@@ -445,9 +446,9 @@ const compareRightDefault = MAPS[4];
     width: 40px;
     height: 40px;
     border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    background: rgba(15, 23, 38, 0.82);
-    color: #f8fafc;
+    border: 1px solid var(--rule);
+    background: var(--paper-elevated);
+    color: var(--ink);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -456,7 +457,9 @@ const compareRightDefault = MAPS[4];
   }
 
   .mes-nav:hover {
-    background: #2563eb;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--paper);
     transform: scale(1.06);
   }
 
@@ -464,8 +467,8 @@ const compareRightDefault = MAPS[4];
     position: relative;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: #070b12;
+    border: 1px solid var(--rule);
+    background: var(--paper-sunk);
     aspect-ratio: 16 / 9;
     max-height: 62vh;
     margin: 0 auto;
@@ -501,9 +504,9 @@ const compareRightDefault = MAPS[4];
     padding: 4px 10px;
     border-radius: 8px;
     font-size: 0.78rem;
-    color: #fcd34d;
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.32);
+    color: var(--ink);
+    background: var(--callout-bg);
+    border: 1px solid var(--callout-border);
   }
 
   .mes-note[hidden] {
@@ -519,9 +522,9 @@ const compareRightDefault = MAPS[4];
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.02em;
-    background: rgba(9, 14, 24, 0.82);
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    color: #f8fafc;
+    background: var(--paper-header);
+    border: 1px solid var(--rule);
+    color: var(--ink);
     backdrop-filter: blur(6px);
   }
 
@@ -537,13 +540,13 @@ const compareRightDefault = MAPS[4];
     margin: 0 0 4px;
     font-size: 1.15rem;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--ink);
   }
 
   .mes-desc {
     margin: 0;
     font-size: 0.92rem;
-    color: #cbd5e1;
+    color: var(--ink-muted);
     line-height: 1.5;
   }
 
@@ -562,22 +565,22 @@ const compareRightDefault = MAPS[4];
     align-items: center;
     padding: 7px 14px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    background: rgba(15, 23, 38, 0.78);
-    color: #cbd5e1;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink-muted);
     cursor: pointer;
     transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
   }
 
   .mes-pill:hover {
-    border-color: rgba(96, 165, 250, 0.6);
+    border-color: var(--accent);
     transform: translateY(-1px);
   }
 
   .mes-pill.is-active {
-    background: rgba(37, 99, 235, 0.22);
-    border-color: #3b82f6;
-    color: #ffffff;
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .mes-pill-era {
@@ -587,12 +590,12 @@ const compareRightDefault = MAPS[4];
 
   .mes-pill-ver {
     font-size: 0.72rem;
-    color: #94a3b8;
+    color: var(--ink-muted);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   .mes-pill.is-active .mes-pill-ver {
-    color: #bfdbfe;
+    color: var(--accent);
   }
 
   /* Compare slider */
@@ -604,8 +607,8 @@ const compareRightDefault = MAPS[4];
     margin: 0 auto;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: #070b12;
+    border: 1px solid var(--rule);
+    background: var(--paper-sunk);
     user-select: none;
     touch-action: none;
     cursor: ew-resize;
@@ -652,9 +655,9 @@ const compareRightDefault = MAPS[4];
     width: 36px;
     height: 36px;
     border-radius: 999px;
-    background: #2563eb;
-    border: 2px solid #ffffff;
-    color: #ffffff;
+    background: var(--accent);
+    border: 2px solid var(--paper-elevated);
+    color: var(--paper);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -668,9 +671,9 @@ const compareRightDefault = MAPS[4];
     border-radius: 8px;
     font-size: 0.76rem;
     font-weight: 700;
-    background: rgba(9, 14, 24, 0.82);
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    color: #f8fafc;
+    background: var(--paper-header);
+    border: 1px solid var(--rule);
+    color: var(--ink);
     pointer-events: none;
   }
 
@@ -684,8 +687,8 @@ const compareRightDefault = MAPS[4];
     max-height: 68vh;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: #070b12;
+    border: 1px solid var(--rule);
+    background: var(--paper-sunk);
   }
 
   .mes-3d-iframe {
@@ -704,9 +707,9 @@ const compareRightDefault = MAPS[4];
     align-items: center;
     justify-content: center;
     gap: 12px;
-    background: rgba(7, 11, 18, 0.88);
+    background: var(--paper-header);
     backdrop-filter: blur(6px);
-    color: #e2e8f0;
+    color: var(--ink);
     font-size: 0.9rem;
     font-weight: 600;
     transition: opacity 320ms ease, visibility 320ms ease;
@@ -722,8 +725,8 @@ const compareRightDefault = MAPS[4];
     width: 38px;
     height: 38px;
     border-radius: 999px;
-    border: 3px solid rgba(148, 163, 184, 0.25);
-    border-top-color: #3b82f6;
+    border: 3px solid var(--rule);
+    border-top-color: var(--accent);
     animation: mesSpin 0.85s linear infinite;
   }
 
@@ -739,7 +742,7 @@ const compareRightDefault = MAPS[4];
     margin: 12px 0 0;
     text-align: center;
     font-size: 0.8rem;
-    color: #94a3b8;
+    color: var(--ink-muted);
   }
 
   @media (max-width: 640px) {
@@ -754,8 +757,22 @@ const compareRightDefault = MAPS[4];
 </style>
 
 <script>
-  document.querySelectorAll('[data-mes]').forEach((root) => {
-    const maps = JSON.parse(root.getAttribute('data-maps') || '[]');
+  let mapEvolutionCleanups = [];
+
+  const initMapEvolution = () => {
+    document.querySelectorAll('[data-mes]').forEach((root) => {
+      if (root.hasAttribute('data-bound')) return;
+      root.setAttribute('data-bound', '1');
+      const controller = new AbortController();
+      const { signal } = controller;
+      let fallbackTimer = null;
+      mapEvolutionCleanups.push(() => {
+        controller.abort();
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        root.removeAttribute('data-bound');
+      });
+
+      const maps = JSON.parse(root.getAttribute('data-maps') || '[]');
     const lang = root.getAttribute('data-lang') || 'en';
     const eraPrefix = 'Map';
 
@@ -782,7 +799,6 @@ const compareRightDefault = MAPS[4];
       pre.src = m.img;
     });
 
-    let fallbackTimer = null;
     function show3dLoader() {
       if (fallbackTimer) clearTimeout(fallbackTimer);
       loader3d?.classList.remove('is-hidden');
@@ -796,13 +812,13 @@ const compareRightDefault = MAPS[4];
       if (iframeEl.src && !iframeEl.src.endsWith('about:blank')) {
         fallbackTimer = setTimeout(hide3dLoader, 1200);
       }
-    });
+    }, { signal });
 
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'aov-3d-ready') {
         hide3dLoader();
       }
-    });
+    }, { signal });
 
     let activeIdx = 0;
 
@@ -860,10 +876,10 @@ const compareRightDefault = MAPS[4];
       }
     }
 
-    root.querySelector('[data-mes-prev]')?.addEventListener('click', () => setMap(activeIdx - 1));
-    root.querySelector('[data-mes-next]')?.addEventListener('click', () => setMap(activeIdx + 1));
+    root.querySelector('[data-mes-prev]')?.addEventListener('click', () => setMap(activeIdx - 1), { signal });
+    root.querySelector('[data-mes-next]')?.addEventListener('click', () => setMap(activeIdx + 1), { signal });
     pills.forEach((p) => {
-      p.addEventListener('click', () => setMap(Number(p.getAttribute('data-mes-idx'))));
+      p.addEventListener('click', () => setMap(Number(p.getAttribute('data-mes-idx'))), { signal });
     });
 
     modeBtns.forEach((btn) => {
@@ -889,7 +905,7 @@ const compareRightDefault = MAPS[4];
             iframeEl.src = 'about:blank';
           }
         }
-      });
+      }, { signal });
     });
 
     const fsBtn = root.querySelector('[data-mes-fs]');
@@ -901,7 +917,7 @@ const compareRightDefault = MAPS[4];
         fsBtn.setAttribute('aria-label', lbl);
         fsBtn.setAttribute('title', lbl);
       }
-    });
+    }, { signal });
 
     const leftSelect = root.querySelector('[data-mes-left]');
     const rightSelect = root.querySelector('[data-mes-right]');
@@ -922,8 +938,8 @@ const compareRightDefault = MAPS[4];
         cmpRightLabel.textContent = `${eraPrefix} ${r.era} (${r.version})`;
       }
     }
-    leftSelect?.addEventListener('change', updateCompare);
-    rightSelect?.addEventListener('change', updateCompare);
+    leftSelect?.addEventListener('change', updateCompare, { signal });
+    rightSelect?.addEventListener('change', updateCompare, { signal });
 
     const cmpBox = root.querySelector('[data-mes-compare-box]');
     let dragging = false;
@@ -936,12 +952,12 @@ const compareRightDefault = MAPS[4];
       dragging = true;
       cmpBox.setPointerCapture(e.pointerId);
       setSplitFromClientX(e.clientX);
-    });
+    }, { signal });
     cmpBox?.addEventListener('pointermove', (e) => {
       if (dragging) setSplitFromClientX(e.clientX);
-    });
-    cmpBox?.addEventListener('pointerup', () => { dragging = false; });
-    cmpBox?.addEventListener('pointercancel', () => { dragging = false; });
+    }, { signal });
+    cmpBox?.addEventListener('pointerup', () => { dragging = false; }, { signal });
+    cmpBox?.addEventListener('pointercancel', () => { dragging = false; }, { signal });
 
     document.addEventListener('keydown', (e) => {
       if (!timelineStage.hasAttribute('hidden')) {
@@ -951,6 +967,15 @@ const compareRightDefault = MAPS[4];
       if (e.key === 'Escape' && root.classList.contains('is-fullscreen')) {
         fsBtn?.click();
       }
-    });
+    }, { signal });
   });
+  };
+
+  document.addEventListener('astro:before-swap', () => {
+    mapEvolutionCleanups.forEach((fn) => fn());
+    mapEvolutionCleanups = [];
+  });
+
+  initMapEvolution();
+  document.addEventListener('astro:page-load', initMapEvolution);
 </script>

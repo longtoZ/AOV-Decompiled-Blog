@@ -4,42 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AoV 1.17.2.1 — Scene 569 Viewer (Vertex Colors + Lightmaps)</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #1a2433; font-family: system-ui, -apple-system, sans-serif; color: #eef2f7; }
-    #canvas-wrap { width: 100%; height: 100%; }
-    #hud {
-      position: fixed; top: 12px; left: 12px; z-index: 10;
-      width: 270px; padding: 12px 14px; border-radius: 10px;
-      background: rgba(16, 22, 32, 0.86); backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.12); font-size: 12px;
-    }
-    #hud.collapsed { width: auto; padding: 8px 12px; }
-    #hud.collapsed .row, #hud.collapsed .btns, #hud.collapsed #status { display: none; }
-    #hud-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-    #hud.collapsed #hud-header { margin-bottom: 0; }
-    #hud h1 { font-size: 13px; font-weight: 600; margin: 0; color: #fff; }
-    #btnToggleHud {
-      width: 22px; height: 22px; padding: 0; border-radius: 6px;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 14px; line-height: 1; flex-shrink: 0;
-    }
-    .row { display: flex; align-items: center; justify-content: space-between; margin: 6px 0; gap: 8px; }
-    .row label { flex: 1; color: #cbd5e1; }
-    .row input[type="range"] { width: 115px; }
-    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
-    button {
-      padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16);
-      background: #273549; color: #f8fafc; font-size: 11px; cursor: pointer;
-    }
-    button:hover { background: #334660; }
-    button.primary { background: #2563eb; border-color: #3b82f6; }
-    button.primary:hover { background: #1d4ed8; }
-    #status { margin-top: 8px; font-size: 11px; color: #94a3b8; }
-  </style>
+  <link rel="stylesheet" href="../shared/aov-viewer.css" />
 </head>
 <body>
-  <div id="canvas-wrap"></div>
+<div id="canvas-wrap"></div>
   <div id="hud">
     <div id="hud-header"><h1>AoV 1.17.2.1 — Scene 569</h1><button id="btnToggleHud" type="button" title="Toggle controls">−</button></div>
     <div class="row">
@@ -95,631 +63,77 @@
   </div>
 
   <script type="module">
-    import * as THREE from 'https://esm.sh/three@0.160.0';
-    import { OrbitControls } from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-    import { OBJLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/OBJLoader.js';
-    import { GLTFExporter } from 'https://esm.sh/three@0.160.0/examples/jsm/exporters/GLTFExporter.js';
+    import { initAovViewer } from '../shared/aov-viewer.js';
 
-    const statusEl = document.getElementById('status');
-    const hudEl = document.getElementById('hud');
-    const toggleHudBtn = document.getElementById('btnToggleHud');
-    if (hudEl && toggleHudBtn) {
-      toggleHudBtn.onclick = () => {
-        const collapsed = hudEl.classList.toggle('collapsed');
-        toggleHudBtn.textContent = collapsed ? '+' : '−';
-      };
-    }
-    const wrap = document.getElementById('canvas-wrap');
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.85;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    wrap.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-    const fogColor = new THREE.Color('#7ca0bd');
-    scene.background = fogColor.clone();
-    scene.fog = new THREE.FogExp2(fogColor, 0.0015);
-
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 1500);
-    camera.position.set(0, 75, 95);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.target.set(0, 0, 0);
-
-    const ambLight = new THREE.AmbientLight(0xffffff, 0.8);
-    scene.add(ambLight);
-
-    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3b4252, 1.1);
-    scene.add(hemiLight);
-
-    const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.5);
-    sunLight.position.set(55, 80, 45);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(2048, 2048);
-    sunLight.shadow.camera.left = -85;
-    sunLight.shadow.camera.right = 85;
-    sunLight.shadow.camera.top = 85;
-    sunLight.shadow.camera.bottom = -85;
-    sunLight.shadow.camera.near = 10;
-    sunLight.shadow.camera.far = 260;
-    sunLight.shadow.bias = -0.0005;
-    scene.add(sunLight);
-
-    const texLoader = new THREE.TextureLoader();
-    const texCache = new Map();
-    const matCache = new Map();
-    const sceneMaterials = [];
-    const fowUniforms = {
-      uFowEnabled: { value: 1.0 },
-      uFowDarkness: { value: 0.55 },
-      uVision: {
-        value: [
-          new THREE.Vector3(50, -50, 20),
-          new THREE.Vector3(34, -34, 13),
-          new THREE.Vector3(18, -18, 11),
-          new THREE.Vector3(-50, 50, 20),
-          new THREE.Vector3(-34, 34, 13),
-          new THREE.Vector3(-18, 18, 11),
-          new THREE.Vector3(44, -22, 13),
-          new THREE.Vector3(43, 6, 13),
-          new THREE.Vector3(42, 32, 12),
-          new THREE.Vector3(20, 42, 11),
-          new THREE.Vector3(22, -44, 13),
-          new THREE.Vector3(-6, -43, 13),
-          new THREE.Vector3(-32, -42, 12),
-          new THREE.Vector3(-42, -20, 11),
-          new THREE.Vector3(-44, 22, 13),
-          new THREE.Vector3(-22, 44, 13),
-          new THREE.Vector3(0, 0, 15)
-        ]
-      }
-    };
-
-    function loadTex(file, scale = [1, 1], offset = [0, 0], repeat = true, srgb = true) {
-      const key = `${file}|${scale[0]},${scale[1]}|${offset[0]},${offset[1]}|${repeat}|${srgb}`;
-      if (texCache.has(key)) return texCache.get(key);
-      const t = texLoader.load(file);
-      t.wrapS = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-      t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-      t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-      t.repeat.set(scale[0], scale[1]);
-      t.offset.set(offset[0], offset[1]);
-      texCache.set(key, t);
-      return t;
-    }
-
-    function createSceneMaterial(matName, meta, lmIndex, lmST, hasUv2, hasColor, lightmaps) {
-      const matKey = `${matName}|${lmIndex}|${hasUv2}|${hasColor}`;
-      if (matCache.has(matKey)) return matCache.get(matKey);
-      const tp = (meta && meta.textures) ? meta.textures : {};
-      const hasAlpha = Boolean(tp._AlphaTex && tp._MainTex);
-      const mainInfo = tp._MainTex || tp._Splat0;
-
-      let mapTex = null;
-      if (hasAlpha) {
-        mapTex = loadTex(`${matName}_rgba.webp`, mainInfo.scale, mainInfo.offset, true);
-      } else if (mainInfo) {
-        mapTex = loadTex(mainInfo.file, mainInfo.scale, mainInfo.offset, true);
-      }
-
-      let lmTex = null;
-      if (hasUv2 && lmIndex >= 0 && lightmaps[lmIndex]) {
-        lmTex = lightmaps[lmIndex];
-      }
-
-      const useLm = Boolean(document.getElementById('useLightmap')?.checked);
-      const mat = new THREE.MeshLambertMaterial({
-        map: mapTex,
-        lightMap: useLm ? lmTex : null,
-        lightMapIntensity: parseFloat(document.getElementById('sunInt').value) * 3.5,
-        vertexColors: false,
-        alphaTest: hasAlpha ? 0.35 : 0,
-        transparent: hasAlpha,
-        side: THREE.DoubleSide,
-        fog: true
-      });
-      function attachFow(mat) {
-        mat.onBeforeCompile = (shader) => {
-          shader.uniforms.uFowEnabled = fowUniforms.uFowEnabled;
-          shader.uniforms.uFowDarkness = fowUniforms.uFowDarkness;
-          shader.uniforms.uVision = fowUniforms.uVision;
-          shader.vertexShader = 'varying vec3 vFowWorldPos;\n' + shader.vertexShader.replace(
-            '#include <worldpos_vertex>',
-            '#include <worldpos_vertex>\nvFowWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;'
-          );
-          shader.fragmentShader = `
-            uniform float uFowEnabled;
-            uniform float uFowDarkness;
-            uniform vec3 uVision[17];
-            varying vec3 vFowWorldPos;
-          \n` + shader.fragmentShader.replace(
-            '#include <dithering_fragment>',
-            `
-            if (uFowEnabled > 0.5) {
-              vec2 p = vFowWorldPos.xz;
-              vec2 warp = vec2(
-                sin(p.y * 0.17 + p.x * 0.08) + 0.5 * cos(p.y * 0.31),
-                cos(p.x * 0.17 - p.y * 0.08) + 0.5 * sin(p.x * 0.29)
-              ) * 2.2;
-              vec2 wp = p + warp;
-              float acc = 0.0;
-              for (int i = 0; i < 17; i++) {
-                float d = length(wp - uVision[i].xy);
-                acc += smoothstep(uVision[i].z * 1.15, uVision[i].z * 0.25, d);
-              }
-              float vis = smoothstep(0.12, 0.88, clamp(acc, 0.0, 1.0));
-              vec3 fowTint = mix(vec3(0.75, 0.82, 0.95) * (1.0 - uFowDarkness), vec3(1.0), vis);
-              gl_FragColor.rgb *= fowTint;
-            }
-            #include <dithering_fragment>
-            `
-          );
-        };
-      }
-      attachFow(mat);
-      mat.userData.origLightMap = lmTex;
-      mat.userData.attachFow = attachFow;
-      sceneMaterials.push(mat);
-      matCache.set(matKey, mat);
-      return mat;
-    }
-
-    async function init() {
-      const [dataRes, metaRes, binRes] = await Promise.all([
-        fetch('scene_data.json'),
-        fetch('scene_materials.json'),
-        fetch('scene_buffers.bin')
-      ]);
-      const sceneData = await dataRes.json();
-      const materialsMeta = await metaRes.json();
-      const buf = await binRes.arrayBuffer();
-
-      const lightmaps = [
+    initAovViewer({
+      data: {
+        scene: 'scene_data.json',
+        materials: 'scene_materials.json',
+        buffers: 'scene_buffers.bin'
+      },
+      materialOptions: {
+        texturePrefix: '',
+        alphaPrefix: '',
+        includeSplat1AsMain: false,
+        splat2Rule: 'off'
+      },
+      loadLightmaps: (loadTex) => [
         loadTex('LightmapFar-0.webp', [1, 1], [0, 0], false, false),
         loadTex('LightmapFar-1.webp', [1, 1], [0, 0], false, false)
-      ];
-
-      const root = new THREE.Group();
-      const skyMeshes = [];
-      const mapBox = new THREE.Box3();
-      const diagMirrorMat = new THREE.Matrix4().set(
-        0, 0, -1, 0,
-        0, 1, 0, 0,
-        -1, 0, 0, 0,
-        0, 0, 0, 1
-      );
-      const wallMirrorKeys = [
+      ],
+      skipSubmesh: (sm) => {
+        const smLower = sm.name.toLowerCase();
+        return !smLower.includes('grass_mid_ng_01') && [
+          'pgd_p_13propsground02_258533916',
+          'decaltilea01', 'decaltilea02',
+          'decal_02_low', 'decal_05_low', 'decal_06_low',
+          'basefloor_03_low',
+          'grass_low_', 'grass_mid_'
+        ].some((k) => smLower.includes(k));
+      },
+      skybox: {
+        submeshMode: 'fixed',
+        fixedTexture: 'PGD_11Sky01_D.webp',
+        side: 'BackSide',
+        visible: true
+      },
+      positionYOverrides: [
+        { match: 'pgd_p_13propsground02_low', y: 0.004 }
+      ],
+      mirrorKeys: [
         'propswall01', 'propswall02', 'propswall03', 'propswall05', 'propswall06', 'propswall07', 'propswall08',
         'outside_b_01', 'outside_b_02', 'outside_b_03', 'outside_b_04', 'outside_b_05',
         'sideterrain_b_01', 'sideterrain_r_01', 'siderock_r_01', 'siderock_r_02',
         'wildblock_01', 'wildblock_02', 'wildblock_03', 'wildblock_04', 'wildblock_05', 'wildblock_06'
-      ];
-
-      const skipSubmeshKeys = [
-        'pgd_p_13propsground02_258533916',
-        'decaltilea01', 'decaltilea02',
-        'decal_02_low', 'decal_05_low', 'decal_06_low',
-        'basefloor_03_low',
-        'grass_low_', 'grass_mid_'
-      ];
-
-      for (const sm of sceneData.submeshes) {
-        const smLower = sm.name.toLowerCase();
-        if (!smLower.includes('grass_mid_ng_01') && skipSubmeshKeys.some((k) => smLower.includes(k))) continue;
-        const geom = new THREE.BufferGeometry();
-        geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, sm.pos[0], sm.pos[1]), 3));
-        if (sm.uv0[1] > 0) {
-          geom.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(buf, sm.uv0[0], sm.uv0[1]), 2));
-        }
-        const hasUv2 = sm.uv2[1] > 0;
-        if (hasUv2) {
-          // Apply Unity m_LightmapTilingOffset directly to uv1 for MeshLambertMaterial.lightMap
-          const rawUv2 = new Float32Array(buf, sm.uv2[0], sm.uv2[1]);
-          const [sx, sy, ox, oy] = sm.lightmapST;
-          const uv1 = new Float32Array(rawUv2.length);
-          for (let i = 0; i < rawUv2.length; i += 2) {
-            uv1[i] = rawUv2[i] * sx + ox;
-            uv1[i + 1] = rawUv2[i + 1] * sy + oy;
-          }
-          geom.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2));
-        }
-        const hasColor = sm.col[1] > 0;
-        if (hasColor) {
-          geom.setAttribute('color', new THREE.BufferAttribute(new Float32Array(buf, sm.col[0], sm.col[1]), 4));
-        }
-        geom.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, sm.idx[0], sm.idx[1]), 1));
-        geom.computeVertexNormals();
-
-        const mat = createSceneMaterial(
-          sm.material,
-          materialsMeta[sm.material],
-          sm.lightmapIndex,
-          sm.lightmapST,
-          hasUv2,
-          hasColor,
-          lightmaps
-        );
-        const mesh = new THREE.Mesh(geom, mat);
-        mesh.name = sm.name;
-
-        const isSky = sm.name.toLowerCase().includes('skybox') || sm.material.toLowerCase().includes('skybox');
-        if (isSky) {
-          mesh.material = new THREE.MeshBasicMaterial({
-            map: loadTex('PGD_11Sky01_D.webp', [1, 1], [0, 0], true),
-            color: new THREE.Color().setScalar(parseFloat(document.getElementById('skyBright').value)),
-            side: THREE.BackSide,
-            fog: false
-          });
-          mesh.visible = true;
-          skyMeshes.push(mesh);
-        } else {
-          mesh.castShadow = !/terrain|river|ground|road|water|floor/i.test(sm.name + ' ' + sm.material);
-          mesh.receiveShadow = true;
-          if (smLower.includes('pgd_p_13propsground02_low')) {
-            mesh.position.y = 0.004;
-          }
-          mapBox.expandByObject(mesh);
-          const lname = sm.name.toLowerCase();
-          if (wallMirrorKeys.some((k) => lname.includes(k))) {
-            const mGeom = geom.clone();
-            mGeom.applyMatrix4(diagMirrorMat);
-            const idxAttr = mGeom.getIndex();
-            if (idxAttr) {
-              const arr = idxAttr.array;
-              for (let i = 0; i < arr.length; i += 3) {
-                const tmp = arr[i + 1];
-                arr[i + 1] = arr[i + 2];
-                arr[i + 2] = tmp;
-              }
-              idxAttr.needsUpdate = true;
-            }
-            mGeom.computeVertexNormals();
-            const mMesh = new THREE.Mesh(mGeom, mat);
-            mMesh.name = sm.name + '_diag_mirrored';
-            mMesh.castShadow = true;
-            mMesh.receiveShadow = true;
-            root.add(mMesh);
-          }
-        }
-        root.add(mesh);
-      }
-
-      scene.add(root);
-      window.parent?.postMessage({ type: 'aov-3d-ready' }, '*');
-
-      const towersGroup = new THREE.Group();
-      root.add(towersGroup);
-      const objLoader = new OBJLoader();
-
-      async function loadTowerTemplate(objFile, texFile, targetHeight, rotateX = 0, tint = 0xffffff, emissiveIntensity = 0) {
-        const obj = await objLoader.loadAsync(objFile);
-        const tex = loadTex(texFile, [1, 1], [0, 0], true);
-        const tMat = new THREE.MeshLambertMaterial({
-          map: tex,
-          color: tint,
-          emissive: new THREE.Color(tint),
-          emissiveMap: tex,
-          emissiveIntensity,
-          side: THREE.DoubleSide,
-          fog: true
-        });
-        if (sceneMaterials[0] && sceneMaterials[0].userData.attachFow) {
-          sceneMaterials[0].userData.attachFow(tMat);
-        }
-        obj.traverse((c) => {
-          if (c.isMesh) {
-            if (rotateX) c.geometry.rotateX(rotateX);
-            c.geometry.computeVertexNormals();
-            c.material = tMat;
-            c.castShadow = true;
-            c.receiveShadow = true;
-          }
-        });
-        const b = new THREE.Box3().setFromObject(obj);
-        const h = Math.max(b.max.y - b.min.y, 0.01);
-        const s = targetHeight / h;
-        obj.scale.setScalar(s);
-        obj.position.y = -b.min.y * s;
-        const wrapper = new THREE.Group();
-        wrapper.add(obj);
-        return wrapper;
-      }
-
-      const TOWER_STORAGE_KEY = 'aov569_tower_positions';
-      function loadSavedTowers() { return {}; }
-      function saveTowers() {
-        const out = {};
-        towersGroup.children.forEach((t) => {
-          if (t.userData.towerId) {
-            out[t.userData.towerId] = [
-              Number(t.position.x.toFixed(2)),
-              Number(t.position.z.toFixed(2))
-            ];
-          }
-        });
-        localStorage.setItem(TOWER_STORAGE_KEY, JSON.stringify(out));
-        return out;
-      }
-
-      Promise.all([
-        loadTowerTemplate('towers/blue_tower.obj', 'towers/blue_tower.webp', 6.5, 0, 0xffffff, 0.15),
-        loadTowerTemplate('towers/red_tower.obj', 'towers/red_tower.webp', 6.5, 0, 0xffffff, 0.15),
-        loadTowerTemplate('towers/blue_base.obj', 'towers/blue_base.webp', 8.5, 0, 0xffffff, 0.25),
-        loadTowerTemplate('towers/red_base.obj', 'towers/red_base.webp', 8.5, -Math.PI / 2, 0xffffff, 0.25)
-      ]).then(([blueTowerTpl, redTowerTpl, blueBaseTpl, redBaseTpl]) => {
-        const saved = loadSavedTowers();
-        const place = (tpl, towerId, x, y, z) => {
-          const inst = tpl.clone();
-          const pos = Array.isArray(saved[towerId]) ? saved[towerId] : [x, z];
-          inst.userData.towerId = towerId;
-          inst.userData.defaultPos = [x, z];
-          inst.position.set(pos[0], y, pos[1]);
-          inst.lookAt(0, y, 0);
-          towersGroup.add(inst);
-        };
-        place(blueBaseTpl, 'blue_base', 41.5, 0, -41.5);
-        place(redBaseTpl, 'red_base', -41.5, 0, 41.5);
-
-        const blueCoords = [[31.23, -31.44], [20.09, -22.68], [11.65, -9.16], [46.87, -23.33], [48.14, -7.14], [47.98, 22.74], [24, -43], [7.11, -48.04], [-22.77, -48.05]];
-        blueCoords.forEach(([x, z], i) => place(blueTowerTpl, `blue_${i}`, x, 0, z));
-
-        const redCoords = [[-31.47, 31.73], [-20.07, 22.54], [-10, 10], [-46.85, 24.82], [-47.74, 7.26], [-48.06, -22.77], [-24.97, 47.18], [-7.94, 48.4], [22.76, 47.93]];
-        redCoords.forEach(([x, z], i) => place(redTowerTpl, `red_${i}`, x, 0, z));
-      });
-
-      document.getElementById('showTowers').onchange = (e) => {
-        towersGroup.visible = e.target.checked;
-      };
-      const _btnResetTowers = document.getElementById('btnResetTowers'); if (_btnResetTowers) _btnResetTowers.onclick = () => {
-        localStorage.removeItem(TOWER_STORAGE_KEY);
-        towersGroup.children.forEach((t) => {
-          if (t.userData.defaultPos) {
-            const [dx, dz] = t.userData.defaultPos;
-            t.position.set(dx, 0, dz);
-            t.lookAt(0, 0, 0);
-          }
-        });
-        statusEl.textContent = 'Reset all tower positions to defaults';
-      };
-      const _btnCopyTowers = document.getElementById('btnCopyTowers'); if (_btnCopyTowers) _btnCopyTowers.onclick = async () => {
-        const coords = saveTowers();
-        try {
-          await navigator.clipboard.writeText(JSON.stringify(coords, null, 2));
-          statusEl.textContent = 'Copied tower coordinates JSON to clipboard';
-        } catch {
-          statusEl.textContent = 'Saved tower coordinates to localStorage (clipboard blocked)';
-        }
-      };
-      const center = mapBox.getCenter(new THREE.Vector3());
-      controls.target.copy(center);
-      camera.position.set(center.x, center.y + 75, center.z + 95);
-      controls.update();
-
-      statusEl.textContent = `Loaded ${sceneData.submeshes.length} submeshes (Shift+Click to move Fog of War ward)`;
-
-      const raycaster = new THREE.Raycaster();
-      const pointer = new THREE.Vector2();
-      const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-      const dragHit = new THREE.Vector3();
-      const moveTowersEl = document.getElementById('moveTowers');
-      let draggedTower = null;
-
-      renderer.domElement.addEventListener('pointerdown', (e) => {
-        if (moveTowersEl?.checked && !e.shiftKey && !e.altKey) {
-          pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-          pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-          raycaster.setFromCamera(pointer, camera);
-          const hits = raycaster.intersectObjects(towersGroup.children, true);
-          if (hits.length > 0) {
-            let obj = hits[0].object;
-            while (obj && obj.parent !== towersGroup) obj = obj.parent;
-            if (obj) {
-              draggedTower = obj;
-              controls.enabled = false;
-              statusEl.textContent = `Dragging ${obj.userData.towerId}...`;
-            }
-          }
-          return;
-        }
-        if (!e.shiftKey && !e.altKey) return;
-        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-        raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(root.children, false);
-        if (hits.length > 0) {
-          const p = hits[0].point;
-          if (e.shiftKey) fowUniforms.uVision.value[16].set(p.x, p.z, 17);
-          if (e.altKey) statusEl.textContent = `Picked point: (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`;
-        }
-      });
-
-      renderer.domElement.addEventListener('pointermove', (e) => {
-        if (!draggedTower) return;
-        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-        raycaster.setFromCamera(pointer, camera);
-        if (raycaster.ray.intersectPlane(groundPlane, dragHit)) {
-          draggedTower.position.set(dragHit.x, 0, dragHit.z);
-          draggedTower.lookAt(0, 0, 0);
-          statusEl.textContent = `Moving ${draggedTower.userData.towerId}: (${dragHit.x.toFixed(1)}, ${dragHit.z.toFixed(1)})`;
-        }
-      });
-
-      const finishTowerDrag = () => {
-        if (!draggedTower) return;
-        const id = draggedTower.userData.towerId;
-        const x = draggedTower.position.x.toFixed(1);
-        const z = draggedTower.position.z.toFixed(1);
-        draggedTower = null;
-        controls.enabled = true;
-        saveTowers();
-        statusEl.textContent = `Saved ${id} at (${x}, ${z})`;
-      };
-      renderer.domElement.addEventListener('pointerup', finishTowerDrag);
-      renderer.domElement.addEventListener('pointercancel', finishTowerDrag);
-
-      document.getElementById('showSkybox').onchange = (e) => {
-        skyMeshes.forEach((m) => (m.visible = e.target.checked));
-      };
-      document.getElementById('skyBright').oninput = (e) => {
-        const v = parseFloat(e.target.value);
-        skyMeshes.forEach((m) => m.material.color.setScalar(v));
-      };
-      const _useLmEl = document.getElementById('useLightmap'); if (_useLmEl) _useLmEl.onchange = (e) => {
-        const on = e.target.checked;
-        sceneMaterials.forEach((m) => {
-          m.lightMap = on ? m.userData.origLightMap : null;
-          m.needsUpdate = true;
-        });
-      };
-      document.getElementById('useShadows').onchange = (e) => {
-        const on = e.target.checked;
-        sunLight.castShadow = on;
-        renderer.shadowMap.enabled = on;
-      };
-      document.getElementById('useFow').onchange = (e) => {
-        fowUniforms.uFowEnabled.value = e.target.checked ? 1.0 : 0.0;
-      };
-      document.getElementById('fowDarkness').oninput = (e) => {
-        fowUniforms.uFowDarkness.value = parseFloat(e.target.value);
-      };
-      document.getElementById('btnPersp').onclick = () => {
-        controls.target.copy(center);
-        camera.position.set(center.x, center.y + 75, center.z + 95);
-        controls.update();
-      };
-      document.getElementById('btnTop').onclick = () => {
-        controls.target.copy(center);
-        camera.position.set(center.x, center.y + 145, center.z + 0.01);
-        controls.update();
-      };
-      document.getElementById('btnPng').onclick = () => {
-        renderer.render(scene, camera);
-        const a = document.createElement('a');
-        a.href = renderer.domElement.toDataURL('image/png');
-        a.download = 'aov_569_render.webp';
-        a.click();
-      };
-      const _btnGlb = document.getElementById('btnGlb'); if (_btnGlb) _btnGlb.onclick = () => {
-        statusEl.textContent = 'Exporting .GLB...';
-        const exporter = new GLTFExporter();
-        exporter.parse(
-          root,
-          (glb) => {
-            const blob = new Blob([glb], { type: 'model/gltf-binary' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'aov_569.glb';
-            a.click();
-            statusEl.textContent = 'Exported aov_569.glb';
-          },
-          (err) => { statusEl.textContent = 'GLB export error: ' + err; },
-          { binary: true }
-        );
-      };
-
-      const CONFIG_STORAGE_KEY = 'aov569_saved_config';
-      const VALUE_IDS = ['fogDensity', 'sunInt', 'ambInt', 'exposure', 'skyBright', 'fogColor', 'fowDarkness'];
-      const CHECK_IDS = ['showSkybox', 'useShadows', 'useFow', 'showTowers'];
-
-      function saveConfig() {
-        const values = {};
-        VALUE_IDS.forEach((id) => { values[id] = document.getElementById(id).value; });
-        const checks = {};
-        CHECK_IDS.forEach((id) => { checks[id] = document.getElementById(id).checked; });
-        const ward = [fowUniforms.uVision.value[16].x, fowUniforms.uVision.value[16].y];
-        const cfg = {
-          towers: saveTowers(),
-          values,
-          checks,
-          ward,
-          camera: {
-            pos: camera.position.toArray(),
-            target: controls.target.toArray()
-          }
-        };
-        localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(cfg));
-        statusEl.textContent = 'Saved map config & tower positions!';
-      }
-
-      const DEFAULT_CONFIG = {"values":{"fogDensity":"0.003","sunInt":"2.55","ambInt":"1.2","exposure":"0.85","skyBright":"0.75","fogColor":"#7ca0bd","fowDarkness":"0.2"},"checks":{"showSkybox":true,"useShadows":true,"useFow":true,"showTowers":true},"ward":[0,0],"camera":{"pos":[12.801030034800213,60.79294431834985,94.66845753823132],"target":[0.5526657104492188,-8.661979675292969,-3.6981582641601562]}};
-      function loadConfig() {
-        const cfg = DEFAULT_CONFIG;
-        if (!cfg) return;
-        if (cfg.values) {
-          VALUE_IDS.forEach((id) => {
-            if (cfg.values[id] !== undefined) {
-              const el = document.getElementById(id);
-              el.value = cfg.values[id];
-              el.dispatchEvent(new Event('input'));
-            }
-          });
-        }
-        if (cfg.checks) {
-          CHECK_IDS.forEach((id) => {
-            if (cfg.checks[id] !== undefined) {
-              const el = document.getElementById(id);
-              el.checked = Boolean(cfg.checks[id]);
-              el.dispatchEvent(new Event('change'));
-            }
-          });
-        }
-        if (Array.isArray(cfg.ward) && cfg.ward.length === 2) {
-          fowUniforms.uVision.value[16].set(cfg.ward[0], cfg.ward[1], 17);
-        }
-        if (cfg.camera && Array.isArray(cfg.camera.pos) && Array.isArray(cfg.camera.target)) {
-          camera.position.fromArray(cfg.camera.pos);
-          controls.target.fromArray(cfg.camera.target);
-          controls.update();
-        }
-      }
-
-      const _btnSave = document.getElementById('btnSaveConfig'); if (_btnSave) _btnSave.onclick = saveConfig;
-      loadConfig();
-    }
-
-    document.getElementById('fogDensity').oninput = (e) => {
-      scene.fog.density = parseFloat(e.target.value);
-    };
-    document.getElementById('sunInt').oninput = (e) => {
-      const v = parseFloat(e.target.value);
-      sunLight.intensity = v;
-      sceneMaterials.forEach((m) => (m.lightMapIntensity = v * 3.5));
-    };
-    document.getElementById('ambInt').oninput = (e) => {
-      const v = parseFloat(e.target.value);
-      hemiLight.intensity = v;
-      ambLight.intensity = v * 0.75;
-    };
-    document.getElementById('exposure').oninput = (e) => {
-      renderer.toneMappingExposure = parseFloat(e.target.value);
-    };
-    document.getElementById('fogColor').oninput = (e) => {
-      const c = new THREE.Color(e.target.value);
-      scene.background.copy(c);
-      scene.fog.color.copy(c);
-    };
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      ],
+      towers: {
+        storageKey: 'aov569_tower_positions',
+        blueTower: { height: 6.5, rotateX: 0, tint: 0xffffff, emissiveIntensity: 0.15 },
+        redTower: { height: 6.5, rotateX: 0, tint: 0xffffff, emissiveIntensity: 0.15 },
+        blueBase: { height: 8.5, rotateX: 0, tint: 0xffffff, emissiveIntensity: 0.25 },
+        redBase: { height: 8.5, rotateX: -Math.PI / 2, tint: 0xffffff, emissiveIntensity: 0.25 },
+        blueBasePos: [41.5, -41.5],
+        redBasePos: [-41.5, 41.5],
+        blueCoords: [
+          [31.23, -31.44], [20.09, -22.68], [11.65, -9.16],
+          [46.87, -23.33], [48.14, -7.14], [47.98, 22.74],
+          [24, -43], [7.11, -48.04], [-22.77, -48.05]
+        ],
+        redCoords: [
+          [-31.47, 31.73], [-20.07, 22.54], [-10, 10],
+          [-46.85, 24.82], [-47.74, 7.26], [-48.06, -22.77],
+          [-24.97, 47.18], [-7.94, 48.4], [22.76, 47.93]
+        ]
+      },
+      storageKey: 'aov569_saved_config',
+      defaultConfig: {
+        values: { fogDensity: '0.003', sunInt: '2.55', ambInt: '1.2', exposure: '0.85', skyBright: '0.75', fogColor: '#7ca0bd', fowDarkness: '0.2' },
+        checks: { showSkybox: true, useShadows: true, useFow: true, showTowers: true },
+        ward: [0, 0],
+        camera: { pos: [12.801030034800213, 60.79294431834985, 94.66845753823132], target: [0.5526657104492188, -8.661979675292969, -3.6981582641601562] }
+      },
+      renderBase: 'aov_569'
     });
-
-    function animate() {
-      requestAnimationFrame(animate);
-      controls.update();
-      renderer.render(scene, camera);
-    }
-    animate();
-    window.addEventListener('error', (e) => { statusEl.textContent = 'JS Error: ' + e.message; });
-    init().catch((err) => { statusEl.textContent = 'Error: ' + err.message; });
   </script>
 </body>
 </html>
