@@ -6,36 +6,57 @@
     </div>
   </div>
 
-  <svg viewBox="0 0 720 185" class="archify-svg" role="img" aria-label="AssetBundle two-layer decryption pipeline">
-    <defs>
-      <marker id="bd-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--accent)" />
-      </marker>
-    </defs>
+  <svg viewBox="0 0 720 210" class="archify-svg" role="img" aria-label="AssetBundle layered byte-stream peel">
+    <!-- Top Byte-Stream Strip -->
+    <text x="20" y="22" class="bd-strip-hdr">.assetbundle BYTE STREAM (UnityFS flag 0x400)</text>
 
-    <rect x="14" y="64" width="142" height="54" rx="8" class="bd-node is-wine" />
-    <text x="85" y="87" text-anchor="middle" class="bd-lbl is-white">.assetbundle</text>
-    <text x="85" y="103" text-anchor="middle" class="bd-sub is-white">UnityFS flag 0x400</text>
+    <!-- Contiguous byte bar -->
+    <rect x="20" y="32" width="130" height="38" rx="6" class="bd-seg-wine" />
+    <text x="85" y="49" text-anchor="middle" class="bd-lbl is-white">Header (16 B)</text>
+    <text x="85" y="62" text-anchor="middle" class="bd-mono-sm is-white">0x00 .. 0x0F</text>
 
-    <path d="M 156 91 L 190 91" class="bd-edge" marker-end="url(#bd-arrow)" />
+    <rect x="154" y="32" width="236" height="38" rx="6" class="bd-seg-accent" />
+    <text x="272" y="49" text-anchor="middle" class="bd-lbl">Encrypted blocksInfo</text>
+    <text x="272" y="62" text-anchor="middle" class="bd-mono-sm">Directory + block sizes</text>
 
-    <rect x="192" y="58" width="152" height="66" rx="8" class="bd-node is-accent" />
-    <text x="268" y="81" text-anchor="middle" class="bd-lbl">1. Header (16 B)</text>
-    <text x="268" y="97" text-anchor="middle" class="bd-sub">AES-128-CBC</text>
-    <text x="268" y="111" text-anchor="middle" class="bd-sub">libunity.so white-box</text>
+    <rect x="394" y="32" width="306" height="38" rx="6" class="bd-seg-muted" />
+    <text x="547" y="49" text-anchor="middle" class="bd-lbl">LZ4-Compressed Asset Blocks</text>
+    <text x="547" y="62" text-anchor="middle" class="bd-mono-sm">Textures, meshes, &amp; sprites</text>
 
-    <path d="M 344 91 L 378 91" class="bd-edge" marker-end="url(#bd-arrow)" />
+    <!-- Peel connectors -->
+    <path d="M 85 70 L 85 102 L 130 102" class="bd-peel" />
+    <path d="M 272 70 L 272 102 L 310 102" class="bd-peel" />
+    <path d="M 547 70 L 547 102" class="bd-peel-ok" />
 
-    <rect x="380" y="58" width="152" height="66" rx="8" class="bd-node is-accent" />
-    <text x="456" y="81" text-anchor="middle" class="bd-lbl">2. blocksInfo</text>
-    <text x="456" y="97" text-anchor="middle" class="bd-sub">SM4-CBC + LZ4</text>
-    <text x="456" y="111" text-anchor="middle" class="bd-sub">Static seed in libunity</text>
+    <!-- Layer 1 Unlock Ring -->
+    <circle cx="156" cy="126" r="24" class="bd-ring" />
+    <text x="156" y="124" text-anchor="middle" class="bd-ring-num">L1</text>
+    <text x="156" y="136" text-anchor="middle" class="bd-ring-sub">AES</text>
+    <text x="156" y="166" text-anchor="middle" class="bd-lbl">AES-128-CBC</text>
+    <text x="156" y="180" text-anchor="middle" class="bd-sub">libunity.so white-box</text>
 
-    <path d="M 532 91 L 566 91" class="bd-edge" marker-end="url(#bd-arrow)" />
+    <!-- Layer 2 Unlock Ring -->
+    <circle cx="336" cy="126" r="24" class="bd-ring" />
+    <text x="336" y="124" text-anchor="middle" class="bd-ring-num">L2</text>
+    <text x="336" y="136" text-anchor="middle" class="bd-ring-sub">SM4</text>
+    <text x="336" y="166" text-anchor="middle" class="bd-lbl">SM4-CBC + LZ4</text>
+    <text x="336" y="180" text-anchor="middle" class="bd-sub">Static seed in libunity</text>
 
-    <rect x="568" y="64" width="138" height="54" rx="8" class="bd-node is-ok" />
-    <text x="637" y="87" text-anchor="middle" class="bd-lbl">310 PNGs</text>
-    <text x="637" y="103" text-anchor="middle" class="bd-sub">UnityPyAOV (0 fails)</text>
+    <!-- Horizontal flow arrow between L1 -> L2 -> Output -->
+    <line x1="184" y1="126" x2="306" y2="126" class="bd-edge" />
+    <line x1="364" y1="126" x2="466" y2="126" class="bd-edge" />
+
+    <!-- Output Thumbnail Grid -->
+    <rect x="472" y="96" width="228" height="92" rx="10" class="bd-out-card" />
+    <rect x="486" y="110" width="26" height="26" rx="4" class="bd-tile" />
+    <rect x="518" y="110" width="26" height="26" rx="4" class="bd-tile" />
+    <rect x="550" y="110" width="26" height="26" rx="4" class="bd-tile" />
+    <rect x="486" y="142" width="26" height="26" rx="4" class="bd-tile" />
+    <rect x="518" y="142" width="26" height="26" rx="4" class="bd-tile" />
+    <rect x="550" y="142" width="26" height="26" rx="4" class="bd-tile" />
+    <text x="636" y="134" text-anchor="middle" class="bd-out-num">310</text>
+    <text x="636" y="150" text-anchor="middle" class="bd-lbl">PNGs Extracted</text>
+    <text x="636" y="166" text-anchor="middle" class="bd-sub">UnityPyAOV (0 fails)</text>
   </svg>
 </div>
 
@@ -46,21 +67,82 @@
     margin-top: 0.75rem;
     display: block;
   }
-  .bd-node {
-    fill: var(--paper-elevated);
-    stroke: var(--ink);
+  .bd-strip-hdr {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: var(--ink-muted);
+    letter-spacing: 0.05em;
+  }
+  .bd-seg-wine { fill: var(--accent); }
+  .bd-seg-accent {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
     stroke-width: 1.5;
   }
-  .bd-node.is-wine {
+  .bd-seg-muted {
+    fill: var(--paper-elevated);
+    stroke: var(--ink);
+    stroke-width: 1.4;
+  }
+  .bd-mono-sm {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    fill: var(--ink-muted);
+  }
+  .bd-peel {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.4;
+    stroke-dasharray: 4 3;
+  }
+  .bd-peel-ok {
+    fill: none;
+    stroke: #2f7d4c;
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+  }
+  .bd-ring {
+    fill: var(--paper-elevated);
+    stroke: var(--accent);
+    stroke-width: 2.2;
+  }
+  .bd-ring-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
     fill: var(--accent);
   }
-  .bd-node.is-accent {
+  .bd-ring-sub {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    fill: var(--ink-muted);
+  }
+  .bd-edge {
     stroke: var(--accent);
     stroke-width: 1.8;
+    stroke-dasharray: 5 4;
+    animation: bdFlow 1.4s linear infinite;
   }
-  .bd-node.is-ok {
+  @keyframes bdFlow {
+    to { stroke-dashoffset: -18; }
+  }
+  .bd-out-card {
+    fill: var(--paper-elevated);
     stroke: #2f7d4c;
     stroke-width: 1.8;
+  }
+  .bd-tile {
+    fill: var(--accent-soft);
+    stroke: #2f7d4c;
+    stroke-width: 1;
+  }
+  .bd-out-num {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    fill: #2f7d4c;
   }
   .bd-lbl {
     font-family: var(--font-mono);
@@ -73,20 +155,5 @@
     font-size: 10px;
     fill: var(--ink-muted);
   }
-  .bd-lbl.is-white,
-  .bd-sub.is-white {
-    fill: #ffffff;
-  }
-  .bd-edge {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.6;
-    stroke-dasharray: 5 4;
-    animation: bdFlow 1.4s linear infinite;
-  }
-  @keyframes bdFlow {
-    to {
-      stroke-dashoffset: -18;
-    }
-  }
+  .bd-lbl.is-white, .bd-mono-sm.is-white { fill: #ffffff; }
 </style>

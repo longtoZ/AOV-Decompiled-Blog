@@ -13,7 +13,7 @@ A bilingual (**English / Vietnamese**) interactive technical blog documenting ho
   - **Networking:** 66 ms lockstep synchronization, UDP/TCP packet layers, frame-by-frame input handling, and deterministic replay playback.
   - **Battle Engine:** Navmesh pathfinding and wall-sliding, Fog of War visibility and ward mechanics, skill cooldowns, and hero stat scaling.
   - **Security & Anti-Cheat:** Binary protections, XOR/custom obfuscation, integrity checks, and resident memory scanning.
-  - **Live Viewer & Case Studies:** Read-only `/proc/<pid>/mem` observation, a real match case study, toolkit and lab setup, a glossary of terms, and a five-week research journey.
+  - **Live Viewer & Case Studies:** Read-only `/proc/<pid>/mem` observation, a real match case study, toolkit and lab setup, a glossary of terms, and a six-week research journey.
 - **Interactive Showcases & 3D Maps:**
   - **Map Evolution (1.0–5.0):** Timeline, side-by-side comparison slider, and interactive 3D 5v5 battlefield viewers across five game eras, complete with ward placement and tower/base overlays.
   - **Asset Gallery:** Extracted hero portraits, skin posters, and 5v5 icons.
@@ -40,7 +40,7 @@ Một blog kỹ thuật tương tác song ngữ (**Anh / Việt**) ghi lại cá
   - **Mạng & Đồng bộ:** Đồng bộ lockstep 66 ms, phân tầng gói tin UDP/TCP, xử lý đầu vào theo từng khung hình và phát lại replay tất định.
   - **Cơ chế trận đấu:** Tìm đường navmesh và trượt tường, tầm nhìn Fog of War và cơ chế cắm mắt, hồi chiêu kỹ năng và tăng tiến chỉ số tướng.
   - **Bảo mật & Chống gian lận:** Các lớp bảo vệ nhị phân, làm rối mã XOR/tùy chỉnh, kiểm tra toàn vẹn và quét bộ nhớ thường trú.
-  - **Xem trực tiếp & Nghiên cứu thực tế:** Quan sát bộ nhớ chỉ đọc qua `/proc/<pid>/mem`, phân tích một trận đấu thực tế, thiết lập phòng lab và công cụ, bảng thuật ngữ và hành trình 5 tuần nghiên cứu.
+  - **Xem trực tiếp & Nghiên cứu thực tế:** Quan sát bộ nhớ chỉ đọc qua `/proc/<pid>/mem`, phân tích một trận đấu thực tế, thiết lập phòng lab và công cụ, bảng thuật ngữ và hành trình 6 tuần nghiên cứu.
 - **Trưng bày tương tác & Bản đồ 3D:**
   - **Tiến hóa Bản đồ (1.0–5.0):** Dòng thời gian, thanh trượt so sánh trực tiếp và trình xem chiến trường 5v5 3D tương tác qua năm thời kỳ, kèm đặt mắt và lớp phủ trụ/nhà chính.
   - **Thư viện Tài nguyên:** Ảnh chân dung tướng, poster skin và biểu tượng 5v5 đã trích xuất.

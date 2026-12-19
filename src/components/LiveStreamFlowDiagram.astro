@@ -1,6 +1,6 @@
 <figure class="arch-fig" data-live-stream>
   <div class="arch-canvas">
-    <svg viewBox="0 0 820 245" class="arch-svg" role="img" aria-label="Read-only /proc/pid/mem stream to live_view.py minimap">
+    <svg viewBox="0 0 820 265" class="arch-svg" role="img" aria-label="Android device to Desktop PC read-only telemetry conduit">
       <defs>
         <pattern id="lsf-dots" width="18" height="18" patternUnits="userSpaceOnUse">
           <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.65" />
@@ -13,58 +13,90 @@
         </marker>
       </defs>
 
-      <rect x="0" y="0" width="820" height="245" fill="url(#lsf-dots)" />
+      <rect x="0" y="0" width="820" height="265" fill="url(#lsf-dots)" />
 
-      <!-- Zones -->
-      <rect x="18" y="18" width="486" height="208" rx="12" class="zone-box" />
-      <text x="32" y="38" class="zone-lbl">ROOTED ANDROID EMULATOR &middot; ZERO HOOKS</text>
+      <!-- Left: Stylized Android Device Frame -->
+      <rect x="20" y="20" width="420" height="225" rx="20" class="lsf-device" />
+      <rect x="30" y="96" width="5" height="72" rx="2.5" class="lsf-speaker" />
+      <text x="50" y="42" class="zone-lbl">ROOTED ANDROID DEVICE &middot; ZERO HOOKS</text>
 
-      <rect x="546" y="18" width="256" height="208" rx="12" class="zone-box zone-server" />
-      <text x="560" y="38" class="zone-lbl zone-lbl-accent">DESKTOP PC</text>
-
-      <!-- Edges -->
-      <g class="arch-edge" data-edge="lsf-1" data-nodes="n-game,n-pos">
-        <path id="lsf-p1" d="M 220 126 L 284 126" class="edge-line" marker-end="url(#lsf-arr)" />
-        <rect x="225" y="102" width="54" height="17" rx="8" class="edge-pill" />
-        <text x="252" y="114" text-anchor="middle" class="edge-txt">pread</text>
-        <circle r="3.8" class="edge-pulse"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#lsf-p1" /></animateMotion></circle>
-      </g>
-      <g class="arch-edge" data-edge="lsf-2" data-nodes="n-pos,n-view">
-        <path id="lsf-p2" d="M 488 126 L 566 126" class="edge-line" marker-end="url(#lsf-arr)" />
-        <rect x="498" y="102" width="58" height="17" rx="8" class="edge-pill" />
-        <text x="527" y="114" text-anchor="middle" class="edge-txt">60 Hz</text>
-        <circle r="3.8" class="edge-pulse"><animateMotion dur="1.6s" begin="0.45s" repeatCount="indefinite"><mpath href="#lsf-p2" /></animateMotion></circle>
-      </g>
-
-      <!-- Nodes -->
+      <!-- Node 1: AoV Game RAM Bank -->
       <g class="arch-node" data-node="n-game" tabindex="0">
-        <rect x="34" y="74" width="186" height="104" rx="10" class="node-card" />
-        <text x="50" y="106" class="node-title">AoV Game RAM</text>
-        <text x="50" y="126" class="node-sub">/proc/&lt;pid&gt;/mem</text>
-        <text x="50" y="144" class="node-sub">Untouched process</text>
+        <rect x="46" y="56" width="166" height="168" rx="10" class="node-card" />
+        <text x="60" y="79" class="node-title">AoV Game RAM</text>
+        <text x="60" y="95" class="node-sub">/proc/&lt;pid&gt;/mem</text>
+        <!-- Memory bank bars -->
+        <rect x="60" y="108" width="138" height="20" rx="4" class="lsf-ram-bar" />
+        <text x="68" y="122" class="lsf-ram-txt">LActorRoot[0..9]</text>
+        <rect x="60" y="134" width="138" height="20" rx="4" class="lsf-ram-bar" />
+        <text x="68" y="148" class="lsf-ram-txt">HP / Mana / Gold</text>
+        <rect x="60" y="160" width="138" height="20" rx="4" class="lsf-ram-bar" />
+        <text x="68" y="174" class="lsf-ram-txt">SkillSlot Timers</text>
+        <text x="60" y="206" class="node-sub">Untouched process</text>
       </g>
 
+      <!-- Edge 1: pread() -->
+      <g class="arch-edge" data-edge="lsf-1" data-nodes="n-game,n-pos">
+        <path id="lsf-p1" d="M 212 140 L 254 140" class="edge-line" marker-end="url(#lsf-arr)" />
+        <text x="233" y="130" text-anchor="middle" class="edge-txt">pread</text>
+        <circle r="3.6" class="edge-pulse"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#lsf-p1" /></animateMotion></circle>
+      </g>
+
+      <!-- Node 2: pos_stream (C) -->
       <g class="arch-node" data-node="n-pos" tabindex="0">
-        <rect x="286" y="74" width="202" height="104" rx="10" class="node-card node-accent" />
-        <text x="302" y="106" class="node-title">pos_stream (C)</text>
-        <text x="302" y="126" class="node-sub">O_RDONLY &middot; --auto</text>
-        <text x="302" y="144" class="node-sub">~15–40 KB/s JSONL</text>
+        <rect x="256" y="74" width="166" height="132" rx="10" class="node-card node-accent" />
+        <text x="270" y="98" class="node-title">pos_stream (C)</text>
+        <text x="270" y="116" class="node-sub">O_RDONLY &middot; --auto</text>
+        <rect x="270" y="128" width="138" height="36" rx="6" class="lsf-jsonl-box" />
+        <text x="278" y="143" class="lsf-mono-xs">{`{"k":"f","f":1234,`}</text>
+        <text x="278" y="156" class="lsf-mono-xs">{` "a":[[178,141,...]]}`}</text>
+        <text x="270" y="186" class="node-sub">~15–40 KB/s JSONL</text>
       </g>
 
+      <!-- Edge 2: ADB / TCP Telemetry Conduit -->
+      <g class="arch-edge" data-edge="lsf-2" data-nodes="n-pos,n-view">
+        <path id="lsf-p2" d="M 440 140 L 516 140" class="edge-line" marker-end="url(#lsf-arr)" />
+        <rect x="450" y="114" width="56" height="18" rx="9" class="edge-pill" />
+        <text x="478" y="126" text-anchor="middle" class="edge-txt">60 Hz</text>
+        <circle r="3.8" class="edge-pulse"><animateMotion dur="1.5s" begin="0.4s" repeatCount="indefinite"><mpath href="#lsf-p2" /></animateMotion></circle>
+      </g>
+
+      <!-- Right: Desktop PC Monitor Frame -->
       <g class="arch-node" data-node="n-view" tabindex="0">
-        <rect x="568" y="54" width="216" height="152" rx="10" class="node-card" />
-        <text x="584" y="80" class="node-title">live_view.py</text>
-        <text x="584" y="98" class="node-sub">Minimap, HP, CDs, Towers</text>
-        <rect x="584" y="110" width="184" height="82" rx="6" fill="var(--paper-elevated)" stroke="var(--rule)" />
-        <line x1="596" y1="180" x2="754" y2="120" stroke="var(--rule)" stroke-width="2" stroke-dasharray="3 3" />
-        <circle cx="630" cy="162" r="5" fill="var(--accent)">
-          <animate attributeName="cx" values="630;660;630" dur="3.4s" repeatCount="indefinite" />
-          <animate attributeName="cy" values="162;148;162" dur="3.4s" repeatCount="indefinite" />
+        <rect x="518" y="20" width="282" height="202" rx="14" class="node-card" />
+        <rect x="530" y="32" width="258" height="176" rx="8" class="lsf-screen" />
+        <text x="542" y="52" class="node-title">live_view.py (Desktop PC)</text>
+        <text x="542" y="68" class="node-sub">956-tri Navmesh &middot; iSightR &middot; Cooldowns</text>
+
+        <!-- Minimap Radar inside screen -->
+        <rect x="542" y="78" width="234" height="118" rx="6" class="lsf-radar" />
+        <!-- River diagonal + lanes -->
+        <line x1="554" y1="184" x2="764" y2="90" stroke="var(--rule)" stroke-width="2" stroke-dasharray="4 3" />
+        <polyline points="556,182 556,92 762,92" fill="none" stroke="var(--rule)" stroke-width="1.4" opacity="0.6" />
+        <polyline points="556,182 762,182 762,92" fill="none" stroke="var(--rule)" stroke-width="1.4" opacity="0.6" />
+
+        <!-- Sight rings + animated hero dots -->
+        <circle cx="615" cy="156" r="22" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 2">
+          <animate attributeName="cx" values="615;648;615" dur="3.4s" repeatCount="indefinite" />
+          <animate attributeName="cy" values="156;140;156" dur="3.4s" repeatCount="indefinite" />
         </circle>
-        <circle cx="716" cy="134" r="5" fill="#c46b3b">
-          <animate attributeName="cx" values="716;692;716" dur="3.4s" repeatCount="indefinite" />
-          <animate attributeName="cy" values="134;146;134" dur="3.4s" repeatCount="indefinite" />
+        <circle cx="615" cy="156" r="5" fill="var(--accent)">
+          <animate attributeName="cx" values="615;648;615" dur="3.4s" repeatCount="indefinite" />
+          <animate attributeName="cy" values="156;140;156" dur="3.4s" repeatCount="indefinite" />
         </circle>
+
+        <circle cx="712" cy="116" r="22" fill="rgba(196,107,59,0.12)" stroke="#c46b3b" stroke-width="1" stroke-dasharray="3 2">
+          <animate attributeName="cx" values="712;686;712" dur="3.4s" repeatCount="indefinite" />
+          <animate attributeName="cy" values="116;130;116" dur="3.4s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="712" cy="116" r="5" fill="#c46b3b">
+          <animate attributeName="cx" values="712;686;712" dur="3.4s" repeatCount="indefinite" />
+          <animate attributeName="cy" values="116;130;116" dur="3.4s" repeatCount="indefinite" />
+        </circle>
+
+        <!-- Monitor stand -->
+        <rect x="641" y="222" width="36" height="16" class="lsf-stand" />
+        <rect x="615" y="238" width="88" height="7" rx="3.5" class="lsf-stand" />
       </g>
     </svg>
   </div>
@@ -77,19 +109,25 @@
   .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
   .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
   .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
-  .zone-box { fill: var(--paper); fill-opacity: 0.6; stroke: var(--rule); stroke-width: 1.3; stroke-dasharray: 6 5; }
-  .zone-server { fill: var(--accent-soft); fill-opacity: 0.25; stroke: var(--accent); stroke-opacity: 0.45; }
+  .lsf-device { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+  .lsf-speaker { fill: var(--rule); }
+  .lsf-ram-bar { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+  .lsf-ram-txt { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; fill: var(--ink); }
+  .lsf-jsonl-box { fill: var(--paper-elevated); stroke: var(--rule); stroke-width: 1; }
+  .lsf-mono-xs { font-family: var(--font-mono); font-size: 8.5px; fill: var(--ink-muted); }
+  .lsf-screen { fill: var(--paper-elevated); stroke: var(--rule); stroke-width: 1; }
+  .lsf-radar { fill: var(--paper); stroke: var(--rule); stroke-width: 1; }
+  .lsf-stand { fill: var(--rule); }
   .zone-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; fill: var(--ink-muted); }
-  .zone-lbl-accent { fill: var(--accent); }
-  .edge-line { fill: none; stroke: var(--ink-muted); stroke-width: 1.8; opacity: 0.55; transition: opacity 0.18s ease, stroke 0.18s ease; }
+  .edge-line { fill: none; stroke: var(--ink-muted); stroke-width: 1.8; opacity: 0.6; transition: opacity 0.18s ease, stroke 0.18s ease; }
   .edge-pill { fill: var(--paper); stroke: var(--rule); stroke-width: 1; }
-  .edge-txt { font-size: 9.5px; font-weight: 600; fill: var(--ink-muted); }
+  .edge-txt { font-size: 9.5px; font-weight: 600; fill: var(--ink-muted); font-family: var(--font-mono); }
   .edge-pulse { fill: var(--accent); }
   .arch-node { cursor: pointer; transition: opacity 0.18s ease; }
   .node-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: stroke 0.18s ease, stroke-width 0.18s ease; }
   .node-accent { stroke: var(--accent); }
-  .node-title { fill: var(--ink); font-size: 12.5px; font-weight: 700; }
-  .node-sub { fill: var(--ink-muted); font-size: 10.5px; }
+  .node-title { fill: var(--ink); font-size: 12px; font-weight: 700; }
+  .node-sub { fill: var(--ink-muted); font-size: 10px; }
   .arch-node.is-dim, .arch-edge.is-dim { opacity: 0.22; }
   .arch-edge.is-dim .edge-pulse { display: none; }
   .arch-edge.is-hi .edge-line { stroke: var(--accent); stroke-width: 2.4; opacity: 1; }
@@ -145,5 +183,6 @@
       fig.addEventListener('mouseleave', reset);
     }
   };
+  init();
   document.addEventListener('astro:page-load', init);
 </script>

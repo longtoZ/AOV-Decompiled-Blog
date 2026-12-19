@@ -6,57 +6,73 @@
     </div>
   </div>
 
-  <svg viewBox="0 0 720 230" class="archify-svg" role="img" aria-label="APK signing and re-signing outcomes">
-    <defs>
-      <marker id="as-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--accent)" />
-      </marker>
-    </defs>
+  <svg viewBox="0 0 720 245" class="archify-svg" role="img" aria-label="APK cryptographic seal and verification gates">
+    <!-- Column Headers (Gates) -->
+    <text x="115" y="18" text-anchor="middle" class="as-col-hdr">APK Package &amp; Stamp</text>
+    <text x="368" y="18" text-anchor="middle" class="as-col-hdr">Gate 1: Android OS</text>
+    <text x="598" y="18" text-anchor="middle" class="as-col-hdr">Gate 2: AoV Login Server</text>
 
-    <!-- Row 1: Original APK -->
-    <rect x="14" y="18" width="196" height="46" rx="8" class="as-node is-ok" />
-    <text x="112" y="38" text-anchor="middle" class="as-lbl">1. Original AoV APK</text>
-    <text x="112" y="54" text-anchor="middle" class="as-sub">Publisher stamp #12345</text>
+    <!-- Gate vertical guide lines -->
+    <line x1="252" y1="26" x2="252" y2="232" stroke="var(--rule)" stroke-dasharray="3 3" />
+    <line x1="484" y1="26" x2="484" y2="232" stroke="var(--rule)" stroke-dasharray="3 3" />
 
-    <path d="M 210 41 L 254 41" class="as-edge" marker-end="url(#as-arrow)" />
+    <!-- ROW 1: Original AoV APK -->
+    <rect x="14" y="34" width="218" height="52" rx="26" class="as-pill is-ok" />
+    <circle cx="42" cy="60" r="16" class="as-seal is-ok" />
+    <text x="42" y="64" text-anchor="middle" class="as-seal-txt">#123</text>
+    <text x="68" y="55" class="as-lbl">1. Original AoV APK</text>
+    <text x="68" y="71" class="as-sub">Official stamp #12345</text>
 
-    <rect x="256" y="18" width="190" height="46" rx="8" class="as-node is-ok" />
-    <text x="351" y="38" text-anchor="middle" class="as-lbl">Android Installer: PASS</text>
-    <text x="351" y="54" text-anchor="middle" class="as-sub">Weight matches #12345</text>
+    <line x1="232" y1="60" x2="268" y2="60" class="as-track is-ok" />
+    <path d="M 270 38 L 466 38 L 466 82 L 270 82 Z" class="as-gate is-ok" />
+    <circle cx="292" cy="60" r="11" class="as-badge-ok" />
+    <path d="M 287 60 L 291 64 L 298 56" class="as-check" />
+    <text x="312" y="55" class="as-lbl">Installer: PASS</text>
+    <text x="312" y="71" class="as-sub">SHA-256 matches #12345</text>
 
-    <path d="M 446 41 L 490 41" class="as-edge" marker-end="url(#as-arrow)" />
+    <line x1="466" y1="60" x2="500" y2="60" class="as-track is-ok" />
+    <path d="M 502 38 L 704 38 L 704 82 L 502 82 Z" class="as-gate is-ok" />
+    <circle cx="524" cy="60" r="11" class="as-badge-ok" />
+    <path d="M 519 60 L 523 64 L 530 56" class="as-check" />
+    <text x="544" y="55" class="as-lbl">Server: PASS</text>
+    <text x="544" y="71" class="as-sub">Trusted cert #12345</text>
 
-    <rect x="492" y="18" width="214" height="46" rx="8" class="as-node is-ok" />
-    <text x="599" y="38" text-anchor="middle" class="as-lbl">AoV Server &amp; Login: PASS</text>
-    <text x="599" y="54" text-anchor="middle" class="as-sub">Stamp is #12345 ✓</text>
+    <!-- ROW 2: Edited without re-sign -->
+    <rect x="14" y="104" width="218" height="52" rx="26" class="as-pill" />
+    <circle cx="42" cy="130" r="16" class="as-seal is-broken" />
+    <text x="42" y="134" text-anchor="middle" class="as-seal-txt">!</text>
+    <text x="68" y="125" class="as-lbl">2. Edited (No Re-sign)</text>
+    <text x="68" y="141" class="as-sub">1 byte changed, stale #12345</text>
 
-    <!-- Row 2: Edited without re-sign -->
-    <rect x="14" y="92" width="196" height="46" rx="8" class="as-node" />
-    <text x="112" y="112" text-anchor="middle" class="as-lbl">2. Edited APK (No Re-sign)</text>
-    <text x="112" y="128" text-anchor="middle" class="as-sub">1 byte changed, old #12345</text>
+    <line x1="232" y1="130" x2="268" y2="130" class="as-track is-fail" />
+    <path d="M 270 108 L 466 108 L 466 152 L 270 152 Z" class="as-gate is-fail" />
+    <circle cx="292" cy="130" r="11" class="as-badge-fail" />
+    <path d="M 288 126 L 296 134 M 296 126 L 288 134" class="as-cross" />
+    <text x="312" y="125" class="as-lbl is-white">Installer: BLOCKED</text>
+    <text x="312" y="141" class="as-sub is-white">Digest mismatch</text>
 
-    <path d="M 210 115 L 254 115" class="as-edge" marker-end="url(#as-arrow)" />
+    <text x="598" y="134" text-anchor="middle" class="as-sub">(Never reaches server)</text>
 
-    <rect x="256" y="92" width="210" height="46" rx="8" class="as-node is-fail" />
-    <text x="361" y="112" text-anchor="middle" class="as-lbl is-white">Android Installer: BLOCKED</text>
-    <text x="361" y="128" text-anchor="middle" class="as-sub is-white">File weight no longer matches</text>
+    <!-- ROW 3: Edited + Custom Stamp -->
+    <rect x="14" y="174" width="218" height="52" rx="26" class="as-pill" />
+    <circle cx="42" cy="200" r="16" class="as-seal is-custom" />
+    <text x="42" y="204" text-anchor="middle" class="as-seal-txt">#999</text>
+    <text x="68" y="195" class="as-lbl">3. Edited + Re-signed</text>
+    <text x="68" y="211" class="as-sub">Self-signed stamp #99999</text>
 
-    <!-- Row 3: Edited + Custom Stamp -->
-    <rect x="14" y="166" width="196" height="46" rx="8" class="as-node" />
-    <text x="112" y="186" text-anchor="middle" class="as-lbl">3. Edited + Custom Stamp</text>
-    <text x="112" y="202" text-anchor="middle" class="as-sub">Signed with our own #99999</text>
+    <line x1="232" y1="200" x2="268" y2="200" class="as-track is-ok" />
+    <path d="M 270 178 L 466 178 L 466 222 L 270 222 Z" class="as-gate is-ok" />
+    <circle cx="292" cy="200" r="11" class="as-badge-ok" />
+    <path d="M 287 200 L 291 204 L 298 196" class="as-check" />
+    <text x="312" y="195" class="as-lbl">Installer: PASS</text>
+    <text x="312" y="211" class="as-sub">SHA-256 matches #99999</text>
 
-    <path d="M 210 189 L 254 189" class="as-edge" marker-end="url(#as-arrow)" />
-
-    <rect x="256" y="166" width="190" height="46" rx="8" class="as-node is-ok" />
-    <text x="351" y="186" text-anchor="middle" class="as-lbl">Android Installer: PASS</text>
-    <text x="351" y="202" text-anchor="middle" class="as-sub">Weight matches #99999</text>
-
-    <path d="M 446 189 L 490 189" class="as-edge" marker-end="url(#as-arrow)" />
-
-    <rect x="492" y="166" width="214" height="46" rx="8" class="as-node is-fail" />
-    <text x="599" y="186" text-anchor="middle" class="as-lbl is-white">AoV Server: REJECTED</text>
-    <text x="599" y="202" text-anchor="middle" class="as-sub is-white">#99999 ≠ #12345 (wrong owner)</text>
+    <line x1="466" y1="200" x2="500" y2="200" class="as-track is-fail" />
+    <path d="M 502 178 L 704 178 L 704 222 L 502 222 Z" class="as-gate is-fail" />
+    <circle cx="524" cy="200" r="11" class="as-badge-fail" />
+    <path d="M 520 196 L 528 204 M 528 196 L 520 204" class="as-cross" />
+    <text x="544" y="195" class="as-lbl is-white">Server: REJECTED</text>
+    <text x="544" y="211" class="as-sub is-white">#99999 ≠ #12345</text>
   </svg>
 </div>
 
@@ -67,20 +83,53 @@
     margin-top: 0.75rem;
     display: block;
   }
-  .as-node {
+  .as-col-hdr {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .as-pill {
     fill: var(--paper-elevated);
     stroke: var(--ink);
-    stroke-width: 1.5;
+    stroke-width: 1.4;
   }
-  .as-node.is-ok {
-    stroke: #2f7d4c;
-    stroke-width: 1.8;
+  .as-pill.is-ok { stroke: #2f7d4c; stroke-width: 1.6; }
+  .as-seal { fill: var(--ink); }
+  .as-seal.is-ok { fill: #2f7d4c; }
+  .as-seal.is-broken { fill: var(--accent); }
+  .as-seal.is-custom { fill: var(--ink-muted); }
+  .as-seal-txt {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    fill: #ffffff;
   }
-  .as-node.is-fail {
-    fill: var(--accent);
+  .as-gate {
+    fill: var(--paper-elevated);
     stroke: var(--ink);
-    stroke-width: 1.5;
+    stroke-width: 1.4;
+    rx: 8;
   }
+  .as-gate.is-ok { stroke: #2f7d4c; stroke-width: 1.6; }
+  .as-gate.is-fail { fill: var(--accent); stroke: var(--ink); }
+  .as-badge-ok { fill: #2f7d4c; }
+  .as-badge-fail { fill: rgba(255, 255, 255, 0.22); }
+  .as-check, .as-cross {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .as-track {
+    stroke-width: 2;
+    stroke-dasharray: 4 3;
+  }
+  .as-track.is-ok { stroke: #2f7d4c; }
+  .as-track.is-fail { stroke: var(--accent); }
   .as-lbl {
     font-family: var(--font-mono);
     font-size: 11px;
@@ -92,20 +141,5 @@
     font-size: 10px;
     fill: var(--ink-muted);
   }
-  .as-lbl.is-white,
-  .as-sub.is-white {
-    fill: #ffffff;
-  }
-  .as-edge {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.6;
-    stroke-dasharray: 5 4;
-    animation: asFlow 1.4s linear infinite;
-  }
-  @keyframes asFlow {
-    to {
-      stroke-dashoffset: -18;
-    }
-  }
+  .as-lbl.is-white, .as-sub.is-white { fill: #ffffff; }
 </style>

@@ -12,7 +12,6 @@ sources:
 
 import PacketLayersDemo from '../../../components/PacketLayersDemo.astro';
 import PacketDecryptDiagram from '../../../components/PacketDecryptDiagram.astro';
-import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 
 # Network Protocol: Encrypted UDP, Frame Batches, and Replays
 
@@ -42,12 +41,6 @@ Once we peeled all three layers off and decrypted **42,579** messages across the
 | :--- | :--- |
 | **Encrypted on the wire (UDP)** | `01 02 00 00 9A BC DE F0 00 01 1A 3B …` followed by 16-byte AES-128-CBC ciphertext blocks |
 | **Decrypted Frame Batch (66 ms)** | Frame `1234` → `Walk(Player 4, 90°)` + `CastSkill(Player 7, Slot 1)` (no `X/Y/Z` coordinates) |
-
-<ImagePlaceholder
-  title="Encrypted UDP Capture vs. Decoded Frame Commands"
-  caption="Wireshark / PCAPdroid hex capture side-by-side with decoded BEGINLOAD or walk/skill frame events."
-  filename="04-pcap-capture.png"
-/>
 
 ## What `BEGINLOAD` Carries (and What It Leaves Out)
 

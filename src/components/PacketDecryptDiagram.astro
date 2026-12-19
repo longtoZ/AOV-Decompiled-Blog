@@ -6,44 +6,50 @@
     </div>
   </div>
 
-  <svg viewBox="0 0 720 190" class="archify-svg" role="img" aria-label="TGCP AES-CBC decryption flow">
-    <defs>
-      <marker id="pd-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--accent)" />
-      </marker>
-    </defs>
+  <svg viewBox="0 0 720 220" class="archify-svg" role="img" aria-label="TGCP packet frame dissection and AES-CBC decryption">
+    <!-- Top Byte-Offset Ruler -->
+    <line x1="20" y1="24" x2="700" y2="24" class="pd-ruler" />
+    <text x="20" y="16" class="pd-offset">0x00</text>
+    <text x="150" y="16" class="pd-offset">0x0C (TGCP Hdr)</text>
+    <text x="585" y="16" class="pd-offset">PKCS Pad</text>
 
-    <!-- Inputs on left -->
-    <rect x="16" y="24" width="160" height="44" rx="8" class="pd-node" />
-    <text x="96" y="44" text-anchor="middle" class="pd-lbl">Encrypted TGCP Body</text>
-    <text x="96" y="59" text-anchor="middle" class="pd-sub">Random-looking bytes</text>
+    <!-- Raw Wire Frame -->
+    <rect x="20" y="32" width="124" height="38" rx="6" class="pd-hdr-seg" />
+    <text x="82" y="55" text-anchor="middle" class="pd-lbl">TGCP Header</text>
 
-    <rect x="16" y="114" width="160" height="44" rx="8" class="pd-node is-wine" />
-    <text x="96" y="134" text-anchor="middle" class="pd-lbl is-white">Login ACK (Mode 2)</text>
-    <text x="96" y="149" text-anchor="middle" class="pd-sub is-white">AES session key</text>
+    <rect x="148" y="32" width="430" height="38" rx="6" class="pd-cipher-seg" />
+    <text x="363" y="49" text-anchor="middle" class="pd-lbl is-white">AES-128-CBC Ciphertext Body</text>
+    <text x="363" y="63" text-anchor="middle" class="pd-mono-sm is-white">01 02 00 00 9A BC DE F0 00 01 1A 3B …</text>
 
-    <!-- Arrows into AES-CBC -->
-    <path d="M 176 46 C 205 46, 205 78, 232 78" class="pd-edge" marker-end="url(#pd-arrow)" />
-    <path d="M 176 136 C 205 136, 205 104, 232 104" class="pd-edge" marker-end="url(#pd-arrow)" />
+    <rect x="582" y="32" width="118" height="38" rx="6" class="pd-pad-seg" />
+    <text x="641" y="55" text-anchor="middle" class="pd-sub">PKCS #7 Pad</text>
 
-    <!-- AES-CBC -->
-    <rect x="234" y="64" width="144" height="54" rx="8" class="pd-node is-accent" />
-    <text x="306" y="87" text-anchor="middle" class="pd-lbl">AES-CBC Decrypt</text>
-    <text x="306" y="104" text-anchor="middle" class="pd-sub">Fixed IV: 00 01 … 0F</text>
+    <!-- Key + IV Injection -->
+    <rect x="20" y="96" width="214" height="44" rx="22" class="pd-key-pill" />
+    <circle cx="44" cy="118" r="13" class="pd-key-dot" />
+    <text x="44" y="122" text-anchor="middle" class="pd-key-ico">KEY</text>
+    <text x="66" y="114" class="pd-lbl">Login ACK (Mode 2)</text>
+    <text x="66" y="129" class="pd-sub">Session key + Fixed IV (00..0F)</text>
 
-    <path d="M 378 91 L 414 91" class="pd-edge" marker-end="url(#pd-arrow)" />
+    <!-- Decryption Transform -->
+    <path d="M 363 70 L 363 96" class="pd-edge" />
+    <path d="M 234 118 L 284 118" class="pd-edge" />
 
-    <!-- Strip Padding -->
-    <rect x="416" y="68" width="114" height="46" rx="8" class="pd-node" />
-    <text x="473" y="89" text-anchor="middle" class="pd-lbl">Unpad</text>
-    <text x="473" y="104" text-anchor="middle" class="pd-sub">Strip PKCS bytes</text>
+    <polygon points="363,92 436,118 363,144 290,118" class="pd-diamond" />
+    <text x="363" y="116" text-anchor="middle" class="pd-lbl">AES-CBC</text>
+    <text x="363" y="129" text-anchor="middle" class="pd-sub">Decrypt &amp; Unpad</text>
 
-    <path d="M 530 91 L 564 91" class="pd-edge" marker-end="url(#pd-arrow)" />
+    <path d="M 363 144 L 363 164" class="pd-edge-ok" />
 
-    <!-- Output -->
-    <rect x="566" y="64" width="138" height="54" rx="8" class="pd-node is-ok" />
-    <text x="635" y="87" text-anchor="middle" class="pd-lbl">TDR FrameBatch</text>
-    <text x="635" y="104" text-anchor="middle" class="pd-sub">Walk &amp; skill commands</text>
+    <!-- Unlocked TDR FrameBatch Strip -->
+    <rect x="20" y="166" width="680" height="42" rx="8" class="pd-out-bar" />
+    <text x="36" y="191" class="pd-out-tag">TDR FrameBatch</text>
+    <rect x="172" y="174" width="160" height="26" rx="5" class="pd-cmd-chip" />
+    <text x="252" y="191" text-anchor="middle" class="pd-lbl">Frame 1234</text>
+    <rect x="342" y="174" width="166" height="26" rx="5" class="pd-cmd-chip" />
+    <text x="425" y="191" text-anchor="middle" class="pd-lbl">Walk(P4, 90°)</text>
+    <rect x="518" y="174" width="168" height="26" rx="5" class="pd-cmd-chip" />
+    <text x="602" y="191" text-anchor="middle" class="pd-lbl">CastSkill(P7, S1)</text>
   </svg>
 </div>
 
@@ -54,21 +60,56 @@
     margin-top: 0.75rem;
     display: block;
   }
-  .pd-node {
+  .pd-ruler { stroke: var(--rule); stroke-width: 1.2; }
+  .pd-offset {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    fill: var(--ink-muted);
+  }
+  .pd-hdr-seg {
     fill: var(--paper-elevated);
     stroke: var(--ink);
+    stroke-width: 1.4;
+  }
+  .pd-cipher-seg { fill: var(--accent); }
+  .pd-pad-seg {
+    fill: var(--paper);
+    stroke: var(--rule);
+    stroke-width: 1.4;
+    stroke-dasharray: 4 3;
+  }
+  .pd-key-pill {
+    fill: var(--paper-elevated);
+    stroke: var(--accent);
     stroke-width: 1.5;
   }
-  .pd-node.is-wine {
-    fill: var(--accent);
+  .pd-key-dot { fill: var(--accent); }
+  .pd-key-ico {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    fill: #ffffff;
   }
-  .pd-node.is-accent {
+  .pd-diamond {
+    fill: var(--paper-elevated);
     stroke: var(--accent);
     stroke-width: 1.8;
   }
-  .pd-node.is-ok {
+  .pd-out-bar {
+    fill: var(--paper-elevated);
     stroke: #2f7d4c;
     stroke-width: 1.8;
+  }
+  .pd-out-tag {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    fill: #2f7d4c;
+  }
+  .pd-cmd-chip {
+    fill: var(--paper);
+    stroke: var(--rule);
+    stroke-width: 1.2;
   }
   .pd-lbl {
     font-family: var(--font-mono);
@@ -81,10 +122,11 @@
     font-size: 10px;
     fill: var(--ink-muted);
   }
-  .pd-lbl.is-white,
-  .pd-sub.is-white {
-    fill: #ffffff;
+  .pd-mono-sm {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
   }
+  .pd-lbl.is-white, .pd-mono-sm.is-white { fill: #ffffff; }
   .pd-edge {
     fill: none;
     stroke: var(--accent);
@@ -92,9 +134,12 @@
     stroke-dasharray: 5 4;
     animation: pdFlow 1.4s linear infinite;
   }
+  .pd-edge-ok {
+    fill: none;
+    stroke: #2f7d4c;
+    stroke-width: 1.8;
+  }
   @keyframes pdFlow {
-    to {
-      stroke-dashoffset: -18;
-    }
+    to { stroke-dashoffset: -18; }
   }
 </style>

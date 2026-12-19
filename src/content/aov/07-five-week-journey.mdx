@@ -1,8 +1,8 @@
 ---
-title: "The 5-Week Journey: From Blank APK to Live Minimap"
+title: "The 6-Week Journey: From Blank APK to Live Minimap"
 section: "Journey & Lab"
 order: 1
-summary: "The full story of five weeks of dead ends, bans, pivots, and breakthroughs between November 5 and December 13, 2026."
+summary: "The full story of six weeks of dead ends, bans, pivots, and breakthroughs between October 29 and December 19, 2026."
 status: "draft"
 sources:
   - "JOURNEY-SUMMARY.md"
@@ -11,13 +11,13 @@ sources:
 
 import JourneyTimelineDiagram from '../../components/JourneyTimelineDiagram.astro';
 
-# The 5-Week Journey: From Blank APK to Live Minimap
+# The 6-Week Journey: From Blank APK to Live Minimap
 
 Every technical blog makes a project look neat in hindsight. You read Chapter 1, then Chapter 2, and it feels as if the author walked straight down a well-lit hallway from start to finish.
 
-Real reverse engineering never looks like that. It looks like five weeks of late-night guesses, broken tools, unexpected bans, and sudden pivots where a dead end forces you to ask a much better question.
+Real reverse engineering never looks like that. It looks like six weeks of late-night guesses, broken tools, unexpected bans, and sudden pivots where a dead end forces you to ask a much better question.
 
-Our journey began with one deceptively simple goal: **turn Arena of Valor network packets into exact, real-time positions of all ten heroes on a Windows PC**. Between the first `frida-server` probe on **October 29** and the live minimap breakthrough on **December 13, 2026**, chasing that single goal took us through five very different acts.
+Our journey began with one deceptively simple goal: **turn Arena of Valor network packets into exact, real-time positions of all ten heroes on a Windows PC**. Between the first `frida-server` probe on **October 29** and shipping the interactive 3D map blog on **December 19, 2026**, chasing that single goal took us through six very different acts.
 
 <JourneyTimelineDiagram />
 
@@ -129,4 +129,27 @@ On December 13, everything came together on the Windows side. **`live_view.py`**
 
 To give the viewer real names, stats, and portraits instead of raw IDs, we wrote `databin_to_json.py` to convert **316 Databin** tables into clean JSON, and on **December 14** cracked `libunity.so`'s two-layer AssetBundle encryption (`UnityPyAOV` → **310 PNGs** from 140 bundles) alongside **1,358 CDN skin posters** (`aov-art-crawler`)—turning the colored dots on our replay minimap into real hero avatars.
 
-Five weeks after getting banned on day one, we finally had a clean, zero-touch window into every heartbeat of a 5v5 match.
+---
+
+## Act VI — Dec 14–19: Real-Phone Stealth (`pagemap`), 5 Eras of 3D Maps, and This Blog
+
+### Surviving Real-Phone Anti-Cheat Without Triggering Trap Pages (Dec 14–16)
+
+Getting `pos_stream` working on an emulator was only half the battle. When we moved to a real rooted `arm64` phone, scanning whole memory regions silently killed the game in **~35 seconds**—with zero crash tombstones, zero dropbox logs, and zero `dmesg` errors.
+
+Tracing the silent exit revealed a clever trap: the anti-cheat leaves untouched decoy **trap pages** in memory and watches them with `mincore()` and `/proc/<pid>/stat` page-fault counters. Reading every page blindly faulted those decoys into RAM and triggered an internal `SIGBUS` (Signal 7) exit.
+
+Instead of touching every page blindly, we added a `/proc/<pid>/pagemap` filter so `pos_stream` checks each page's **Bit 63 (`PRESENT`)** first and only reads memory already loaded in RAM. That single change cut scan volume by **~80×** (`~100 KB` vs `~8.7 MB` in synthetic tests) and let `pos_stream` run continuously for **over 8 minutes** on a real phone with zero trap faults.
+
+### Five Eras of 3D Battlefields (Dec 16–18)
+
+With live memory observation solved, we turned our AssetBundle decryption pipeline toward visual history—reconstructing **five eras of 5v5 battlefields** (`v1.17.2.1` through `v1.64.1.7`, Map 1.0–5.0). Each era came with its own quirks:
+- **Unlocking evolving formats:** Older versions used standard `UnityPy` containers, while `v1.64.1.7` required `UnityPyAOV` and `adb pull` from DLC caches.
+- **Packing for the web:** Instead of shipping bloated text `.obj` files for 100–340 submeshes per map, we packed geometry into compact `scene_buffers.bin` binary buffers, rebuilt missing terrain-blending shaders in Three.js, and added interactive Fog of War ward testing and tower overlays.
+- **Shrinking texture size:** Converting textures across all five viewers to **WebP (`quality=82`)** cut total 3D bundle size from **137.07 MB down to 63.69 MB (`-53.5%`)** so every era loads smoothly in the browser.
+
+### Shipping the Bilingual Interactive Blog (Dec 18–19)
+
+In the final two days, we turned six weeks of scattered markdown logs, C readers, Python decoders, and extracted assets into **21 bilingual chapters (`EN` & `VI`)**—pairing plain-language explanations with interactive demos (lockstep ticks, 3D navmesh, Fog of War, XOR unscrambling), the **Asset Gallery**, and the **Map Evolution** showcase.
+
+Six weeks after getting banned on day one, we finally had a clean, zero-touch window into every heartbeat of a 5v5 match—and a complete interactive record of how it works.

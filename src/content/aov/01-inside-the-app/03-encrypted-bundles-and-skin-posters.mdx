@@ -38,9 +38,9 @@ Standard `UnityPy` fails because AoV flips encryption flag `0x400` in the `Unity
 
 <BundleDecryptDiagram />
 
-1. **Unshuffle & decrypt the 16-byte header (`file[0x1D:0x2D]`):** Before decrypting, the parser unshuffles the bytes (reversing the first 8 bytes, then reversing two 4-byte groups) and runs **AES-128-CBC** with the key and IV recovered from `libunity.so`—revealing the real `size`, `compressedSize`, and `uncompressedSize`.
-2. **Decrypt & decompress `blocksInfo` (`file[0x40 : 0x40 + csz]`):** Using the 16-byte static seed from `libunity.so` as both the key and IV, it runs **SM4-CBC** (leaving any partial tail byte untouched), decompresses with **LZ4**, and reads AoV's custom directory where `size` and `offset` are swapped.
-3. **Read the data blocks:** For each block inside the bundle, it runs **SM4-CBC** *only* if block flag `0x200` is set (most hero-icon and map bundles are actually unencrypted once `blocksInfo` is unlocked), then passes the inner `CAB-…` archive to `UnityPy`.
+1. **Unshuffle & decrypt the 16-byte header (`file[0x1D:0x2D]`):** First, the parser reverses the shuffled header bytes and unlocks them with **AES-128-CBC** using a key from `libunity.so`. This reveals the bundle's real size and layout.
+2. **Decrypt & decompress the file index (`blocksInfo`):** Next, it unlocks the table of contents with **SM4-CBC** using a fixed 16-byte seed from `libunity.so`, decompresses it with **LZ4**, and reads AoV's custom directory (where `size` and `offset` are swapped).
+3. **Read the asset blocks:** Finally, it decrypts any remaining blocks marked with flag `0x200` (most hero-icon and map bundles are already readable once the index is unlocked) and hands the inner archive to `UnityPy`.
 
 ### Step 3: Unpack to PNGs
 
@@ -82,7 +82,7 @@ Following [`tony-antonelli/aov-art-crawler`](https://github.com/tony-antonelli/a
 
 ### Step 3: Download and Organize by Hero
 
-Using a resumable worker script (`download_skin_posters.py`), we downloaded **1,358 full skin posters** and sorted them into **133 per-hero folders** (`105_Lianpo/skin01_10501.jpg`), plus harvested **678 cached UI/event images** from the emulator's `CDNImage/` cache by inspecting their magic bytes.
+Using a resumable worker script (`download_skin_posters.py`), we downloaded **1,358 full skin posters** and sorted them into **133 per-hero folders** (`105_Lianpo/skin01_10501.jpg`), plus recovered **678 cached UI/event images** from the emulator's `CDNImage/` cache by checking each file's opening signature bytes.
 
 | Asset Collection | Source | Total Extracted |
 | :--- | :--- | :--- |

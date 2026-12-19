@@ -2,7 +2,7 @@
 title: "Toolkit, Lab Setup, & Open Questions"
 section: "Journey & Lab"
 order: 2
-summary: "A behind-the-scenes tour of the Windows, WSL2, and Android tools that powered the five-week investigation—and what remains unsolved."
+summary: "A behind-the-scenes tour of the Windows, WSL2, and Android tools that powered the six-week investigation—and what remains unsolved."
 status: "draft"
 sources:
   - "JOURNEY-SUMMARY.md"
@@ -14,7 +14,7 @@ import LabSetupDiagram from '../../components/LabSetupDiagram.astro';
 
 # Toolkit, Lab Setup, & Open Questions
 
-People often imagine reverse engineering happens inside a movie-style terminal full of scrolling green assembly. In reality, our entire five-week investigation ran on a single Windows laptop using a practical mix of **Windows**, **WSL2 (Ubuntu)**, and a rooted **LDPlayer 9** Android emulator.
+People often imagine reverse engineering happens inside a movie-style terminal full of scrolling green assembly. In reality, our entire six-week investigation ran on a single Windows laptop using a practical mix of **Windows**, **WSL2 (Ubuntu)**, and a rooted **LDPlayer 9** Android emulator.
 
 Every tool in the stack earned its spot because of one strict rule: **no intrusive hooks, fast offline iteration, and repeatable tests**.
 
@@ -54,7 +54,7 @@ Even then, booting an emulator and loading a replay every time we tweaked a memo
 
 ## Honest Limits & Open Questions
 
-A reverse-engineering log is only as trustworthy as its list of unsolved pieces. Four clear limits remain at the end of our five-week run:
+A reverse-engineering log is only as trustworthy as its list of unsolved pieces. Four clear limits remain at the end of our six-week run:
 
 - **Live Online Matches:** `--auto` actor and roster discovery was verified end-to-end on replays and synthetic fixtures, but has not yet been observed inside a live ranked match.
 - **Full Fog of War Semantics:** `live_view.py` draws each hero's base `iSightR` circle (`7,000` raw units for most heroes). It does not yet model live sight buffs (`+0x7c`), terrain wall occlusion, grass stealth, or vision from minions, towers, and wards.

@@ -1,89 +1,87 @@
 <figure class="arch-fig" data-trap-sigbus>
   <div class="arch-canvas">
-    <svg viewBox="0 0 820 265" class="arch-svg" role="img" aria-label="Full-region scan faulting trap pages and triggering silent SIGBUS">
+    <svg viewBox="0 0 820 280" class="arch-svg" role="img" aria-label="Virtual memory page-table strip showing trap pages triggering silent SIGBUS">
       <defs>
         <pattern id="tps-dots" width="18" height="18" patternUnits="userSpaceOnUse">
           <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.6" />
         </pattern>
-        <marker id="tps-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--ink-muted)" />
-        </marker>
         <marker id="tps-arr-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--callout-border)" />
         </marker>
       </defs>
 
-      <rect x="0" y="0" width="820" height="265" fill="url(#tps-dots)" />
+      <rect x="0" y="0" width="820" height="280" fill="url(#tps-dots)" />
 
-      <!-- Connecting Wires -->
-      <path id="tps-p1" d="M 214 132 L 266 132" class="tps-wire" marker-end="url(#tps-arr)" />
-      <path id="tps-p2" d="M 544 102 C 568 102, 574 82, 598 82" class="tps-wire tps-wire-warn" marker-end="url(#tps-arr-warn)" />
-      <path id="tps-p3" d="M 702 126 L 702 152" class="tps-wire tps-wire-warn" marker-end="url(#tps-arr-warn)" />
-
-      <circle r="3.6" class="tps-pulse">
-        <animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#tps-p1" /></animateMotion>
-      </circle>
-      <circle r="3.6" class="tps-pulse tps-pulse-warn">
-        <animateMotion dur="1.7s" begin="0.5s" repeatCount="indefinite"><mpath href="#tps-p2" /></animateMotion>
-      </circle>
-
-      <!-- Left Node: Full-Region Scan -->
+      <!-- Stage 1: Full-Region Scanner Sweep -->
       <g class="tps-node" data-tps="scan" tabindex="0">
-        <rect x="24" y="80" width="190" height="104" rx="10" class="node-card" />
-        <text x="40" y="110" class="node-title">Full-Region Scan</text>
-        <text x="40" y="130" class="node-sub">pos_stream --full-scan</text>
-        <text x="40" y="148" class="node-sub">Reads every 4 KB page</text>
-        <text x="40" y="166" class="node-sub">via /proc/&lt;pid&gt;/mem</text>
+        <rect x="24" y="22" width="330" height="48" rx="24" class="node-card" />
+        <circle cx="48" cy="46" r="14" class="tps-badge" />
+        <text x="48" y="50" text-anchor="middle" class="tps-badge-txt">1</text>
+        <text x="72" y="42" class="node-title">Full-Region Scan (pos_stream --full-scan)</text>
+        <text x="72" y="58" class="node-sub">Reads every 4 KB page sequentially via /proc/&lt;pid&gt;/mem</text>
       </g>
 
-      <!-- Center Zone: Game Address Space (4 KB Pages) -->
+      <!-- Sweep beam down to page strip -->
+      <path id="tps-sweep" d="M 190 70 L 190 96 L 630 96" class="tps-wire tps-wire-warn" marker-end="url(#tps-arr-warn)" />
+      <circle r="3.6" class="tps-pulse-warn">
+        <animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#tps-sweep" /></animateMotion>
+      </circle>
+
+      <!-- Stage 2: Contiguous 4 KB Virtual Memory Page-Table Strip -->
       <g class="tps-node" data-tps="pages" tabindex="0">
-        <rect x="268" y="34" width="276" height="196" rx="12" class="node-card" />
-        <text x="284" y="58" class="node-title">Game Address Space (4 KB Pages)</text>
-        <text x="284" y="75" class="node-sub">Touch faults untouched pages into RAM</text>
+        <rect x="24" y="104" width="772" height="82" rx="10" class="node-card" />
+        <text x="38" y="122" class="tps-strip-hdr">GAME VIRTUAL ADDRESS SPACE (4 KB PAGES)</text>
 
-        <!-- Row 1: 3 Active Pages -->
-        <rect x="284" y="92" width="76" height="54" rx="7" class="tps-tile tps-tile-ok" />
-        <text x="322" y="115" text-anchor="middle" class="tile-lbl">Active</text>
-        <text x="322" y="132" text-anchor="middle" class="tile-sub">In RAM</text>
+        <!-- 6 contiguous page tiles -->
+        <rect x="38" y="130" width="114" height="44" rx="5" class="tps-tile tps-tile-ok" />
+        <text x="95" y="149" text-anchor="middle" class="tile-lbl">0x1000 · Active</text>
+        <text x="95" y="164" text-anchor="middle" class="tile-sub">Already in RAM</text>
 
-        <rect x="368" y="92" width="76" height="54" rx="7" class="tps-tile tps-tile-ok" />
-        <text x="406" y="115" text-anchor="middle" class="tile-lbl">Active</text>
-        <text x="406" y="132" text-anchor="middle" class="tile-sub">In RAM</text>
+        <rect x="162" y="130" width="114" height="44" rx="5" class="tps-tile tps-tile-trap" />
+        <text x="219" y="149" text-anchor="middle" class="tile-lbl tile-lbl-warn">0x2000 · TRAP</text>
+        <text x="219" y="164" text-anchor="middle" class="tile-sub">Faulted by read!</text>
 
-        <rect x="452" y="92" width="76" height="54" rx="7" class="tps-tile tps-tile-ok" />
-        <text x="490" y="115" text-anchor="middle" class="tile-lbl">Active</text>
-        <text x="490" y="132" text-anchor="middle" class="tile-sub">In RAM</text>
+        <rect x="286" y="130" width="114" height="44" rx="5" class="tps-tile tps-tile-ok" />
+        <text x="343" y="149" text-anchor="middle" class="tile-lbl">0x3000 · Active</text>
+        <text x="343" y="164" text-anchor="middle" class="tile-sub">Already in RAM</text>
 
-        <!-- Row 2: 3 Trap Pages -->
-        <rect x="284" y="156" width="76" height="54" rx="7" class="tps-tile tps-tile-trap" />
-        <text x="322" y="179" text-anchor="middle" class="tile-lbl tile-lbl-warn">Trap</text>
-        <text x="322" y="196" text-anchor="middle" class="tile-sub">Faulted!</text>
+        <rect x="410" y="130" width="114" height="44" rx="5" class="tps-tile tps-tile-trap" />
+        <text x="467" y="149" text-anchor="middle" class="tile-lbl tile-lbl-warn">0x4000 · TRAP</text>
+        <text x="467" y="164" text-anchor="middle" class="tile-sub">Faulted by read!</text>
 
-        <rect x="368" y="156" width="76" height="54" rx="7" class="tps-tile tps-tile-trap" />
-        <text x="406" y="179" text-anchor="middle" class="tile-lbl tile-lbl-warn">Trap</text>
-        <text x="406" y="196" text-anchor="middle" class="tile-sub">Faulted!</text>
+        <rect x="534" y="130" width="114" height="44" rx="5" class="tps-tile tps-tile-ok" />
+        <text x="591" y="149" text-anchor="middle" class="tile-lbl">0x5000 · Active</text>
+        <text x="591" y="164" text-anchor="middle" class="tile-sub">Already in RAM</text>
 
-        <rect x="452" y="156" width="76" height="54" rx="7" class="tps-tile tps-tile-trap" />
-        <text x="490" y="179" text-anchor="middle" class="tile-lbl tile-lbl-warn">Trap</text>
-        <text x="490" y="196" text-anchor="middle" class="tile-sub">Faulted!</text>
+        <rect x="658" y="130" width="124" height="44" rx="5" class="tps-tile tps-tile-trap" />
+        <text x="720" y="149" text-anchor="middle" class="tile-lbl tile-lbl-warn">0x6000 · TRAP</text>
+        <text x="720" y="164" text-anchor="middle" class="tile-sub">Faulted by read!</text>
       </g>
 
-      <!-- Right-Top Node: mincore() Self-Check -->
+      <!-- Fault tripwires down to mincore() -->
+      <line x1="219" y1="186" x2="219" y2="210" class="tps-trip" />
+      <line x1="467" y1="186" x2="467" y2="210" class="tps-trip" />
+
+      <!-- Stage 3: mincore() Bitmask Self-Check -->
       <g class="tps-node" data-tps="mincore" tabindex="0">
-        <rect x="600" y="34" width="196" height="92" rx="10" class="node-card node-warn" />
-        <text x="616" y="60" class="node-title">mincore() Self-Check</text>
-        <text x="616" y="80" class="node-sub">Are trap pages resident?</text>
-        <text x="616" y="98" class="node-sub">/proc/&lt;pid&gt;/stat faults</text>
-        <text x="616" y="114" class="tile-lbl tile-lbl-warn">&rarr; YES (Detected)</text>
+        <rect x="24" y="210" width="460" height="54" rx="10" class="node-card node-warn" />
+        <text x="40" y="231" class="node-title">mincore() Bitmask Self-Check</text>
+        <text x="40" y="249" class="node-sub">Trap pages now resident + minor page-faults spiked in /proc/&lt;pid&gt;/stat</text>
+        <!-- Bitmask pills -->
+        <rect x="350" y="219" width="22" height="18" rx="3" class="tps-bit-ok" /><text x="361" y="232" text-anchor="middle" class="tps-bit-txt">1</text>
+        <rect x="376" y="219" width="22" height="18" rx="3" class="tps-bit-warn" /><text x="387" y="232" text-anchor="middle" class="tps-bit-txt is-w">1!</text>
+        <rect x="402" y="219" width="22" height="18" rx="3" class="tps-bit-ok" /><text x="413" y="232" text-anchor="middle" class="tps-bit-txt">1</text>
+        <rect x="428" y="219" width="22" height="18" rx="3" class="tps-bit-warn" /><text x="439" y="232" text-anchor="middle" class="tps-bit-txt is-w">1!</text>
+        <rect x="454" y="219" width="22" height="18" rx="3" class="tps-bit-ok" /><text x="465" y="232" text-anchor="middle" class="tps-bit-txt">1</text>
       </g>
 
-      <!-- Right-Bottom Node: Silent SIGBUS -->
+      <path d="M 484 237 L 522 237" class="tps-wire tps-wire-warn" marker-end="url(#tps-arr-warn)" />
+
+      <!-- Stage 4: Silent SIGBUS -->
       <g class="tps-node" data-tps="sigbus" tabindex="0">
-        <rect x="600" y="154" width="196" height="76" rx="10" class="node-card node-warn" />
-        <text x="616" y="180" class="node-title">Silent SIGBUS (Sig 7)</text>
-        <text x="616" y="199" class="node-sub">~35 s in lobby &middot; 0 tombstones</text>
-        <text x="616" y="216" class="node-sub">0 dropbox &middot; 0 dmesg</text>
+        <rect x="524" y="210" width="272" height="54" rx="10" class="node-card node-warn tps-sigbus-box" />
+        <text x="540" y="231" class="node-title tile-lbl-warn">Silent SIGBUS (Signal 7)</text>
+        <text x="540" y="249" class="node-sub">~35 s in lobby &middot; 0 tombstones &middot; 0 dmesg</text>
       </g>
     </svg>
   </div>
@@ -96,21 +94,28 @@
   .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
   .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
   .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .tps-badge { fill: var(--accent); }
+  .tps-badge-txt { fill: #fff; font-size: 11px; font-weight: 700; font-family: var(--font-mono); }
+  .tps-strip-hdr { fill: var(--ink-muted); font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; font-family: var(--font-mono); }
   .tps-wire { fill: none; stroke: var(--ink-muted); stroke-width: 1.8; opacity: 0.6; }
-  .tps-wire-warn { stroke: var(--callout-border); stroke-dasharray: 4 3; opacity: 0.85; }
-  .tps-pulse { fill: var(--accent); }
+  .tps-wire-warn { stroke: var(--callout-border); stroke-dasharray: 4 3; opacity: 0.9; }
+  .tps-trip { stroke: var(--callout-border); stroke-width: 1.6; stroke-dasharray: 3 3; }
   .tps-pulse-warn { fill: var(--callout-border); }
   .tps-node { cursor: pointer; transition: opacity 0.18s ease; }
   .node-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: stroke 0.18s ease, stroke-width 0.18s ease; }
   .node-warn { stroke: var(--callout-border); }
-  .node-title { fill: var(--ink); font-size: 12px; font-weight: 700; }
-  .node-sub { fill: var(--ink-muted); font-size: 10.2px; }
+  .node-title { fill: var(--ink); font-size: 11.5px; font-weight: 700; }
+  .node-sub { fill: var(--ink-muted); font-size: 10px; }
   .tps-tile { stroke-width: 1.4; }
   .tps-tile-ok { fill: var(--accent-soft); stroke: var(--accent); }
   .tps-tile-trap { fill: var(--paper-elevated); stroke: var(--callout-border); stroke-dasharray: 4 2.5; }
-  .tile-lbl { fill: var(--ink); font-size: 10.5px; font-weight: 700; }
+  .tile-lbl { fill: var(--ink); font-size: 10.5px; font-weight: 700; font-family: var(--font-mono); }
   .tile-lbl-warn { fill: var(--callout-border); }
-  .tile-sub { fill: var(--ink-muted); font-size: 9.5px; }
+  .tile-sub { fill: var(--ink-muted); font-size: 9.2px; }
+  .tps-bit-ok { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+  .tps-bit-warn { fill: var(--callout-border); }
+  .tps-bit-txt { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; fill: var(--ink); }
+  .tps-bit-txt.is-w { fill: #ffffff; }
   .tps-node.is-dim { opacity: 0.25; }
   .tps-node.is-hi .node-card { stroke: var(--accent); stroke-width: 2.3; }
   .tps-node.is-hi .node-warn { stroke: var(--callout-border); stroke-width: 2.3; }

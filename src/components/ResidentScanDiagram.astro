@@ -1,81 +1,80 @@
 <figure class="arch-fig" data-resident-scan>
   <div class="arch-canvas">
-    <svg viewBox="0 0 820 265" class="arch-svg" role="img" aria-label="Resident-only pagemap filtering skips decoy trap pages">
+    <svg viewBox="0 0 820 275" class="arch-svg" role="img" aria-label="Pagemap bitmask filter and safe-jump track skipping trap pages">
       <defs>
         <pattern id="rsd-dots" width="18" height="18" patternUnits="userSpaceOnUse">
           <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.6" />
         </pattern>
-        <marker id="rsd-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--ink-muted)" />
-        </marker>
         <marker id="rsd-arr-hi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--accent)" />
         </marker>
       </defs>
 
-      <rect x="0" y="0" width="820" height="265" fill="url(#rsd-dots)" />
+      <rect x="0" y="0" width="820" height="275" fill="url(#rsd-dots)" />
 
-      <!-- Connecting Wires -->
-      <path id="rsd-p1" d="M 218 132 L 266 132" class="rsd-wire" marker-end="url(#rsd-arr)" />
-      <path id="rsd-p2" d="M 544 132 L 594 132" class="rsd-wire rsd-wire-hi" marker-end="url(#rsd-arr-hi)" />
-
-      <circle r="3.6" class="rsd-pulse">
-        <animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#rsd-p1" /></animateMotion>
-      </circle>
-      <circle r="3.6" class="rsd-pulse">
-        <animateMotion dur="1.6s" begin="0.45s" repeatCount="indefinite"><mpath href="#rsd-p2" /></animateMotion>
-      </circle>
-
-      <!-- Left Node: Ask pagemap First -->
+      <!-- Stage 1: /proc/<pid>/pagemap 64-bit Hardware Register -->
       <g class="rsd-node" data-rsd="pagemap" tabindex="0">
-        <rect x="24" y="76" width="194" height="112" rx="10" class="node-card" />
-        <text x="40" y="106" class="node-title">1. Ask pagemap First</text>
-        <text x="40" y="126" class="node-sub">/proc/&lt;pid&gt;/pagemap</text>
-        <text x="40" y="144" class="node-sub">Checks present bit (P=1)</text>
-        <text x="40" y="162" class="node-sub">without touching game RAM</text>
+        <rect x="24" y="18" width="772" height="58" rx="10" class="node-card" />
+        <text x="40" y="39" class="node-title">1. Ask /proc/&lt;pid&gt;/pagemap First (64-bit Entry per 4 KB Page)</text>
+        <text x="40" y="57" class="node-sub">Checks Bit 63 (PRESENT) without touching or faulting game RAM</text>
+
+        <!-- 64-bit register diagram on right -->
+        <rect x="466" y="29" width="70" height="34" rx="5" class="rsd-bit-hi" />
+        <text x="501" y="45" text-anchor="middle" class="rsd-bit-lbl is-w">Bit 63</text>
+        <text x="501" y="57" text-anchor="middle" class="rsd-bit-sub is-w">P = 1 / 0</text>
+        <rect x="540" y="29" width="240" height="34" rx="5" class="rsd-bit-rest" />
+        <text x="660" y="50" text-anchor="middle" class="rsd-bit-sub">Bits 62..0 (PFN / Swap / Soft-dirty)</text>
       </g>
 
-      <!-- Center Zone: Resident Stretches Only -->
+      <!-- Stage 2: Safe-Jump Track over Page Row -->
       <g class="rsd-node" data-rsd="filter" tabindex="0">
-        <rect x="268" y="34" width="276" height="196" rx="12" class="node-card" />
-        <text x="284" y="58" class="node-title">2. Resident Stretches Only</text>
-        <text x="284" y="75" class="node-sub">pread() runs only on P=1 stretches</text>
+        <rect x="24" y="92" width="772" height="104" rx="10" class="node-card" />
+        <text x="40" y="112" class="node-title">2. Resident Stretches Only — pread() hops cleanly over P=0 trap pages</text>
 
-        <!-- Row 1: P=1 Active Pages -->
-        <rect x="284" y="92" width="76" height="54" rx="7" class="rsd-tile rsd-tile-ok" />
-        <text x="322" y="115" text-anchor="middle" class="tile-lbl">P=1</text>
-        <text x="322" y="132" text-anchor="middle" class="tile-sub">Read</text>
+        <!-- Safe-jump arcs above pages -->
+        <path id="rsd-hop1" d="M 95 140 Q 219 102 343 140" class="rsd-hop" marker-end="url(#rsd-arr-hi)" />
+        <path id="rsd-hop2" d="M 343 140 Q 467 102 591 140" class="rsd-hop" marker-end="url(#rsd-arr-hi)" />
+        <circle r="3.5" class="rsd-pulse">
+          <animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#rsd-hop1" /></animateMotion>
+        </circle>
+        <circle r="3.5" class="rsd-pulse">
+          <animateMotion dur="1.6s" begin="0.5s" repeatCount="indefinite"><mpath href="#rsd-hop2" /></animateMotion>
+        </circle>
 
-        <rect x="368" y="92" width="76" height="54" rx="7" class="rsd-tile rsd-tile-ok" />
-        <text x="406" y="115" text-anchor="middle" class="tile-lbl">P=1</text>
-        <text x="406" y="132" text-anchor="middle" class="tile-sub">Read</text>
+        <!-- Row of 6 pages -->
+        <rect x="38" y="142" width="114" height="42" rx="6" class="rsd-tile rsd-tile-ok" />
+        <text x="95" y="160" text-anchor="middle" class="tile-lbl">P=1 · Read</text>
+        <text x="95" y="175" text-anchor="middle" class="tile-sub">Resident RAM</text>
 
-        <rect x="452" y="92" width="76" height="54" rx="7" class="rsd-tile rsd-tile-ok" />
-        <text x="490" y="115" text-anchor="middle" class="tile-lbl">P=1</text>
-        <text x="490" y="132" text-anchor="middle" class="tile-sub">Read</text>
+        <rect x="162" y="142" width="114" height="42" rx="6" class="rsd-tile rsd-tile-skip" />
+        <text x="219" y="160" text-anchor="middle" class="tile-lbl tile-lbl-muted">P=0 · Skip</text>
+        <text x="219" y="175" text-anchor="middle" class="tile-sub">Decoy Trap</text>
 
-        <!-- Row 2: P=0 Trap Pages Skipped -->
-        <rect x="284" y="156" width="76" height="54" rx="7" class="rsd-tile rsd-tile-skip" />
-        <text x="322" y="179" text-anchor="middle" class="tile-lbl tile-lbl-muted">P=0</text>
-        <text x="322" y="196" text-anchor="middle" class="tile-sub">Skipped</text>
+        <rect x="286" y="142" width="114" height="42" rx="6" class="rsd-tile rsd-tile-ok" />
+        <text x="343" y="160" text-anchor="middle" class="tile-lbl">P=1 · Read</text>
+        <text x="343" y="175" text-anchor="middle" class="tile-sub">Resident RAM</text>
 
-        <rect x="368" y="156" width="76" height="54" rx="7" class="rsd-tile rsd-tile-skip" />
-        <text x="406" y="179" text-anchor="middle" class="tile-lbl tile-lbl-muted">P=0</text>
-        <text x="406" y="196" text-anchor="middle" class="tile-sub">Skipped</text>
+        <rect x="410" y="142" width="114" height="42" rx="6" class="rsd-tile rsd-tile-skip" />
+        <text x="467" y="160" text-anchor="middle" class="tile-lbl tile-lbl-muted">P=0 · Skip</text>
+        <text x="467" y="175" text-anchor="middle" class="tile-sub">Decoy Trap</text>
 
-        <rect x="452" y="156" width="76" height="54" rx="7" class="rsd-tile rsd-tile-skip" />
-        <text x="490" y="179" text-anchor="middle" class="tile-lbl tile-lbl-muted">P=0</text>
-        <text x="490" y="196" text-anchor="middle" class="tile-sub">Skipped</text>
+        <rect x="534" y="142" width="114" height="42" rx="6" class="rsd-tile rsd-tile-ok" />
+        <text x="591" y="160" text-anchor="middle" class="tile-lbl">P=1 · Read</text>
+        <text x="591" y="175" text-anchor="middle" class="tile-sub">Resident RAM</text>
+
+        <rect x="658" y="142" width="124" height="42" rx="6" class="rsd-tile rsd-tile-skip" />
+        <text x="720" y="160" text-anchor="middle" class="tile-lbl tile-lbl-muted">P=0 · Skip</text>
+        <text x="720" y="175" text-anchor="middle" class="tile-sub">Decoy Trap</text>
       </g>
 
-      <!-- Right Node: Invisible Bulk Scans -->
+      <!-- Stage 3: Invisible Bulk Scans Meter -->
       <g class="rsd-node" data-rsd="result" tabindex="0">
-        <rect x="596" y="66" width="200" height="132" rx="10" class="node-card node-accent" />
-        <text x="612" y="96" class="node-title">3. Invisible Bulk Scans</text>
-        <text x="612" y="116" class="node-sub">5 bulk scans &middot; 0 trap faults</text>
-        <text x="612" y="134" class="node-sub">~100 KB vs ~8.7 MB (~80&times;)</text>
-        <text x="612" y="152" class="node-sub">&gt; 8 min on real arm64 phone</text>
-        <text x="612" y="172" class="tile-lbl tile-lbl-accent">Warns if pagemap unreadable</text>
+        <rect x="24" y="210" width="772" height="50" rx="10" class="node-card node-accent" />
+        <text x="40" y="232" class="node-title">3. Invisible Bulk Scans: 5 scans &middot; 0 trap faults &middot; &gt; 8 min on real arm64 phone</text>
+        <text x="40" y="249" class="node-sub">~100 KB scanned vs ~8.7 MB unfiltered (~80&times; reduction) &middot; Warns if pagemap unreadable</text>
+        <rect x="612" y="223" width="168" height="10" rx="5" class="rsd-meter-bg" />
+        <rect x="612" y="223" width="14" height="10" rx="5" class="rsd-meter-fill" />
+        <text x="696" y="248" text-anchor="middle" class="tile-lbl tile-lbl-accent">1.2% of full scan</text>
       </g>
     </svg>
   </div>
@@ -88,21 +87,27 @@
   .arch-fig { margin: 1.75rem 0; font-family: var(--font-sans); }
   .arch-canvas { background: var(--paper-elevated); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
   .arch-svg { width: 100%; height: auto; display: block; user-select: none; }
-  .rsd-wire { fill: none; stroke: var(--ink-muted); stroke-width: 1.8; opacity: 0.6; }
-  .rsd-wire-hi { stroke: var(--accent); opacity: 0.9; }
+  .rsd-bit-hi { fill: var(--accent); }
+  .rsd-bit-rest { fill: var(--paper-elevated); stroke: var(--rule); stroke-width: 1.2; }
+  .rsd-bit-lbl { font-family: var(--font-mono); font-size: 10px; font-weight: 700; }
+  .rsd-bit-sub { font-family: var(--font-mono); font-size: 9px; fill: var(--ink-muted); }
+  .rsd-bit-lbl.is-w, .rsd-bit-sub.is-w { fill: #ffffff; }
+  .rsd-hop { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 4 3; }
   .rsd-pulse { fill: var(--accent); }
   .rsd-node { cursor: pointer; transition: opacity 0.18s ease; }
   .node-card { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: stroke 0.18s ease, stroke-width 0.18s ease; }
   .node-accent { stroke: var(--accent); }
-  .node-title { fill: var(--ink); font-size: 12px; font-weight: 700; }
-  .node-sub { fill: var(--ink-muted); font-size: 10.2px; }
+  .node-title { fill: var(--ink); font-size: 11.5px; font-weight: 700; }
+  .node-sub { fill: var(--ink-muted); font-size: 10px; }
   .rsd-tile { stroke-width: 1.4; }
   .rsd-tile-ok { fill: var(--accent-soft); stroke: var(--accent); }
-  .rsd-tile-skip { fill: var(--paper-elevated); stroke: var(--rule); stroke-dasharray: 4 2.5; opacity: 0.72; }
-  .tile-lbl { fill: var(--ink); font-size: 10.5px; font-weight: 700; }
+  .rsd-tile-skip { fill: var(--paper-elevated); stroke: var(--rule); stroke-dasharray: 4 2.5; opacity: 0.7; }
+  .tile-lbl { fill: var(--ink); font-size: 10.5px; font-weight: 700; font-family: var(--font-mono); }
   .tile-lbl-muted { fill: var(--ink-muted); }
-  .tile-lbl-accent { fill: var(--accent); font-size: 10px; }
-  .tile-sub { fill: var(--ink-muted); font-size: 9.5px; }
+  .tile-lbl-accent { fill: var(--accent); font-size: 9.5px; }
+  .tile-sub { fill: var(--ink-muted); font-size: 9.2px; }
+  .rsd-meter-bg { fill: var(--rule); opacity: 0.45; }
+  .rsd-meter-fill { fill: var(--accent); }
   .rsd-node.is-dim { opacity: 0.25; }
   .rsd-node.is-hi .node-card { stroke: var(--accent); stroke-width: 2.3; }
   .arch-caption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-muted); text-align: center; min-height: 1.4em; }

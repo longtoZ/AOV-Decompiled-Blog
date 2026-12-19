@@ -38,9 +38,9 @@ Kéo chúng về máy tính Windows bằng `adb pull` cho chúng tôi **140 tệ
 
 <BundleDecryptDiagram />
 
-1. **Hoán vị lại & giải mã header 16 byte (`file[0x1D:0x2D]`):** Trước khi giải mã, bộ phân tích sắp xếp lại các byte (đảo ngược 8 byte đầu, rồi đảo ngược hai nhóm 4 byte) và chạy **AES-128-CBC** với khóa và IV khôi phục từ `libunity.so`—hé lộ các giá trị thực của `size`, `compressedSize` và `uncompressedSize`.
-2. **Giải mã & giải nén `blocksInfo` (`file[0x40 : 0x40 + csz]`):** Dùng chuỗi seed tĩnh 16 byte từ `libunity.so` làm cả khóa lẫn IV, hệ thống chạy **SM4-CBC** (giữ nguyên mọi byte lẻ ở cuối không chạm tới), giải nén bằng **LZ4**, rồi đọc bảng thư mục tùy biến của AoV nơi `size` và `offset` bị hoán đổi vị trí.
-3. **Đọc các khối dữ liệu:** Với mỗi khối bên trong bundle, nó chạy **SM4-CBC** *chỉ khi* cờ khối `0x200` được bật (thực tế hầu hết bundle ảnh đại diện tướng và bản đồ đều không bị mã hóa một khi `blocksInfo` đã được mở khóa), sau đó chuyển kho lưu trữ `CAB-…` bên trong cho `UnityPy`.
+1. **Sắp xếp lại & giải mã header 16 byte (`file[0x1D:0x2D]`):** Đầu tiên, bộ phân tích đảo lại các byte header bị xáo trộn rồi mở khóa bằng **AES-128-CBC** với khóa lấy từ `libunity.so`, làm lộ kích thước và bố cục thật của gói.
+2. **Giải mã & giải nén bảng mục lục (`blocksInfo`):** Tiếp theo, hệ thống mở khóa bảng mục lục bằng **SM4-CBC** với chuỗi seed 16 byte cố định trong `libunity.so`, giải nén bằng **LZ4** và đọc danh sách tệp tùy biến của AoV (nơi `size` và `offset` bị đổi chỗ cho nhau).
+3. **Đọc các khối dữ liệu:** Cuối cùng, nó chỉ giải mã những khối có gắn cờ `0x200` (thực tế hầu hết bundle ảnh tướng và bản đồ đều đọc được ngay sau khi mở mục lục) rồi chuyển phần dữ liệu bên trong cho `UnityPy`.
 
 ### Bước 3: Giải nén ra ảnh PNG
 

@@ -307,6 +307,44 @@ const compareRightDefault = MAPS[4];
     overflow-y: auto;
   }
 
+  .mes-root.is-fs-entering {
+    animation: mesFsEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .mes-root.is-fs-exiting {
+    animation: mesFsExit 0.2s ease forwards;
+    pointer-events: none;
+  }
+
+  @keyframes mesFsEnter {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes mesFsExit {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mes-root.is-fs-entering,
+    .mes-root.is-fs-exiting {
+      animation: none !important;
+    }
+  }
+
   .mes-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -919,13 +957,53 @@ const compareRightDefault = MAPS[4];
     });
 
     const fsBtn = root.querySelector('[data-mes-fs]');
+    let fsTimer = null;
+    let fsAnimating = false;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    mapEvolutionCleanups.push(() => {
+      if (fsTimer) clearTimeout(fsTimer);
+      document.body.style.overflow = '';
+    });
+
     fsBtn?.addEventListener('click', () => {
-      const fs = root.classList.toggle('is-fullscreen');
-      fsBtn.setAttribute('aria-pressed', fs ? 'true' : 'false');
-      const lbl = fs ? fsBtn.getAttribute('data-label-exit') : fsBtn.getAttribute('data-label-enter');
-      if (lbl) {
-        fsBtn.setAttribute('aria-label', lbl);
-        fsBtn.setAttribute('title', lbl);
+      if (fsAnimating) return;
+      const isCurrentlyFs = root.classList.contains('is-fullscreen');
+      if (!isCurrentlyFs) {
+        root.classList.add('is-fullscreen');
+        if (!reducedMotion) {
+          root.classList.remove('is-fs-exiting');
+          root.classList.add('is-fs-entering');
+          if (fsTimer) clearTimeout(fsTimer);
+          fsTimer = setTimeout(() => root.classList.remove('is-fs-entering'), 270);
+        }
+        document.body.style.overflow = 'hidden';
+        fsBtn.setAttribute('aria-pressed', 'true');
+        const lbl = fsBtn.getAttribute('data-label-exit');
+        if (lbl) {
+          fsBtn.setAttribute('aria-label', lbl);
+          fsBtn.setAttribute('title', lbl);
+        }
+      } else {
+        fsBtn.setAttribute('aria-pressed', 'false');
+        const lbl = fsBtn.getAttribute('data-label-enter');
+        if (lbl) {
+          fsBtn.setAttribute('aria-label', lbl);
+          fsBtn.setAttribute('title', lbl);
+        }
+        if (reducedMotion) {
+          root.classList.remove('is-fullscreen', 'is-fs-entering', 'is-fs-exiting');
+          document.body.style.overflow = '';
+          return;
+        }
+        fsAnimating = true;
+        root.classList.remove('is-fs-entering');
+        root.classList.add('is-fs-exiting');
+        if (fsTimer) clearTimeout(fsTimer);
+        fsTimer = setTimeout(() => {
+          root.classList.remove('is-fullscreen', 'is-fs-exiting');
+          document.body.style.overflow = '';
+          fsAnimating = false;
+        }, 200);
       }
     }, { signal });
 

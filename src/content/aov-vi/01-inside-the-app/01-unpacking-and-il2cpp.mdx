@@ -13,7 +13,6 @@ sources:
 import ApkVsXapkDiagram from '../../../components/ApkVsXapkDiagram.astro';
 import UnpackLayersDiagram from '../../../components/UnpackLayersDiagram.astro';
 import HybridDumpDiagram from '../../../components/HybridDumpDiagram.astro';
-import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 
 # Bên trong ứng dụng: XAPK, nén Oodle và IL2CPP
 
@@ -81,12 +80,6 @@ Thay vào đó, phương pháp **Hybrid Static Dump** của chúng tôi ghép ph
 | `Image` / `Method` / `Field` | `40 B` / `32 B` / `12 B` | Cấu trúc chuẩn |
 
 <HybridDumpDiagram />
-
-<ImagePlaceholder
-  title="Dịch ngược libil2cpp.so trong Ghidra + GhidraMCP"
-  caption="Ảnh chụp Ghidra hiển thị tên class/method đã khôi phục cùng phần dịch ngược có AI hỗ trợ."
-  filename="01-ghidra-mcp.png"
-/>
 
 Sau khi `py_dump.py` chạy xong, việc thực thi **`AovRenameAll.java`** trong **Ghidra** sẽ tự động đổi tên hàng loạt toàn bộ **255,534** địa chỉ hàm, và **GhidraMCP** cho phép trợ lý AI dịch ngược cũng như giải thích các hàm chiến đấu chỉ trong vài phút.
 

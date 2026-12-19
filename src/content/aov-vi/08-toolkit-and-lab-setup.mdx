@@ -2,7 +2,7 @@
 title: "Bộ công cụ, Thiết lập Lab & Những câu hỏi bỏ ngỏ"
 section: "Journey & Lab"
 order: 2
-summary: "Chuyến tham quan hậu trường các công cụ trên Windows, WSL2 và Android đã vận hành cuộc điều tra kéo dài năm tuần — và những gì vẫn chưa có lời giải."
+summary: "Chuyến tham quan hậu trường các công cụ trên Windows, WSL2 và Android đã vận hành cuộc điều tra kéo dài sáu tuần — và những gì vẫn chưa có lời giải."
 status: "draft"
 sources:
   - "JOURNEY-SUMMARY.md"
@@ -14,7 +14,7 @@ import LabSetupDiagram from '../../components/LabSetupDiagram.astro';
 
 # Bộ công cụ, Thiết lập Lab & Những câu hỏi bỏ ngỏ
 
-Mọi người thường tưởng tượng việc dịch ngược diễn ra bên trong một màn hình terminal kiểu phim ảnh tràn ngập mã assembly xanh lục cuộn liên tục. Thực tế, toàn bộ cuộc điều tra kéo dài năm tuần của chúng tôi chạy trên một chiếc laptop Windows duy nhất bằng sự kết hợp thực dụng giữa **Windows**, **WSL2 (Ubuntu)** và một trình giả lập Android **LDPlayer 9** đã root.
+Mọi người thường tưởng tượng việc dịch ngược diễn ra bên trong một màn hình terminal kiểu phim ảnh tràn ngập mã assembly xanh lục cuộn liên tục. Thực tế, toàn bộ cuộc điều tra kéo dài sáu tuần của chúng tôi chạy trên một chiếc laptop Windows duy nhất bằng sự kết hợp thực dụng giữa **Windows**, **WSL2 (Ubuntu)** và một trình giả lập Android **LDPlayer 9** đã root.
 
 Mỗi công cụ trong bộ đồ nghề đều xứng đáng có mặt nhờ tuân thủ một nguyên tắc nghiêm ngặt: **không hook xâm lấn, lặp thử nghiệm ngoại tuyến nhanh và kiểm thử tái lập được**.
 
@@ -54,7 +54,7 @@ Ngay cả khi đó, việc khởi động giả lập và nạp lại replay m�
 
 ## Những giới hạn trung thực & Câu hỏi bỏ ngỏ
 
-Một nhật ký dịch ngược chỉ đáng tin cậy khi nó liệt kê cả những mảnh ghép chưa giải được. Bốn giới hạn rõ ràng vẫn còn tồn tại khi kết thúc hành trình năm tuần của chúng tôi:
+Một nhật ký dịch ngược chỉ đáng tin cậy khi nó liệt kê cả những mảnh ghép chưa giải được. Bốn giới hạn rõ ràng vẫn còn tồn tại khi kết thúc hành trình sáu tuần của chúng tôi:
 
 - **Trận đấu online trực tiếp:** Cơ chế tự động tìm actor và đội hình `--auto` đã được xác minh đầu-cuối trên các bản phát lại và mẫu dữ liệu giả lập, nhưng chưa được quan sát bên trong một trận đấu xếp hạng trực tiếp.
 - **Ngữ nghĩa Fog of War đầy đủ:** `live_view.py` vẽ vòng tròn tầm nhìn `iSightR` cơ bản của từng tướng (`7,000` đơn vị thô đối với phần lớn tướng). Nó chưa mô phỏng các bùa lợi tăng tầm nhìn (`+0x7c`), sự che khuất của tường địa hình, tàng hình trong bụi cỏ, hay tầm nhìn từ lính, trụ và mắt.

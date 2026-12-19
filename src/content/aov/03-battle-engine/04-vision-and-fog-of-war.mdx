@@ -11,7 +11,6 @@ sources:
 ---
 
 import FogOfWarDemo from '../../../components/FogOfWarDemo.astro';
-import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 
 # Vision, Sight Circles, and Fog of War
 
@@ -20,12 +19,6 @@ Here is one of the biggest surprises in reverse-engineering a mobile MOBA: **Are
 Because the game runs on **Lockstep**, your phone *must* simulate all 10 heroes every 66 ms or the match would fall out of sync. Even when an enemy assassin is hiding in the far jungle, their exact `(X, Y, Z)` coordinates are updating inside your device's **RAM**. **Fog of War** is simply the visibility rulebook that hides their 3D model and minimap icon from your screen.
 
 <FogOfWarDemo />
-
-<ImagePlaceholder
-  title="Fog of War & Grass Stealth In-Game"
-  caption="Screenshot showing darkened Fog of War areas vs. lit hero vision and bush concealment."
-  filename="08-fog-of-war.png"
-/>
 
 ## Sight Circles (`iSightR`) vs. Full Engine Fog
 

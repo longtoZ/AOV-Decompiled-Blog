@@ -1,6 +1,6 @@
 <figure class="arch-fig" data-journey-tl>
   <div class="arch-canvas">
-    <svg viewBox="0 0 820 220" class="arch-svg" role="img" aria-label="Five-week reverse-engineering timeline from Nov 5 to Dec 13, 2026">
+    <svg viewBox="0 0 820 220" class="arch-svg" role="img" aria-label="Six-week reverse-engineering timeline from Oct 29 to Dec 19, 2026">
       <defs>
         <pattern id="jt-dots" width="18" height="18" patternUnits="userSpaceOnUse">
           <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.6" />
@@ -10,56 +10,65 @@
       <rect x="0" y="0" width="820" height="220" fill="url(#jt-dots)" />
 
       <!-- Horizontal Spine -->
-      <line x1="78" y1="112" x2="742" y2="112" stroke="var(--rule)" stroke-width="2.5" />
+      <line x1="68" y1="112" x2="752" y2="112" stroke="var(--rule)" stroke-width="2.5" />
 
       <!-- Milestone 1 -->
       <g class="jt-node" data-jt="m1" tabindex="0">
-        <line x1="88" y1="74" x2="88" y2="112" class="jt-stem" />
-        <circle cx="88" cy="112" r="7" class="jt-dot" />
-        <rect x="20" y="20" width="136" height="56" rx="8" class="node-card" />
-        <text x="88" y="42" text-anchor="middle" class="jt-date">NOV 5&ndash;9</text>
-        <text x="88" y="60" text-anchor="middle" class="jt-lbl">Oodle + Dump</text>
+        <line x1="76" y1="74" x2="76" y2="112" class="jt-stem" />
+        <circle cx="76" cy="112" r="7" class="jt-dot" />
+        <rect x="14" y="20" width="124" height="56" rx="8" class="node-card" />
+        <text x="76" y="42" text-anchor="middle" class="jt-date">OCT 29&ndash;NOV 9</text>
+        <text x="76" y="60" text-anchor="middle" class="jt-lbl">Oodle + Dump</text>
       </g>
 
       <!-- Milestone 2 -->
       <g class="jt-node" data-jt="m2" tabindex="0">
-        <line x1="248" y1="112" x2="248" y2="148" class="jt-stem" />
-        <circle cx="248" cy="112" r="7" class="jt-dot" />
-        <rect x="172" y="148" width="152" height="56" rx="8" class="node-card" />
-        <text x="248" y="170" text-anchor="middle" class="jt-date">NOV 30&ndash;DEC 2</text>
-        <text x="248" y="188" text-anchor="middle" class="jt-lbl">UDP + Navmesh</text>
+        <line x1="208" y1="112" x2="208" y2="148" class="jt-stem" />
+        <circle cx="208" cy="112" r="7" class="jt-dot" />
+        <rect x="142" y="148" width="132" height="56" rx="8" class="node-card" />
+        <text x="208" y="170" text-anchor="middle" class="jt-date">NOV 24&ndash;DEC 2</text>
+        <text x="208" y="188" text-anchor="middle" class="jt-lbl">UDP + Navmesh</text>
       </g>
 
       <!-- Milestone 3 -->
       <g class="jt-node" data-jt="m3" tabindex="0">
-        <line x1="410" y1="74" x2="410" y2="112" class="jt-stem" />
-        <circle cx="410" cy="112" r="7" class="jt-dot jt-dot-warn" />
-        <rect x="334" y="20" width="152" height="56" rx="8" class="node-card jt-warn" />
-        <text x="410" y="42" text-anchor="middle" class="jt-date">DEC 3&ndash;7</text>
-        <text x="410" y="60" text-anchor="middle" class="jt-lbl">Unicorn &amp; QEMU</text>
+        <line x1="340" y1="74" x2="340" y2="112" class="jt-stem" />
+        <circle cx="340" cy="112" r="7" class="jt-dot jt-dot-warn" />
+        <rect x="274" y="20" width="132" height="56" rx="8" class="node-card jt-warn" />
+        <text x="340" y="42" text-anchor="middle" class="jt-date">DEC 3&ndash;7</text>
+        <text x="340" y="60" text-anchor="middle" class="jt-lbl">Unicorn &amp; QEMU</text>
       </g>
 
       <!-- Milestone 4 -->
       <g class="jt-node" data-jt="m4" tabindex="0">
-        <line x1="572" y1="112" x2="572" y2="148" class="jt-stem" />
-        <circle cx="572" cy="112" r="7" class="jt-dot" />
-        <rect x="496" y="148" width="152" height="56" rx="8" class="node-card" />
-        <text x="572" y="170" text-anchor="middle" class="jt-date">DEC 9</text>
-        <text x="572" y="188" text-anchor="middle" class="jt-lbl">mem_watch Truth</text>
+        <line x1="472" y1="112" x2="472" y2="148" class="jt-stem" />
+        <circle cx="472" cy="112" r="7" class="jt-dot" />
+        <rect x="406" y="148" width="132" height="56" rx="8" class="node-card" />
+        <text x="472" y="170" text-anchor="middle" class="jt-date">DEC 9</text>
+        <text x="472" y="188" text-anchor="middle" class="jt-lbl">mem_watch Truth</text>
       </g>
 
       <!-- Milestone 5 -->
       <g class="jt-node" data-jt="m5" tabindex="0">
-        <line x1="732" y1="74" x2="732" y2="112" class="jt-stem" />
-        <circle cx="732" cy="112" r="8" class="jt-dot jt-dot-accent" />
-        <rect x="654" y="20" width="152" height="56" rx="8" class="node-card node-accent" />
-        <text x="730" y="42" text-anchor="middle" class="jt-date">DEC 11&ndash;13</text>
-        <text x="730" y="60" text-anchor="middle" class="jt-lbl">pos_stream Live</text>
+        <line x1="604" y1="74" x2="604" y2="112" class="jt-stem" />
+        <circle cx="604" cy="112" r="7" class="jt-dot" />
+        <rect x="538" y="20" width="132" height="56" rx="8" class="node-card" />
+        <text x="604" y="42" text-anchor="middle" class="jt-date">DEC 11&ndash;13</text>
+        <text x="604" y="60" text-anchor="middle" class="jt-lbl">pos_stream Live</text>
+      </g>
+
+      <!-- Milestone 6 -->
+      <g class="jt-node" data-jt="m6" tabindex="0">
+        <line x1="736" y1="112" x2="736" y2="148" class="jt-stem" />
+        <circle cx="736" cy="112" r="8" class="jt-dot jt-dot-accent" />
+        <rect x="668" y="148" width="138" height="56" rx="8" class="node-card node-accent" />
+        <text x="737" y="170" text-anchor="middle" class="jt-date">DEC 14&ndash;19</text>
+        <text x="737" y="188" text-anchor="middle" class="jt-lbl">3D Maps &amp; Stealth</text>
       </g>
     </svg>
   </div>
   <figcaption class="arch-caption" data-jt-cap>
-    Hover any milestone along the 5-week timeline to see what worked and what forced a pivot.
+    Hover any milestone along the 6-week timeline to see what worked and what forced a pivot.
   </figcaption>
 </figure>
 
@@ -76,7 +85,7 @@
   .node-accent { stroke: var(--accent); }
   .jt-warn { stroke: var(--callout-border); }
   .jt-date { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; fill: var(--accent); }
-  .jt-lbl { font-size: 12px; font-weight: 700; fill: var(--ink); }
+  .jt-lbl { font-size: 11.5px; font-weight: 700; fill: var(--ink); }
   .jt-node.is-dim { opacity: 0.28; }
   .jt-node.is-hi .node-card { stroke: var(--accent); stroke-width: 2.3; }
   .jt-node.is-hi .jt-dot { fill: var(--accent); stroke: var(--accent); }
@@ -84,13 +93,14 @@
 </style>
 
 <script>
-  const DEF = 'Hover any milestone along the 5-week timeline to see what worked and what forced a pivot.';
+  const DEF = 'Hover any milestone along the 6-week timeline to see what worked and what forced a pivot.';
   const CAPS: Record<string, string> = {
-    m1: 'Nov 5–9: Unpacked 6 Oodle chunks (305 MB) and recovered 34,370 classes via Hybrid Static Dump.',
-    m2: 'Nov 30–Dec 2: Decrypted 11,676 UDP frames, matched .abc replays, and dropped off-map errors to 0 with Navmesh.',
+    m1: 'Oct 29–Nov 9: Unpacked 6 Oodle chunks (305 MB) and recovered 34,370 classes via Hybrid Static Dump.',
+    m2: 'Nov 24–Dec 2: Decrypted 11,676 UDP frames, matched .abc replays, and dropped off-map errors to 0 with Navmesh.',
     m3: 'Dec 3–7: Unicorn M5 hit 0/24 hash matches; QEMU booted 88 assemblies in 2.2 s but lacked libunity.so.',
     m4: 'Dec 9: Read-only mem_watch proved walking exact on Hero 141 (max error 995 across 8,012 frames).',
     m5: 'Dec 11–13: Built pos_stream + live_view.py at 60 Hz, decoded 316 Databin JSONs, and unpacked 140 AssetBundles.',
+    m6: 'Dec 14–19: Added resident-only pagemap scanning (0 trap faults on arm64), extracted 5 eras of 3D 5v5 maps (Map 1.0–5.0), and shipped the bilingual interactive blog.',
   };
 
   const init = () => {
@@ -118,5 +128,6 @@
       fig.addEventListener('mouseleave', reset);
     }
   };
+  init();
   document.addEventListener('astro:page-load', init);
 </script>

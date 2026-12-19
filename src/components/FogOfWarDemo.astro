@@ -1,31 +1,31 @@
 <figure class="arch-fig" data-fog-demo>
   <div class="arch-canvas">
-    <svg viewBox="0 0 820 220" class="arch-svg" role="img" aria-label="Fog of War sight circles and brush stealth">
+    <svg viewBox="0 0 820 320" class="arch-svg" role="img" aria-label="Fog of War sight circles and brush stealth">
       <defs>
         <pattern id="fg-dots" width="18" height="18" patternUnits="userSpaceOnUse">
           <circle cx="2" cy="2" r="1" fill="var(--rule)" opacity="0.65" />
         </pattern>
       </defs>
 
-      <rect x="0" y="0" width="820" height="220" fill="url(#fg-dots)" />
+      <rect x="0" y="0" width="820" height="320" fill="url(#fg-dots)" />
 
       <!-- Grass brush -->
-      <rect x="370" y="65" width="110" height="90" rx="14" class="fg-brush" />
-      <text x="425" y="88" text-anchor="middle" class="fg-brush-lbl">Grass Brush</text>
+      <rect x="370" y="115" width="110" height="90" rx="14" class="fg-brush" />
+      <text x="425" y="138" text-anchor="middle" class="fg-brush-lbl">Grass Brush</text>
 
       <!-- Blue sight circle (7000 units) -->
-      <circle cx="170" cy="110" r="130" class="fg-sight-blue" />
+      <circle cx="170" cy="160" r="130" class="fg-sight-blue" />
       <!-- Orange sight circle -->
-      <circle cx="650" cy="110" r="130" class="fg-sight-orange" data-fg-orange-sight />
+      <circle cx="650" cy="160" r="130" class="fg-sight-orange" data-fg-orange-sight />
 
       <!-- Blue hero -->
-      <circle cx="170" cy="110" r="11" class="fg-hero-blue" />
-      <text x="170" y="138" text-anchor="middle" class="fg-lbl">Blue (You &middot; iSightR 7000)</text>
+      <circle cx="170" cy="160" r="11" class="fg-hero-blue" />
+      <text x="170" y="188" text-anchor="middle" class="fg-lbl">Blue (You &middot; iSightR 7000)</text>
 
       <!-- Orange hero -->
       <g data-fg-orange-group>
-        <circle cx="650" cy="110" r="11" class="fg-hero-orange" data-fg-orange-dot />
-        <text x="650" y="138" text-anchor="middle" class="fg-lbl" data-fg-orange-lbl>Orange Enemy</text>
+        <circle cx="650" cy="160" r="11" class="fg-hero-orange" data-fg-orange-dot />
+        <text x="650" y="188" text-anchor="middle" class="fg-lbl" data-fg-orange-lbl>Orange Enemy</text>
       </g>
     </svg>
 

@@ -2,7 +2,7 @@
 title: "Multi-Version AssetBundle Extraction & 3D Map Reconstruction"
 section: "Inside the App"
 order: 4
-summary: "How we extracted, decrypted, and reconstructed 5v5 3D maps across five AoV versions (v1.17.2.1 to v1.64.1.7) using UnityPy, UnityPyAOV, and Three.js."
+summary: "How we extracted, decrypted, and reconstructed 5v5 3D maps across five AoV versions (v1.17.2.1 to v1.64.1.7)."
 status: "draft"
 sources:
   - "docs/extraction/bundle_encryption.md"
@@ -13,53 +13,53 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 # Multi-Version AssetBundle Extraction & 3D Map Reconstruction
 
-Extracting a single version of Arena of Valor is one thing—reconstructing **five different map eras** (`v1.17.2.1` through `v1.64.1.7`) means adapting to **Unity engine upgrades, shifting bundle encryption, and completely different terrain shader pipelines**.
+Extracting a single version of Arena of Valor is one thing—rebuilding **five different map eras** (`v1.17.2.1` through `v1.64.1.7`) meant adapting to **Unity engine upgrades, changing file encryption, and completely different ways of painting the terrain**.
 
 ---
 
-## 1. Five Map Eras & Bundle Differences
+## 1. Five Map Eras & What Changed
 
-| Era | Client Version | Terrain & Material Pipeline | 3D Bushes & Skybox |
+| Era | Client Version | How the Terrain Is Painted | 3D Bushes & Sky |
 | :--- | :--- | :--- | :--- |
-| **Map 1.0** | `v1.17.2.1` | Standard `_MainTex` diffuse + `LightmapFar-*` lightmaps | 39 static `PGD_P_13Grass_*` bushes included; `PGD_13SkyBox_01` |
-| **Map 2.0** | `v1.24.1.2` | `_Splat0` + `_Splat1` terrain blending; props baked into `PGD_P_15Props_*` | Bushes baked into prop meshes; no skybox in bundle |
-| **Map 3.0** | `v1.41.2.1` | `_MainTex`/`_Splat0` + `_Splat1` with `color.g` vertex weights | 12 disconnected skybox strips replaced by a 360° cylinder; bushes imported |
-| **Map 4.0** | `v1.44.1.10` | `_MainTex` + channel-packed `_Splat1` (custom Unity shader) | DLC scene bundles missing from base OBB; low-detail shader reconstruction + imported bushes |
-| **Map 5.0** | `v1.64.1.7` | Encrypted bundles + pre-baked `ART_5V5_06_Lv5_Mapping_Terrain_Bake_*` tiles | 37 native `M_5V5_06_Grass_*` 3D bushes + `P_5V5_03SkyBox_B01` bowl |
+| **Map 1.0** | `v1.17.2.1` | Classic single-texture ground with baked lighting | 39 standalone 3D bushes included; standard skybox |
+| **Map 2.0** | `v1.24.1.2` | Two-layer ground blending; props merged into larger chunks | Bushes merged into prop meshes; no skybox in bundle |
+| **Map 3.0** | `v1.41.2.1` | Two-layer ground blending guided by vertex colors | 12 sky strips replaced by a 360° sky cylinder; bushes imported |
+| **Map 4.0** | `v1.44.1.10` | Custom Unity terrain shader with packed texture channels | Map files downloaded as DLC; shader rebuilt for the web |
+| **Map 5.0** | `v1.64.1.7` | Encrypted bundles + pre-baked terrain tiles | 37 native 3D bushes + full dome skybox |
 
 ---
 
-## 2. Extraction & Decryption Toolchain
+## 2. Finding & Decrypting the Map Files
 
-### 2.1 Locating Scene Bundles (`OBB` vs. `DLC` via `AllResFileList.txt`)
-Every AoV APK/OBB ships an `assets/AllResFileList.txt` manifest listing every bundle path, hash, byte size, and whether it is **static (`|S`)** or **on-demand DLC**:
-- **Base OBB (`assets/bin/Data` + `assets/assetbundle/`):** Older versions (`1.17`, `1.24`) and core UI/common assets live directly in split `.assets` files (`sharedassets*.assets.split*`) or unencrypted `.assetbundle` archives.
-- **On-Demand DLC (`Resources/<version>/assetbundle/scene/`):** Newer versions (`1.44`, `1.64`) omit heavy scene bundles (`scene_artist_5v5_v4*.assetbundle`) from the base OBB. Entries without `|S` are downloaded from the CDN at runtime and must be pulled from an emulator via `adb pull` after loading into a 5v5 match.
+### 2.1 Base Installer vs. Downloaded Map Data (`AllResFileList.txt`)
+Every AoV installer includes a manifest file (`assets/AllResFileList.txt`) listing all art files, their sizes, and whether they ship inside the installer or download later:
+- **Older versions (`v1.17`, `v1.24`):** Map geometry and textures sit directly inside the installer's `assets/` folder as standard Unity `.assets` or unencrypted `.assetbundle` files.
+- **Newer versions (`v1.44`, `v1.64`):** Heavy 5v5 map bundles are omitted from the base download to keep the installer small. The game downloads them on demand when you load a match, so we pulled them from the emulator with `adb pull`.
 
-### 2.2 Decrypting `UnityFS` Archives (`UnityPy` vs. `UnityPyAOV`)
-- **Standard `UnityPy` (`v1.17`–`v1.44`):** Reads standard `UnityFS` containers (LZ4/LZMA compressed block streams) and `sharedassets*.assets` directly without custom keys.
-- **`UnityPyAOV` (`v1.64.1.7`):** Standard `UnityPy` fails with *"The BundleFile is encrypted, but no key was provided!"* because AoV flips encryption flag `0x400` in the `UnityFS` header. Reversing `libunity.so` revealed a three-stage unscrambler (header flag check → custom keystream/XOR pass → LZ4 block decompression), implemented in `UnityPyAOV` so `UnityPy.load()` can read encrypted `.assetbundle` files transparently.
+### 2.2 Unlocking Encrypted Bundles (`UnityPy` vs. `UnityPyAOV`)
+- **Versions `v1.17`–`v1.44`:** Standard `UnityPy` reads these files directly with no decryption key.
+- **Version `v1.64.1.7`:** Standard `UnityPy` stops with *"The BundleFile is encrypted, but no key was provided!"* because AoV turns on a custom encryption flag (`0x400`) in the file header. By inspecting `libunity.so`, we wrote `UnityPyAOV` to automatically unscramble the header and decrypt the compressed blocks so the files open normally.
 
-### 2.3 Extracting `Mesh`, `Material`, and `Texture2D` Objects
-Once a bundle or `.assets` file is opened, our extraction script walks the object graph:
-1. **`Mesh`:** Unpacks `m_VertexData` streams (`position`, `uv0`, `uv2`, `color`) and `m_IndexBuffer` triangles, applying `GameObject` / `Transform` world matrices and Unity `m_LightmapTilingOffset` (`lightmapST`).
-2. **`Material`:** Reads `m_SavedProperties.m_TexEnvs` to map shader slots (`_MainTex`, `_Splat0`, `_Splat1`, `_AlphaTex`, `_LightTex`) along with each texture's UV `scale` and `offset`.
-3. **`Texture2D`:** Decodes mobile GPU formats (ETC2, ASTC, DXT) to `.png`. When a material uses a separate `_AlphaTex` mask (foliage/decals), Python + Pillow composites RGB + Alpha into a single `<matName>_rgba.png` texture.
-
----
-
-## 3. Packing Geometry for the Browser (`scene_buffers.bin`)
-
-Instead of exporting bloated text `.obj`/`.gltf` files for 100–340 submeshes per map, each scene is packed into three lightweight files:
-
-1. **`scene_buffers.bin`:** Contiguous little-endian binary buffer storing `Float32Array` (`position`, `uv0`, `uv2`, `color`) and `Uint32Array` (`indices`) slices.
-2. **`scene_data.json`:** Byte-offset + element-count table (`pos: [offset, count]`, `uv0`, `uv2`, `col`, `idx`, `lightmapST`, `material`) so Three.js creates `BufferGeometry` views with zero parsing overhead.
-3. **`scene_materials.json`:** Maps Unity material names to texture files (`_MainTex`, `_Splat0`, `_Splat1`, `_AlphaTex`, `_LightTex`) and UV tiling/offset vectors.
+### 2.3 Pulling Out 3D Models, Materials, and Textures
+Once a map bundle is unlocked, our extraction script pulls out three things:
+1. **3D Shapes (Meshes):** The 3D triangles, UV coordinates, and world positions for the ground, walls, rivers, and props.
+2. **Materials:** Which texture images belong to each surface (such as grass, stone, or river water) and how they tile across the ground.
+3. **Images (Textures):** Mobile GPU images (ETC2, ASTC, DXT) converted into standard `.png` files. When foliage or decals store their transparency in a separate mask image, Python merges the color and mask into a single transparent PNG.
 
 ---
 
-## 4. Shader Reconstruction & WebP Optimization
+## 3. Packing 3D Maps for the Browser
 
-- **Custom Vertex-Color Splatting:** Unity's terrain shaders blend `_MainTex`/`_Splat0` with `_Splat1` in world-space `XZ` coordinates (`vFowWorldPos.xz * scale + offset`) driven by vertex color channel `color.g`. When `1.44.1.10`'s proprietary shader parameters weren't in the bundle export, we reconstructed the grass/river blend in Three.js `onBeforeCompile`.
-- **Crystal & Tower Orientation:** Exported `.obj` bases (`blue_base.obj` in `1.44` and `1.64`) had `+Z` as their vertical axis and underground roots, requiring `-Math.PI / 2` X-rotation and `groundAtZero = true` normalization.
-- **WebP Bundle Compression:** Converting all `.png` textures across the 5 viewers to **WebP (`quality=82`)** with Python + Pillow shrunk the total 3D bundle from **137.07 MB → 63.69 MB (`-53.5%`)**, enabling direct static hosting and lazy-loaded `<iframe>` embeds in the [5v5 Map Evolution](../../11-map-evolution) showcase.
+Instead of exporting huge text-based `.obj` or `.gltf` files for 100–340 separate pieces per map, each 3D battlefield is packed into three compact files:
+
+1. **`scene_buffers.bin`:** One compact binary file holding all raw 3D vertex positions, colors, and triangle indices ready for the GPU.
+2. **`scene_data.json`:** A small table of byte offsets telling the browser where each map piece starts and ends inside `scene_buffers.bin`.
+3. **`scene_materials.json`:** A lookup list matching each map piece to its texture images and tiling settings.
+
+---
+
+## 4. Fixing Shaders, Models, and File Sizes
+
+- **Rebuilding Terrain Blending:** Older and newer AoV maps blend grass, dirt, and river textures together using vertex color weights. Where `v1.44.1.10` used a custom Unity shader whose parameters weren't exported, we recreated the grass-and-river blend in Three.js.
+- **Fixing Upright Crystals & Towers:** Some exported `.obj` tower and base models lay on their side or sank slightly below `y = 0`, so the viewer rotates them upright and snaps their base cleanly to the ground.
+- **Shrinking Textures with WebP:** Converting `.png` textures across all 5 viewers to **WebP (`quality=82`)** cut the total 3D map size from **137.07 MB down to 63.69 MB (`-53.5%`)**, making the interactive viewers fast to load in the [5v5 Map Evolution](../../11-map-evolution) showcase.

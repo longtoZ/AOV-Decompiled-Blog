@@ -2,7 +2,7 @@
 title: "Trích xuất AssetBundle đa phiên bản & Dựng lại Bản đồ 3D"
 section: "Inside the App"
 order: 4
-summary: "Quy trình trích xuất, giải mã và dựng lại bản đồ 5v5 3D qua năm phiên bản Liên Quân (v1.17.2.1 đến v1.64.1.7) bằng UnityPy, UnityPyAOV và Three.js."
+summary: "Cách chúng tôi trích xuất, giải mã và dựng lại bản đồ 5v5 3D qua năm phiên bản Liên Quân (v1.17.2.1 đến v1.64.1.7)."
 status: "draft"
 sources:
   - "docs/extraction/bundle_encryption.md"
@@ -13,53 +13,53 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 # Trích xuất AssetBundle đa phiên bản & Dựng lại Bản đồ 3D
 
-Trích xuất một phiên bản Liên Quân đã khó — dựng lại **năm thế hệ bản đồ 5v5** (`v1.17.2.1` đến `v1.64.1.7`) còn đòi hỏi thích ứng với **nâng cấp engine Unity, thay đổi mã hóa bundle và các pipeline shader địa hình hoàn toàn khác nhau**.
+Trích xuất một phiên bản Liên Quân đã khó — dựng lại **năm thế hệ bản đồ 5v5** (`v1.17.2.1` đến `v1.64.1.7`) còn đòi hỏi thích ứng với **nhiều lần nâng cấp Unity, thay đổi cách mã hóa tệp và những cách vẽ địa hình hoàn toàn khác nhau**.
 
 ---
 
-## 1. Năm thế hệ Bản đồ & Khác biệt Tài nguyên
+## 1. Năm thế hệ Bản đồ & Những điểm thay đổi
 
-| Thế hệ | Phiên bản | Pipeline Địa hình & Vật liệu | Bụi cỏ 3D & Bầu trời |
+| Thế hệ | Phiên bản | Cách vẽ Địa hình & Vật liệu | Bụi cỏ 3D & Bầu trời |
 | :--- | :--- | :--- | :--- |
-| **Map 1.0** | `v1.17.2.1` | Texture `_MainTex` chuẩn + lightmap `LightmapFar-*` | Có sẵn 39 bụi cỏ `PGD_P_13Grass_*`; bầu trời `PGD_13SkyBox_01` |
-| **Map 2.0** | `v1.24.1.2` | Trộn địa hình `_Splat0` + `_Splat1`; vật thể gộp vào `PGD_P_15Props_*` | Bụi cỏ gộp sẵn trong prop; không có skybox trong bundle |
-| **Map 3.0** | `v1.41.2.1` | `_MainTex`/`_Splat0` + `_Splat1` theo trọng số màu đỉnh `color.g` | 12 mảnh skybox rời được thay bằng trụ tròn 360°; bổ sung bụi cỏ 3D |
-| **Map 4.0** | `v1.44.1.10` | `_MainTex` + `_Splat1` nén kênh (shader Unity riêng) | Bundle cảnh DLC không nằm trong OBB gốc; dựng lại chi tiết thấp + bụi cỏ 3D |
-| **Map 5.0** | `v1.64.1.7` | Bundle mã hóa + các ô địa hình bake sẵn `ART_5V5_06_Lv5_Mapping_Terrain_Bake_*` | 37 bụi cỏ 3D gốc `M_5V5_06_Grass_*` + vòm trời `P_5V5_03SkyBox_B01` |
+| **Map 1.0** | `v1.17.2.1` | Phủ một lớp texture cơ bản + ánh sáng dựng sẵn | Có sẵn 39 bụi cỏ 3D; bầu trời chuẩn |
+| **Map 2.0** | `v1.24.1.2` | Trộn hai lớp địa hình; vật thể gộp thành cụm lớn | Bụi cỏ gộp sẵn trong vật thể; không có skybox trong bundle |
+| **Map 3.0** | `v1.41.2.1` | Trộn hai lớp địa hình theo màu đỉnh của mô hình | 12 dải trời rời được thay bằng trụ tròn 360°; bổ sung bụi cỏ 3D |
+| **Map 4.0** | `v1.44.1.10` | Shader địa hình Unity tùy biến nén nhiều kênh màu | Dữ liệu bản đồ tải dạng DLC; dựng lại shader cho web |
+| **Map 5.0** | `v1.64.1.7` | Bundle mã hóa + các ô địa hình dựng sẵn | 37 bụi cỏ 3D gốc + vòm trời đầy đủ |
 
 ---
 
-## 2. Bộ công cụ Trích xuất & Giải mã
+## 2. Tìm kiếm & Giải mã Tệp Bản đồ
 
-### 2.1 Xác định vị trí tài nguyên (`OBB` vs `DLC` qua `AllResFileList.txt`)
-Mỗi APK/OBB của Liên Quân đều chứa tệp `assets/AllResFileList.txt` liệt kê toàn bộ đường dẫn bundle, hash, dung lượng và cờ **tĩnh (`|S`)** hay **DLC tải thêm**:
-- **OBB gốc (`assets/bin/Data` + `assets/assetbundle/`):** Các bản cũ (`1.17`, `1.24`) và tài nguyên dùng chung nằm trực tiếp trong các tệp chia nhỏ `sharedassets*.assets.split*` hoặc `.assetbundle` chưa mã hóa.
-- **DLC tải theo trận (`Resources/<version>/assetbundle/scene/`):** Các bản mới (`1.44`, `1.64`) không đóng gói sẵn bundle cảnh nặng (`scene_artist_5v5_v4*.assetbundle`) trong OBB. Các mục không có cờ `|S` được tải từ CDN khi vào game và phải kéo ra từ giả lập bằng `adb pull` sau khi vào trận 5v5.
+### 2.1 Tệp cài đặt gốc vs. Dữ liệu tải thêm (`AllResFileList.txt`)
+Mỗi bộ cài Liên Quân đều có tệp danh mục `assets/AllResFileList.txt` liệt kê toàn bộ tệp đồ họa, dung lượng và việc chúng nằm sẵn trong bộ cài hay tải về sau:
+- **Các bản cũ (`v1.17`, `v1.24`):** Mô hình và ảnh bề mặt bản đồ nằm trực tiếp trong thư mục `assets/` của bộ cài dưới dạng tệp `.assets` hoặc `.assetbundle` không mã hóa.
+- **Các bản mới (`v1.44`, `v1.64`):** Các gói bản đồ 5v5 nặng được tách khỏi bộ cài gốc để giảm dung lượng tải ban đầu. Game chỉ tải chúng về khi bạn vào trận, nên chúng tôi kéo ra từ giả lập bằng `adb pull`.
 
-### 2.2 Giải mã `UnityFS` (`UnityPy` vs `UnityPyAOV`)
-- **`UnityPy` chuẩn (`v1.17`–`v1.44`):** Đọc trực tiếp các container `UnityFS` chuẩn (nén LZ4/LZMA) và `sharedassets*.assets` mà không cần khóa giải mã.
-- **`UnityPyAOV` (`v1.64.1.7`):** `UnityPy` chuẩn sẽ báo lỗi *"The BundleFile is encrypted, but no key was provided!"* vì Liên Quân bật cờ mã hóa `0x400` trong header `UnityFS`. Quá trình dịch ngược `libunity.so` tìm ra quy trình giải mã 3 bước (kiểm tra cờ header → keystream/XOR → giải nén block LZ4), được tích hợp vào `UnityPyAOV` để `UnityPy.load()` đọc mượt các `.assetbundle` mã hóa.
+### 2.2 Mở khóa Bundle mã hóa (`UnityPy` vs. `UnityPyAOV`)
+- **Phiên bản `v1.17`–`v1.44`:** Công cụ `UnityPy` chuẩn đọc thẳng các tệp này mà không cần khóa giải mã.
+- **Phiên bản `v1.64.1.7`:** `UnityPy` chuẩn báo lỗi *"The BundleFile is encrypted, but no key was provided!"* vì Liên Quân bật cờ mã hóa riêng (`0x400`) trong phần đầu tệp. Sau khi phân tích `libunity.so`, chúng tôi viết `UnityPyAOV` để tự động giải xáo trộn phần đầu và giải mã các khối nén để đọc tệp như bình thường.
 
-### 2.3 Trích xuất `Mesh`, `Material` và `Texture2D`
-Sau khi mở bundle hoặc tệp `.assets`, script trích xuất duyệt cây đối tượng:
-1. **`Mesh`:** Giải nén các luồng `m_VertexData` (`position`, `uv0`, `uv2`, `color`) và `m_IndexBuffer`, áp dụng ma trận `Transform` cùng `m_LightmapTilingOffset` (`lightmapST`) của Unity.
-2. **`Material`:** Đọc `m_SavedProperties.m_TexEnvs` để ánh xạ các slot shader (`_MainTex`, `_Splat0`, `_Splat1`, `_AlphaTex`, `_LightTex`) kèm hệ số `scale`/`offset` của UV.
-3. **`Texture2D`:** Giải mã định dạng GPU di động (ETC2, ASTC, DXT) sang `.png`. Với vật liệu có kênh mặt nạ `_AlphaTex` tách rời (lá cây/decal), Python + Pillow gộp RGB + Alpha thành một tệp `<matName>_rgba.png` duy nhất.
-
----
-
-## 3. Đóng gói Hình học cho Trình duyệt (`scene_buffers.bin`)
-
-Thay vì xuất `.obj`/`.gltf` dạng văn bản cồng kềnh cho 100–340 submesh mỗi bản đồ, mỗi cảnh được nén thành ba tệp gọn nhẹ:
-
-1. **`scene_buffers.bin`:** Bộ đệm nhị phân little-endian liên tục chứa `Float32Array` (`position`, `uv0`, `uv2`, `color`) và `Uint32Array` (`indices`).
-2. **`scene_data.json`:** Bảng offset + số phần tử (`pos: [offset, count]`, `uv0`, `uv2`, `col`, `idx`, `lightmapST`, `material`) để Three.js tạo `BufferGeometry` trực tiếp không tốn chi phí parse.
-3. **`scene_materials.json`:** Ánh xạ tên material Unity sang tệp texture (`_MainTex`, `_Splat0`, `_Splat1`, `_AlphaTex`, `_LightTex`) và hệ số lặp UV.
+### 2.3 Trích xuất Mô hình 3D, Vật liệu và Ảnh bề mặt
+Khi một gói bản đồ đã được mở khóa, script trích xuất sẽ lấy ra ba thành phần:
+1. **Hình khối 3D (Meshes):** Các tam giác 3D, tọa độ phủ ảnh và vị trí trên bản đồ của mặt đất, tường, sông và vật thể.
+2. **Vật liệu (Materials):** Danh sách ảnh bề mặt nào gắn với phần nào (cỏ, đá, mặt nước) cùng tỉ lệ lặp lại của chúng.
+3. **Ảnh bề mặt (Textures):** Chuyển đổi định dạng ảnh GPU di động (ETC2, ASTC, DXT) sang ảnh `.png` phổ thông. Khi lá cây hoặc họa tiết tách riêng ảnh mặt nạ trong suốt, Python sẽ gộp cả hai thành một tệp PNG hoàn chỉnh.
 
 ---
 
-## 4. Dựng lại Shader & Tối ưu WebP
+## 3. Đóng gói Bản đồ 3D cho Trình duyệt
 
-- **Splatting theo màu đỉnh:** Shader địa hình của Unity trộn `_MainTex`/`_Splat0` với `_Splat1` theo tọa độ thế giới `XZ` (`vFowWorldPos.xz * scale + offset`) dựa trên kênh `color.g`. Với `1.44.1.10` khi thiếu tham số shader độc quyền, phần trộn cỏ/sông được dựng lại bằng `onBeforeCompile` trong Three.js.
-- **Chuẩn hóa trục nhà chính & trụ:** Một số mô hình `.obj` xuất ra (`blue_base.obj` ở `1.44` và `1.64`) dùng trục `+Z` làm chiều cao và có phần chân ngầm dưới đất, cần xoay `-Math.PI / 2` quanh trục X và bật `groundAtZero = true`.
-- **Nén WebP:** Chuyển đổi toàn bộ texture `.png` của 5 bộ xem sang **WebP (`quality=82`)** bằng Python + Pillow giúp giảm tổng dung lượng từ **137.07 MB → 63.69 MB (`-53.5%`)**, đủ nhẹ để nhúng `<iframe>` tải theo nhu cầu trong trang [Tiến hóa Bản đồ 5v5](../../11-map-evolution).
+Thay vì xuất hàng trăm tệp `.obj` hoặc `.gltf` dạng văn bản nặng nề cho mỗi bản đồ, mỗi chiến trường 3D được đóng gói thành ba tệp gọn nhẹ:
+
+1. **`scene_buffers.bin`:** Một tệp nhị phân duy nhất chứa toàn bộ tọa độ đỉnh 3D, màu sắc và danh sách tam giác sẵn sàng nạp lên GPU.
+2. **`scene_data.json`:** Bảng chỉ mục nhỏ cho trình duyệt biết vị trí bắt đầu và kết thúc của từng mảnh bản đồ bên trong `scene_buffers.bin`.
+3. **`scene_materials.json`:** Bảng ánh xạ từng mảnh bản đồ với ảnh bề mặt và thông số lặp lại tương ứng.
+
+---
+
+## 4. Chỉnh sửa Shader, Mô hình & Tối ưu Dung lượng
+
+- **Dựng lại hiệu ứng trộn địa hình:** Các bản đồ Liên Quân trộn texture cỏ, đất và sông dựa trên màu đỉnh của lưới 3D. Riêng bản `v1.44.1.10` dùng shader tùy biến không xuất kèm tham số, nên phần chuyển màu cỏ/sông được dựng lại bằng Three.js.
+- **Dựng thẳng Nhà chính & Trụ:** Một số mô hình `.obj` xuất ra bị nằm ngang hoặc chìm nhẹ dưới mặt đất (`y = 0`), nên trình xem sẽ xoay thẳng đứng lại và đặt chân mô hình chạm đúng mặt sàn.
+- **Nén ảnh WebP:** Chuyển toàn bộ ảnh `.png` của cả 5 trình xem sang **WebP (`quality=82`)** giúp giảm tổng dung lượng bản đồ 3D từ **137.07 MB xuống còn 63.69 MB (`-53.5%`)**, giúp tải nhanh mượt mà trong trang [Tiến hóa Bản đồ 5v5](../../11-map-evolution).

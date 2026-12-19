@@ -136,7 +136,7 @@ const switchHref = getSwitchLangHref(Astro.url.pathname, lang);
     {isArticle ? (
       <div class:list={['doc-shell', { 'is-wide': wide }]} data-doc-shell>
         <div class="sidebar-backdrop" data-sidebar-backdrop aria-hidden="true"></div>
-        <aside class="sidebar" aria-label={t.chaptersBtn}>
+        <aside class="sidebar" transition:name="sidebar" transition:animate="none" transition:persist aria-label={t.chaptersBtn}>
           {groups.map((group, idx) => (
             <details open class="sidebar-group">
               <summary class="sidebar-summary">

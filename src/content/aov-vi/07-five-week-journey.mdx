@@ -1,8 +1,8 @@
 ---
-title: "Hành trình 5 tuần: Từ file APK trống đến Minimap trực tiếp"
+title: "Hành trình 6 tuần: Từ file APK trống đến Minimap trực tiếp"
 section: "Journey & Lab"
 order: 1
-summary: "Toàn bộ câu chuyện về năm tuần đầy ngõ cụt, lệnh cấm, những cú rẽ hướng và bước đột phá từ ngày 5 tháng 11 đến 13 tháng 12 năm 2026."
+summary: "Toàn bộ câu chuyện về sáu tuần đầy ngõ cụt, lệnh cấm, những cú rẽ hướng và bước đột phá từ ngày 29 tháng 10 đến 19 tháng 12 năm 2026."
 status: "draft"
 sources:
   - "JOURNEY-SUMMARY.md"
@@ -11,13 +11,13 @@ sources:
 
 import JourneyTimelineDiagram from '../../components/JourneyTimelineDiagram.astro';
 
-# Hành trình 5 tuần: Từ file APK trống đến Minimap trực tiếp
+# Hành trình 6 tuần: Từ file APK trống đến Minimap trực tiếp
 
 Mọi bài blog kỹ thuật đều khiến một dự án trông thật gọn gàng khi nhìn lại. Bạn đọc Chương 1, rồi Chương 2, và có cảm giác như tác giả đi thẳng qua một hành lang sáng đèn từ đầu đến cuối.
 
-Dịch ngược thực tế không bao giờ trông như vậy. Nó giống như năm tuần của những phỏng đoán lúc nửa đêm, những công cụ hỏng hóc, những lệnh cấm bất ngờ và những cú chuyển hướng đột ngột khi một ngõ cụt buộc bạn phải đặt ra một câu hỏi hay hơn nhiều.
+Dịch ngược thực tế không bao giờ trông như vậy. Nó giống như sáu tuần của những phỏng đoán lúc nửa đêm, những công cụ hỏng hóc, những lệnh cấm bất ngờ và những cú chuyển hướng đột ngột khi một ngõ cụt buộc bạn phải đặt ra một câu hỏi hay hơn nhiều.
 
-Hành trình của chúng tôi bắt đầu với một mục tiêu tưởng chừng đơn giản: **biến các gói tin mạng của Arena of Valor thành vị trí chính xác, theo thời gian thực của cả mười tướng trên một máy tính Windows**. Giữa lần thăm dò `frida-server` đầu tiên vào **29 tháng 10** và bước đột phá minimap trực tiếp vào **13 tháng 12 năm 2026**, việc theo đuổi mục tiêu duy nhất đó đã đưa chúng tôi đi qua năm hồi rất khác nhau.
+Hành trình của chúng tôi bắt đầu với một mục tiêu tưởng chừng đơn giản: **biến các gói tin mạng của Arena of Valor thành vị trí chính xác, theo thời gian thực của cả mười tướng trên một máy tính Windows**. Giữa lần thăm dò `frida-server` đầu tiên vào **29 tháng 10** và ngày hoàn thiện blog bản đồ 3D tương tác vào **19 tháng 12 năm 2026**, việc theo đuổi mục tiêu duy nhất đó đã đưa chúng tôi đi qua sáu hồi rất khác nhau.
 
 <JourneyTimelineDiagram />
 
@@ -129,4 +129,27 @@ Vào ngày 13 tháng 12, mọi mảnh ghép đã khớp lại trên phía Window
 
 Để trình xem có tên, chỉ số và ảnh chân dung thật thay vì các mã ID thô, chúng tôi viết `databin_to_json.py` nhằm chuyển đổi **316 bảng Databin** thành JSON sạch, và vào ngày **14 tháng 12** bẻ khóa lớp mã hóa hai tầng của AssetBundle trong `libunity.so` (`UnityPyAOV` → **310 ảnh PNG** từ 140 bundle) cùng với **1.358 poster trang phục từ CDN** (`aov-art-crawler`) — biến những chấm màu trên minimap phát lại thành ảnh đại diện tướng thật sự.
 
-Năm tuần sau khi bị cấm tài khoản ngay ngày đầu tiên, cuối cùng chúng tôi đã có một khung cửa sổ sạch sẽ, không chạm vào game, nhìn thấu từng nhịp đập của một trận đấu 5v5.
+---
+
+## Hồi VI — 14–19/12: Ẩn mình trên điện thoại thật (`pagemap`), 5 thời kỳ Bản đồ 3D và Blog này
+
+### Vượt qua Anti-Cheat trên điện thoại thật mà không chạm Trang bẫy (14–16/12)
+
+Đưa được `pos_stream` chạy trên giả lập mới chỉ là một nửa chặng đường. Khi chuyển sang điện thoại `arm64` thật đã root, việc quét toàn bộ vùng nhớ khiến game tự thoát im lặng chỉ sau **~35 giây** — không để lại tombstone, không có log dropbox và cũng chẳng có lỗi trong `dmesg`.
+
+Lần theo nguyên nhân, chúng tôi phát hiện một cái bẫy tinh vi: anti-cheat đặt sẵn các **trang bẫy (trap page)** mồi nhử chưa từng được chạm tới trong bộ nhớ và theo dõi chúng qua `mincore()` cùng bộ đếm page-fault của `/proc/<pid>/stat`. Việc đọc mù quáng mọi trang nhớ đã nạp các trang bẫy đó vào RAM và kích hoạt thoát game im lặng bằng `SIGBUS` (Signal 7).
+
+Thay vì đọc mù quáng, chúng tôi thêm bộ lọc `/proc/<pid>/pagemap` để `pos_stream` kiểm tra **Bit 63 (`PRESENT`)** trước và chỉ đọc những trang đang thực sự nằm trong RAM. Chỉ một thay đổi đó đã giảm khối lượng quét đi **~80 lần** (`~100 KB` so với `~8.7 MB` trong thử nghiệm) và giúp trình quét chạy liên tục **hơn 8 phút** trên điện thoại thật mà không dính một lỗi trang bẫy nào.
+
+### Năm thời kỳ Chiến trường 3D (16–18/12)
+
+Khi bài toán quan sát bộ nhớ trực tiếp đã thông suốt, chúng tôi hướng quy trình giải mã AssetBundle về lịch sử hình ảnh của trò chơi — tái dựng **năm thời kỳ chiến trường 5v5** (`v1.17.2.1` đến `v1.64.1.7`, Map 1.0–5.0). Mỗi thời kỳ lại có những đặc thù riêng:
+- **Mở khóa các định dạng thay đổi qua từng bản:** Các bản cũ dùng container `UnityPy` tiêu chuẩn, còn `v1.64.1.7` cần `UnityPyAOV` và kéo dữ liệu DLC bằng `adb pull`.
+- **Đóng gói cho trình duyệt:** Thay vì xuất các tệp `.obj` nặng nề cho 100–340 mảnh bản đồ mỗi phiên bản, chúng tôi nén hình học vào tệp nhị phân `scene_buffers.bin`, dựng lại shader trộn địa hình bằng Three.js, đồng thời bổ sung tính năng thử nghiệm cắm mắt Fog of War và lớp phủ trụ.
+- **Tối ưu dung lượng ảnh:** Chuyển đổi toàn bộ texture của cả năm trình xem sang **WebP (`quality=82`)** giúp giảm tổng dung lượng bản đồ 3D từ **137.07 MB xuống còn 63.69 MB (`-53.5%`)**, tải mượt mà ngay trên trình duyệt.
+
+### Hoàn thiện Blog Tương tác Song ngữ (18–19/12)
+
+Trong hai ngày cuối cùng, chúng tôi gom sáu tuần nhật ký nghiên cứu, công cụ C, script Python giải mã và tài nguyên trích xuất thành **21 chương song ngữ (`EN` & `VI`)** — kết hợp diễn giải dễ hiểu với các bản demo tương tác (nhịp lockstep, navmesh 3D, Fog of War, giải mã XOR), cùng khu trưng bày **Thư viện Tài nguyên** và **Tiến hóa Bản đồ**.
+
+Sáu tuần sau khi bị cấm tài khoản ngay ngày đầu tiên, cuối cùng chúng tôi đã có một khung cửa sổ sạch sẽ, không chạm vào game, nhìn thấu từng nhịp đập của một trận đấu 5v5 — cùng một bản ghi tương tác trọn vẹn về cách mọi thứ vận hành.

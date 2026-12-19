@@ -78,22 +78,6 @@ const callouts = [
           </div>
 
           <div class="masthead-showcase" aria-label={lang === 'vi' ? 'Trưng bày tương tác' : 'Interactive Showcases'}>
-            <a class="showcase-btn showcase-btn-map" href={`${base}${prefix}/aov/11-map-evolution`}>
-              <span class="showcase-glow" aria-hidden="true"></span>
-              <span class="showcase-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                  <polyline points="2 17 12 22 22 17" />
-                  <polyline points="2 12 12 17 22 12" />
-                </svg>
-              </span>
-              <span class="showcase-text">
-                <strong>{lang === 'vi' ? 'Tiến hóa Bản đồ 5v5' : '5v5 Map Evolution'}</strong>
-                <small>{lang === 'vi' ? 'Map 1.0 → 5.0 · 3D & So sánh' : 'Map 1.0 → 5.0 · 3D & Compare'}</small>
-              </span>
-              <span class="showcase-pill">{lang === 'vi' ? '3D Mới' : '3D Live'}</span>
-            </a>
-
             <a class="showcase-btn showcase-btn-gallery" href={`${base}${prefix}/aov/10-asset-gallery`}>
               <span class="showcase-glow" aria-hidden="true"></span>
               <span class="showcase-icon" aria-hidden="true">
@@ -108,6 +92,22 @@ const callouts = [
                 <small>{lang === 'vi' ? '1.392 poster & 310 tướng' : '1,392 skins & 310 heroes'}</small>
               </span>
               <span class="showcase-pill">{lang === 'vi' ? 'Trưng bày' : 'Showcase'}</span>
+            </a>
+
+            <a class="showcase-btn showcase-btn-map" href={`${base}${prefix}/aov/11-map-evolution`}>
+              <span class="showcase-glow" aria-hidden="true"></span>
+              <span class="showcase-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 17 12 22 22 17" />
+                  <polyline points="2 12 12 17 22 12" />
+                </svg>
+              </span>
+              <span class="showcase-text">
+                <strong>{lang === 'vi' ? 'Tiến hóa Bản đồ 5v5' : '5v5 Map Evolution'}</strong>
+                <small>{lang === 'vi' ? 'Map 1.0 → 5.0 · 3D & So sánh' : 'Map 1.0 → 5.0 · 3D & Compare'}</small>
+              </span>
+              <span class="showcase-pill">{lang === 'vi' ? '3D Mới' : '3D Live'}</span>
             </a>
           </div>
         </div>
@@ -589,7 +589,7 @@ const callouts = [
       flex-wrap: wrap;
       justify-content: center;
       gap: 14px;
-      margin-top: 20px;
+      margin-top: 30px;
       position: relative;
       z-index: 2;
     }

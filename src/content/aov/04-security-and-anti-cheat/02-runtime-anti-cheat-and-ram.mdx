@@ -13,7 +13,6 @@ sources:
 import CrypticXorDemo from '../../../components/CrypticXorDemo.astro';
 import BattleHashDiagram from '../../../components/BattleHashDiagram.astro';
 import TrapPageSigbusDiagram from '../../../components/TrapPageSigbusDiagram.astro';
-import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 
 # Runtime Anti-Cheat: Frida Bans, Nonces & `CrypticInt32`
 
@@ -38,12 +37,6 @@ Servers prevent this using a **one-time random nonce**—a fresh random number (
 In Arena of Valor, that live guard is **`libanogs.so`** (alongside `anort`). It scans `/proc/self` for **`ptrace`** debuggers, unexpected libraries, and unisolated PC emulators, and attaches encrypted `extra_data` blobs (up to `2,048 B`) to periodic match packets.
 
 > **Why the obvious approach didn't work:** Dynamic hooks (`frida-server`, `frida-il2cpp-bridge`) crash the game and trigger automatic **1-hour** then **3-day** bans, while root-hiding setups (`Kitsune Mask`, `LSPosed`, `Shamiko`, `Hide My Emulator`) fail compatibility. Even an external Computer Vision pipeline (`35–70 ms` scrcpy + `20–50 ms` USB 2.0 + `5–12 ms` YOLO on RTX 3050 = **50–120 ms** total) hits a USB 2.0 latency wall and struggles to classify **1,000+ hero skins**.
-
-<ImagePlaceholder
-  title="Anti-Cheat Emulator / Hook Detection Notice"
-  caption="Screenshot of the 1-hour / 3-day emulator or tampering warning triggered by Frida injection."
-  filename="10-anti-cheat-ban.png"
-/>
 
 ---
 

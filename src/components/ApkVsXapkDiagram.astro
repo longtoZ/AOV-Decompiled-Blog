@@ -6,49 +6,71 @@
     </div>
   </div>
 
-  <svg viewBox="0 0 720 240" class="archify-svg" role="img" aria-label="General APK vs XAPK architecture diagram">
-    <defs>
-      <marker id="ax-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--accent)" />
-      </marker>
-    </defs>
+  <svg viewBox="0 0 720 250" class="archify-svg" role="img" aria-label="General APK vs XAPK package cutaway">
+    <!-- Left: Standard APK Cutaway -->
+    <text x="172" y="22" text-anchor="middle" class="ax-lane-title">Standard .apk (Single Archive)</text>
 
-    <!-- Left lane: Standard APK -->
-    <text x="180" y="24" text-anchor="middle" class="ax-lane-title">Standard .apk</text>
-    <rect x="20" y="76" width="126" height="44" rx="8" class="ax-node" />
-    <text x="83" y="103" text-anchor="middle" class="ax-lbl">app.apk (ZIP)</text>
+    <!-- Outer ZIP envelope -->
+    <rect x="24" y="34" width="296" height="170" rx="14" class="ax-shell" />
+    <path d="M 24 62 L 320 62" class="ax-seam" />
+    <circle cx="44" cy="48" r="4" class="ax-rivet" />
+    <text x="58" y="52" class="ax-mono-hdr">app.apk (ZIP container)</text>
+    <text x="306" y="52" text-anchor="end" class="ax-size-tag">~50–100 MB</text>
 
-    <path d="M 146 98 C 170 98, 170 58, 194 58" class="ax-edge" marker-end="url(#ax-arrow)" />
-    <path d="M 146 98 C 170 98, 170 112, 194 112" class="ax-edge" marker-end="url(#ax-arrow)" />
-    <path d="M 146 98 C 170 98, 170 166, 194 166" class="ax-edge" marker-end="url(#ax-arrow)" />
+    <!-- Stacked compartments inside APK -->
+    <rect x="40" y="74" width="264" height="36" rx="7" class="ax-tray is-ok" />
+    <rect x="48" y="83" width="6" height="18" rx="3" class="ax-bar-ok" />
+    <text x="64" y="96" class="ax-lbl">classes.dex</text>
+    <text x="292" y="96" text-anchor="end" class="ax-sub">Java / Kotlin bytecode</text>
 
-    <rect x="196" y="38" width="146" height="40" rx="8" class="ax-node is-ok" />
-    <text x="269" y="62" text-anchor="middle" class="ax-lbl">classes.dex (Java)</text>
+    <rect x="40" y="116" width="264" height="36" rx="7" class="ax-tray is-ok" />
+    <rect x="48" y="125" width="6" height="18" rx="3" class="ax-bar-ok" />
+    <text x="64" y="138" class="ax-lbl">lib/arm64-v8a/</text>
+    <text x="292" y="138" text-anchor="end" class="ax-sub">Native .so libraries</text>
 
-    <rect x="196" y="92" width="146" height="40" rx="8" class="ax-node is-ok" />
-    <text x="269" y="116" text-anchor="middle" class="ax-lbl">lib/ (Native .so)</text>
+    <rect x="40" y="158" width="264" height="34" rx="7" class="ax-tray" />
+    <rect x="48" y="166" width="6" height="18" rx="3" class="ax-bar-muted" />
+    <text x="64" y="179" class="ax-lbl">assets/ &amp; res/</text>
+    <text x="292" y="179" text-anchor="end" class="ax-sub">Icons &amp; layouts</text>
 
-    <rect x="196" y="146" width="146" height="40" rx="8" class="ax-node" />
-    <text x="269" y="170" text-anchor="middle" class="ax-lbl">assets/ &amp; res/</text>
+    <!-- Proportional size bar -->
+    <rect x="24" y="216" width="296" height="8" rx="4" class="ax-meter-bg" />
+    <rect x="24" y="216" width="38" height="8" rx="4" class="ax-meter-ok" />
+    <text x="24" y="238" class="ax-sub">Fits Play Store single-APK limit</text>
 
-    <!-- Divider -->
-    <line x1="360" y1="16" x2="360" y2="224" stroke="var(--rule)" stroke-dasharray="4 4" />
+    <!-- Center Divider -->
+    <line x1="356" y1="16" x2="356" y2="238" stroke="var(--rule)" stroke-dasharray="4 4" />
 
-    <!-- Right lane: XAPK -->
-    <text x="540" y="24" text-anchor="middle" class="ax-lane-title is-wine">XAPK Bundle</text>
-    <rect x="376" y="76" width="114" height="44" rx="8" class="ax-node is-wine" />
-    <text x="433" y="103" text-anchor="middle" class="ax-lbl is-white">game.xapk</text>
+    <!-- Right: XAPK Bundle Cutaway -->
+    <text x="538" y="22" text-anchor="middle" class="ax-lane-title is-wine">XAPK Bundle (Split Container)</text>
 
-    <path d="M 490 98 C 510 98, 510 64, 530 64" class="ax-edge" marker-end="url(#ax-arrow)" />
-    <path d="M 490 98 C 510 98, 510 156, 530 156" class="ax-edge" marker-end="url(#ax-arrow)" />
+    <!-- Outer XAPK crate -->
+    <rect x="388" y="34" width="308" height="170" rx="14" class="ax-shell is-wine" />
+    <path d="M 388 62 L 696 62" class="ax-seam is-wine" />
+    <circle cx="408" cy="48" r="4" class="ax-rivet is-wine" />
+    <text x="422" y="52" class="ax-mono-hdr is-wine">game.xapk (Bundle)</text>
+    <text x="682" y="52" text-anchor="end" class="ax-size-tag is-wine">2.5+ GB</text>
 
-    <rect x="532" y="42" width="168" height="46" rx="8" class="ax-node" />
-    <text x="616" y="62" text-anchor="middle" class="ax-lbl">base.apk</text>
-    <text x="616" y="78" text-anchor="middle" class="ax-sub">App code &amp; manifest</text>
+    <!-- Slice 1: base.apk -->
+    <rect x="404" y="72" width="276" height="44" rx="8" class="ax-tray" />
+    <rect x="412" y="80" width="54" height="28" rx="5" class="ax-badge-dark" />
+    <text x="439" y="98" text-anchor="middle" class="ax-badge-txt">APK</text>
+    <text x="476" y="91" class="ax-lbl">base.apk</text>
+    <text x="476" y="106" class="ax-sub">App code, manifest &amp; Oodle loader</text>
 
-    <rect x="532" y="132" width="168" height="48" rx="8" class="ax-node is-warn" />
-    <text x="616" y="153" text-anchor="middle" class="ax-lbl">OBB/ (main.*.obb)</text>
-    <text x="616" y="169" text-anchor="middle" class="ax-sub">GBs of maps, 3D &amp; audio</text>
+    <!-- Slice 2: OBB vault -->
+    <rect x="404" y="124" width="276" height="68" rx="8" class="ax-tray is-warn" />
+    <rect x="412" y="132" width="54" height="52" rx="5" class="ax-badge-wine" />
+    <text x="439" y="156" text-anchor="middle" class="ax-badge-txt">OBB</text>
+    <text x="439" y="170" text-anchor="middle" class="ax-badge-sub">DATA</text>
+    <text x="476" y="144" class="ax-lbl">Android/obb/main.*.obb</text>
+    <text x="476" y="160" class="ax-sub">Encrypted AssetBundles, 3D maps,</text>
+    <text x="476" y="174" class="ax-sub">hero skins, &amp; audio banks</text>
+
+    <!-- Proportional size bar -->
+    <rect x="388" y="216" width="308" height="8" rx="4" class="ax-meter-bg" />
+    <rect x="388" y="216" width="286" height="8" rx="4" class="ax-meter-wine" />
+    <text x="388" y="238" class="ax-sub">Requires base APK + external OBB mount</text>
   </svg>
 </div>
 
@@ -61,30 +83,61 @@
   }
   .ax-lane-title {
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     fill: var(--ink-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
-  .ax-lane-title.is-wine {
-    fill: var(--accent);
-  }
-  .ax-node {
-    fill: var(--paper-elevated);
+  .ax-lane-title.is-wine { fill: var(--accent); }
+  .ax-shell {
+    fill: var(--paper);
     stroke: var(--ink);
     stroke-width: 1.5;
   }
-  .ax-node.is-wine {
-    fill: var(--accent);
-  }
-  .ax-node.is-ok {
-    stroke: #2f7d4c;
-    stroke-width: 1.8;
-  }
-  .ax-node.is-warn {
+  .ax-shell.is-wine {
     stroke: var(--accent);
     stroke-width: 1.8;
+  }
+  .ax-seam { stroke: var(--rule); stroke-width: 1.2; }
+  .ax-seam.is-wine { stroke: var(--accent); opacity: 0.35; }
+  .ax-rivet { fill: var(--ink-muted); }
+  .ax-rivet.is-wine { fill: var(--accent); }
+  .ax-mono-hdr {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    fill: var(--ink);
+  }
+  .ax-mono-hdr.is-wine { fill: var(--accent); }
+  .ax-size-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    fill: var(--ink-muted);
+  }
+  .ax-size-tag.is-wine { fill: var(--accent); }
+  .ax-tray {
+    fill: var(--paper-elevated);
+    stroke: var(--rule);
+    stroke-width: 1.2;
+  }
+  .ax-tray.is-ok { stroke: #2f7d4c; stroke-width: 1.4; }
+  .ax-tray.is-warn { stroke: var(--accent); stroke-width: 1.5; }
+  .ax-bar-ok { fill: #2f7d4c; }
+  .ax-bar-muted { fill: var(--ink-muted); }
+  .ax-badge-dark { fill: var(--ink); }
+  .ax-badge-wine { fill: var(--accent); }
+  .ax-badge-txt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    fill: #ffffff;
+  }
+  .ax-badge-sub {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    fill: rgba(255, 255, 255, 0.85);
   }
   .ax-lbl {
     font-family: var(--font-mono);
@@ -92,24 +145,12 @@
     font-weight: 600;
     fill: var(--ink);
   }
-  .ax-lbl.is-white {
-    fill: #ffffff;
-  }
   .ax-sub {
     font-family: var(--font-sans);
     font-size: 10px;
     fill: var(--ink-muted);
   }
-  .ax-edge {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.6;
-    stroke-dasharray: 5 4;
-    animation: axFlow 1.4s linear infinite;
-  }
-  @keyframes axFlow {
-    to {
-      stroke-dashoffset: -18;
-    }
-  }
+  .ax-meter-bg { fill: var(--rule); opacity: 0.45; }
+  .ax-meter-ok { fill: #2f7d4c; }
+  .ax-meter-wine { fill: var(--accent); }
 </style>

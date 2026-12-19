@@ -11,7 +11,6 @@ sources:
 ---
 
 import FogOfWarDemo from '../../../components/FogOfWarDemo.astro';
-import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 
 # Tầm Nhìn, Vòng Tầm Nhìn và Fog of War
 
@@ -20,12 +19,6 @@ import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 Vì trò chơi vận hành trên kiến trúc **Lockstep**, điện thoại của bạn *bắt buộc phải* mô phỏng cả 10 tướng mỗi 66 ms, nếu không trận đấu sẽ mất đồng bộ. Ngay cả khi một sát thủ địch đang ẩn nấp ở góc rừng xa tít, tọa độ `(X, Y, Z)` chính xác của họ vẫn đang liên tục được cập nhật bên trong **RAM** thiết bị của bạn. **Fog of War** đơn giản chỉ là bộ quy tắc hiển thị quyết định ẩn mô hình 3D và biểu tượng trên bản đồ nhỏ của họ khỏi màn hình của bạn.
 
 <FogOfWarDemo />
-
-<ImagePlaceholder
-  title="Fog of War & Cơ Chế Ẩn Thân Trong Bụi Cỏ Trong Game"
-  caption="Ảnh chụp màn hình thể hiện các vùng Fog of War tối màu so với vùng tầm nhìn sáng của tướng và cơ chế ẩn nấp trong bụi cỏ."
-  filename="08-fog-of-war.png"
-/>
 
 ## Vòng Tầm Nhìn (`iSightR`) so với Fog Đầy Đủ Của Engine
 

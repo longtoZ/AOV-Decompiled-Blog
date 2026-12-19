@@ -119,17 +119,7 @@ const wrapOffset = (idx: number, active: number, len: number) => {
                     class="ags-poster"
                   />
                   <div class="ags-foil" aria-hidden="true"></div>
-                  <div class="ags-badge-hero">
-                    <img src={`/images/gallery/icons/${initialHero.id}.png`} alt={initialHero.name} />
-                    <div>
-                      <span class="ags-badge-name">{initialHero.name}</span>
-                      <span class="ags-badge-meta">{t.heroIdLabel} {initialHero.id}</span>
-                    </div>
-                  </div>
-                  <div class="ags-badge-skin">
-                    <span class="ags-skin-tag">{idx === 0 ? t.defaultSkin : `${t.skinPrefix} #${idx}`}</span>
-                    <span class="ags-skin-id">{t.skinIdLabel}: {skinId}</span>
-                  </div>
+                  <span class="ags-skin-id-corner">{skinId}</span>
                 </div>
               </div>
             );
@@ -144,25 +134,6 @@ const wrapOffset = (idx: number, active: number, len: number) => {
       </div>
 
       <p class="ags-hint">{t.stageHint}</p>
-
-      <!-- Uncropped Skin Variant Pill Selector -->
-      <div class="ags-variants-wrap">
-        <span class="ags-sub-label">{t.variantsLabel}</span>
-        <div class="ags-pills" data-ags-pills role="listbox" aria-label={t.variantsLabel}>
-          {initialHero.skins.map((skinId, idx) => (
-            <button
-              type="button"
-              class={`ags-pill ${idx === 0 ? 'is-active' : ''}`}
-              data-skin-idx={idx}
-              data-skin-id={skinId}
-              aria-selected={idx === 0 ? 'true' : 'false'}
-            >
-              <span class="ags-pill-lbl">{idx === 0 ? t.defaultSkin : `${t.skinPrefix} #${idx}`}</span>
-              <span class="ags-pill-id">{skinId}</span>
-            </button>
-          ))}
-        </div>
-      </div>
 
       <!-- Magnetic Hero Head-Icon Dock (inside stage) -->
       <div class="ags-dock-box">
@@ -595,6 +566,24 @@ const wrapOffset = (idx: number, active: number, len: number) => {
     text-align: center;
   }
 
+  :global(.ags-skin-id-corner) {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 4;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: rgba(248, 250, 252, 0.92);
+    background: rgba(11, 15, 23, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 2px 7px;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+  }
+
   /* Uncropped Skin Variant Pills */
   .ags-variants-wrap {
     width: 100%;
@@ -847,17 +836,7 @@ const wrapOffset = (idx: number, active: number, len: number) => {
               <div class="ags-card-tilt">
                 <img src="/images/gallery/posters/${skinId}.jpg" alt="${hero.name} (${skinId})" class="ags-poster" />
                 <div class="ags-foil" aria-hidden="true"></div>
-                <div class="ags-badge-hero">
-                  <img src="/images/gallery/icons/${hero.id}.png" alt="${hero.name}" />
-                  <div>
-                    <span class="ags-badge-name">${hero.name}</span>
-                    <span class="ags-badge-meta">${heroIdLbl} ${hero.id}</span>
-                  </div>
-                </div>
-                <div class="ags-badge-skin">
-                  <span class="ags-skin-tag">${tag}</span>
-                  <span class="ags-skin-id">${skinIdLbl}: ${skinId}</span>
-                </div>
+                <span class="ags-skin-id-corner">${skinId}</span>
               </div>
             </div>`;
           })

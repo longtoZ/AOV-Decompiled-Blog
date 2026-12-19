@@ -13,7 +13,6 @@ sources:
 import CrypticXorDemo from '../../../components/CrypticXorDemo.astro';
 import BattleHashDiagram from '../../../components/BattleHashDiagram.astro';
 import TrapPageSigbusDiagram from '../../../components/TrapPageSigbusDiagram.astro';
-import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 
 # Anti-Cheat khi chạy: Lệnh cấm Frida, Nonce & `CrypticInt32`
 
@@ -38,12 +37,6 @@ Máy chủ ngăn chặn điều này bằng một **nonce ngẫu nhiên dùng m�
 Trong Arena of Valor, bộ bảo vệ trực tiếp đó là **`libanogs.so`** (cùng với `anort`). Nó quét `/proc/self` để tìm các debugger **`ptrace`**, thư viện lạ và trình giả lập PC chưa được cô lập, đồng thời đính kèm các khối `extra_data` đã mã hóa (tối đa `2,048 B`) vào các gói tin trận đấu định kỳ.
 
 > **Vì sao cách tiếp cận hiển nhiên lại không hiệu quả:** Các hook động (`frida-server`, `frida-il2cpp-bridge`) làm game văng ngay lập tức và kích hoạt lệnh cấm tự động **1 giờ** rồi **3 ngày**, trong khi các bộ ẩn root (`Kitsune Mask`, `LSPosed`, `Shamiko`, `Hide My Emulator`) gặp lỗi tương thích. Ngay cả một pipeline Computer Vision bên ngoài (`35–70 ms` scrcpy + `20–50 ms` USB 2.0 + `5–12 ms` YOLO trên RTX 3050 = tổng **50–120 ms**) cũng đụng phải bức tường độ trễ USB 2.0 và chật vật khi phải phân loại **hơn 1.000 trang phục tướng**.
-
-<ImagePlaceholder
-  title="Thông báo phát hiện Giả lập / Hook của Anti-Cheat"
-  caption="Ảnh chụp màn hình cảnh báo giả lập hoặc can thiệp bị cấm 1 giờ / 3 ngày do tiêm Frida."
-  filename="10-anti-cheat-ban.png"
-/>
 
 ---
 

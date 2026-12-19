@@ -13,7 +13,6 @@ sources:
 
 import LiveStreamFlowDiagram from '../../components/LiveStreamFlowDiagram.astro';
 import ResidentScanDiagram from '../../components/ResidentScanDiagram.astro';
-import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
 
 # Reading Live Match State Safely
 
@@ -44,12 +43,6 @@ At match start, `--auto` scans once (~4–6 s, or **0.4 s** structurally via act
 <LiveStreamFlowDiagram />
 
 On PC, **`live_view.py`** renders those updates on the 956-triangle **Navmesh** with `iSightR` sight circles, spotted alerts, HP/mana/shield bars, radial cooldown rings, and a collapsible event log—regression-tested offline in WSL using `fake_actor.c`.
-
-<ImagePlaceholder
-  title="live_view.py Running Side-by-Side With LDPlayer 9"
-  caption="Screenshot of the live minimap, HP/mana bars, sight circles, and radial cooldown rings next to the running game."
-  filename="11-live-view-side-by-side.png"
-/>
 
 ## Staying Invisible on a Real Phone: Resident-Only Scanning
 

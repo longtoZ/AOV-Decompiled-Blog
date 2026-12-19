@@ -12,7 +12,6 @@ sources:
 
 import PacketLayersDemo from '../../../components/PacketLayersDemo.astro';
 import PacketDecryptDiagram from '../../../components/PacketDecryptDiagram.astro';
-import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 
 # Giao thức mạng: UDP mã hóa, Frame Batch và Replay
 
@@ -42,12 +41,6 @@ Một khi chúng tôi bóc sạch cả ba lớp vỏ và giải mã **42,579** t
 | :--- | :--- |
 | **Đã mã hóa trên đường truyền (UDP)** | `01 02 00 00 9A BC DE F0 00 01 1A 3B …` theo sau bởi các khối bản mã AES-128-CBC 16 byte |
 | **Frame Batch đã giải mã (66 ms)** | Khung `1234` → `Walk(Player 4, 90°)` + `CastSkill(Player 7, Slot 1)` (không có tọa độ `X/Y/Z`) |
-
-<ImagePlaceholder
-  title="Gói tin UDP mã hóa so với các lệnh khung hình đã giải mã"
-  caption="Ảnh chụp hex từ Wireshark / PCAPdroid đặt cạnh sự kiện BEGINLOAD hoặc di chuyển/tung chiêu đã giải mã."
-  filename="04-pcap-capture.png"
-/>
 
 ## `BEGINLOAD` mang theo gì (và bỏ sót gì)
 

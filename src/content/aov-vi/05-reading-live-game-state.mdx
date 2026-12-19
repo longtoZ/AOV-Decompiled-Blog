@@ -13,7 +13,6 @@ sources:
 
 import LiveStreamFlowDiagram from '../../components/LiveStreamFlowDiagram.astro';
 import ResidentScanDiagram from '../../components/ResidentScanDiagram.astro';
-import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
 
 # Đọc trạng thái trận đấu trực tiếp một cách an toàn
 
@@ -44,12 +43,6 @@ Khi bắt đầu trận đấu, `--auto` quét một lần (~4–6 giây, hoặc
 <LiveStreamFlowDiagram />
 
 Trên PC, **`live_view.py`** vẽ các cập nhật đó lên **Navmesh** 956 tam giác với vòng tầm nhìn `iSightR`, cảnh báo bị phát hiện, thanh HP/mana/lá chắn, vòng tròn hồi chiêu và nhật ký sự kiện thu gọn được — đã được kiểm thử hồi quy ngoại tuyến trong WSL bằng `fake_actor.c`.
-
-<ImagePlaceholder
-  title="live_view.py chạy song song với LDPlayer 9"
-  caption="Ảnh chụp màn hình minimap trực tiếp, thanh HP/mana, vòng tầm nhìn và vòng hồi chiêu đặt cạnh game đang chạy."
-  filename="11-live-view-side-by-side.png"
-/>
 
 ## Giữ ẩn danh trên điện thoại thật: Quét chỉ trang đang nằm trong RAM
 

@@ -13,7 +13,6 @@ sources:
 import ApkVsXapkDiagram from '../../../components/ApkVsXapkDiagram.astro';
 import UnpackLayersDiagram from '../../../components/UnpackLayersDiagram.astro';
 import HybridDumpDiagram from '../../../components/HybridDumpDiagram.astro';
-import ImagePlaceholder from '../../../components/ImagePlaceholder.astro';
 
 # Inside the App: XAPK, Oodle Compression, and IL2CPP
 
@@ -81,12 +80,6 @@ Instead, our **Hybrid Static Dump** pairs the unmasked metadata on disk with a *
 | `Image` / `Method` / `Field` | `40 B` / `32 B` / `12 B` | Standard layout |
 
 <HybridDumpDiagram />
-
-<ImagePlaceholder
-  title="Decompiling libil2cpp.so in Ghidra + GhidraMCP"
-  caption="Screenshot of Ghidra showing recovered class/method names alongside AI-assisted decompilation."
-  filename="01-ghidra-mcp.png"
-/>
 
 Once `py_dump.py` finishes, running **`AovRenameAll.java`** in **Ghidra** bulk-renames all **255,534** method addresses automatically, and **GhidraMCP** lets an AI assistant decompile and explain battle functions in minutes.
 
