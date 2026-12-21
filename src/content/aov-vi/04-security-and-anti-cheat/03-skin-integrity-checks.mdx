@@ -1,0 +1,177 @@
+---
+title: "Kiểm Tra Toàn Vẹn Skin & Ứng Dụng Mod"
+section: "Security"
+order: 3
+summary: "Ứng dụng mod ghi đè tệp trong thư mục dữ liệu của game. Vậy bước kiểm tra MD5 skin có phát hiện không? Những gì đã kiểm chứng trên máy thật — và những gì còn chưa rõ."
+status: "draft"
+sources:
+  - "Z DARK SKIN_1.99.0/docs/integrity.md"
+  - "Z DARK SKIN_1.99.0/docs/apply.md"
+  - "docs/hero-skin-loading-research.md"
+  - "docs/architecture/24-security-and-app-integrity.md"
+---
+
+# Kiểm Tra Toàn Vẹn Skin & Ứng Dụng Mod
+
+Trong chương [Tính Toàn Vẹn Ứng Dụng](01-app-integrity-and-signing) ta đã thấy AoV bảo vệ **APK** thế nào. Trong chương [Chống Gian Lận Runtime](02-runtime-anti-cheat-and-ram) ta thấy nó canh **RAM** và đối chiếu trạng thái trận đấu ra sao.
+
+Nhưng ở khoảng giữa còn một bề mặt âm thầm thứ ba: **các tệp tài nguyên** mà game đọc từ `Android/data/com.garena.game.kgvn/files/Resources/`. Chúng nằm trên bộ nhớ điện thoại bình thường, và bất kỳ ứng dụng nào có quyền phù hợp đều có thể ghi vào.
+
+Đó chính xác là điều các ứng dụng mod skin làm. Vậy câu hỏi hợp lý là:
+
+> *Nếu một ứng dụng sửa tệp của game, tại sao bước kiểm tra toàn vẹn không bắt được?*
+
+Câu trả lời ngắn gọn và trung thực: **nó sửa tệp, nhưng không sửa những tệp bị đối chiếu dấu vân tay. Và nó không bao giờ vô hiệu hóa bước kiểm tra.**
+
+## Người Gác Cổng: `CheckSkinMD5`
+
+Trước khi một skin được nạp, `<LoadActorAssets>d__79.MoveNext` gọi `GameLoader.CheckSkinMD5` cho từng mục skin. Hãy nghĩ tới một **anh bảo vệ ở cửa câu lạc bộ với danh sách khách mời**:
+
+| Bước của bảo vệ | Mã nguồn |
+| :--- | :--- |
+| Đọc thẻ ID của bạn | MD5 của AssetBundle cục bộ từ `CResourceManager.GetBelongedABFileMD5` |
+| Đối chiếu tên trên danh sách | So với bản ghi anti-cheat phía máy chủ (theo skin, theo LOD, kèm cờ `needCheck`) |
+| ID trông sai | Ghi log `Check Skin MD5 ERROR!`, đặt `success = false`, gọi `SendCheckMsg`, trả về `false` |
+| Hậu quả | `Check Skin MD5 Failed, skip load` — skin đơn giản là không được nạp |
+
+Hai chi tiết quan trọng:
+
+- Bước kiểm tra đối chiếu **tệp AssetBundle theo từng skin**, chứ không phải mọi tệp trong `Resources`.
+- Lệch **phiên bản** chỉ ghi log và vẫn trả về `true`. Lệch **mã băm** mới là nhánh gửi báo cáo.
+
+Bản ghi phía máy chủ không tin điện thoại: dấu vân tay mong đợi nằm ở máy chủ, nên sửa tệp cục bộ không thể làm danh sách "đồng ý".
+
+## Ứng dụng mod thật ra sửa gì?
+
+Chúng tôi kết nối vào một máy thật (SM-A750GN, root Magisk, truy cập `adb` chỉ đọc) và so sánh `Resources/1.64.1` hiện tại với bản sao lưu mà ứng dụng mod đã tạo (`Resources_ZMODSKIN_<timestamp>`).
+
+Kết quả: **19 tệp bị thay đổi và 3 thư mục XML được thêm**, cho một skin đã áp dụng:
+
+| Nhóm | Các tệp |
+| :--- | :--- |
+| Bảng dữ liệu | `heroSkin.bytes`, `HeroSkinShop.bytes`, `skillmark.bytes`, `liteBulletCfg.bytes`, `ResSkinMotionBaseCfg.bytes`, `ResBillboardSkinCfg.bytes`, `ResCharacterComponent.bytes` |
+| Ngân hàng âm thanh | `BattleBank.bytes`, `LobbyBank.bytes`, `HeroSound.bytes`, `LobbySound.bytes` |
+| Bundle / pkg | `Actor_111_Actions.pkg.bytes`, `Actor_111_Infos.pkg.bytes`, `111_AssetRef.bytes`, `CommonActions.pkg.bytes`, `Thanos/HeroSkin_2.bytes`, ba bundle `uisystem` |
+| Tài nguyên XML | thư mục mới `PassiveResource/`, `Ultrafire/`, `commonresource/` |
+
+Và những gì **không** bị đụng tới: các bundle mô hình theo skin dưới `assetbundle/show/skin/...` và `assetbundle/battle/skin/...` — đúng những tệp mà anh bảo vệ kiểm tra.
+
+## Mỗi nhóm tệp dùng để làm gì?
+
+Bốn nhóm không thay thế được cho nhau: vài nhóm là cấu hình, một nhóm là âm thanh, một nhóm là "đồ họa đóng gói", một nhóm là văn bản.
+
+### 1. Bảng dữ liệu (`Databin/Client/*.bytes`)
+
+Đây là các "bảng tính cấu hình" của game. Client nạp chúng vào bộ nhớ rồi tra cứu theo id: skin nào dùng prefab nào, shop hiển thị gì, kỹ năng bắn ra đạn gì, chuyển động của skin ra sao.
+
+| Tệp | Game dùng để làm gì |
+| :--- | :--- |
+| `heroSkin.bytes` | Sổ đăng ký skin: id skin → tài nguyên / tên prefab của skin |
+| `HeroSkinShop.bytes` | Danh mục cửa hàng skin (những gì hiện trong shop) |
+| `skillmark.bytes` | Dấu ngắm / chỉ báo kỹ năng |
+| `liteBulletCfg.bytes` | Định nghĩa đạn ("bullet") |
+| `ResSkinMotionBaseCfg.bytes` | Thiết lập chuyển động theo skin |
+| `ResBillboardSkinCfg.bytes` | Mục billboard / banner |
+| `ResCharacterComponent.bytes` | Sổ thành phần nhân vật (cũng là nơi ứng dụng mod ghi dấu `ZMODSKIN`) |
+
+Mỗi tệp là một container, không phải danh sách phẳng. Đây là cái nhìn trước/sau đơn giản hóa về tệp bị sửa nhiều nhất:
+
+```diff
+ heroSkin.bytes  (đơn giản hóa; các con số là ví dụ)
+
+ phần đầu  140 B
+- count=3   totalSize=1240   md5=4F1C..
++ count=3   totalSize=1246   md5=9B7E..
+- 0x008C  78 00 00 00   độ dài bản ghi = 120
++ 0x008C  7E 00 00 00   độ dài bản ghi = 126      (+6)
+ 0x0090  6D 2B 00 00   id bản ghi = 11101
+- 0x0094  ....         nội dung skin cũ
++ 0x0094  ....         nội dung skin mới
+- 0x0108  60 00 00 00   độ dài bản ghi kế = 96
++ 0x010E  60 00 00 00   độ dài bản ghi kế = 96   (dời +6)
+```
+
+Ứng dụng mod phải phân tích cấu trúc này, thay bản ghi của skin được chọn, dựng lại tệp, rồi sửa trường độ dài và MD5 ở phần đầu (`z.md3.*`). Lệch một offset là game từ chối tệp.
+
+### 2. Ngân hàng âm thanh (`Databin/Client/Sound/*.bytes`)
+
+Container âm thanh. Game hỏi một âm thanh theo id và ngân hàng trả về đoạn clip tương ứng.
+
+- `BattleBank.bytes` / `LobbyBank.bytes` – ngân hàng dùng chung lớn cho âm thanh trận đấu và sảnh chờ.
+- `HeroSound.bytes` / `LobbySound.bytes` – dữ liệu giọng tướng / giọng sảnh.
+
+Ứng dụng mod **hợp nhất** các đoạn giọng của skin vào ngân hàng đang có thay vì thay cả tệp, vì cùng một ngân hàng chứa giọng của mọi tướng.
+
+```diff
+ BattleBank.bytes  (đơn giản hóa; con số là ví dụ, tệp vẫn ở nguyên đường dẫn)
+
+ phần đầu
+- clipCount = 812   totalSize = 135900
++ clipCount = 815   totalSize = 136651
+ 105 Toro     [12 clip]   không đổi
+- 111 Violet   [ 8 clip]
++ 111 Violet   [11 clip]   +3 đoạn giọng từ mod
+ 112 ...       [.. clip]   không đổi
+```
+
+### 3. Bundle và tệp pkg (`*.pkg.bytes`, `*_AssetRef.bytes`, `assetbundle/*`)
+
+**AssetBundle** của Unity – các gói đồ họa thật (mô hình, texture, hoạt ảnh, atlas UI). Tệp `pkg.bytes` gom một hoặc nhiều bundle, còn `AssetRef` ánh xạ id sang tham chiếu tài nguyên.
+
+- `Actor_111_Actions.pkg.bytes` – tài nguyên hoạt ảnh/hành động của tướng 111.
+- `Actor_111_Infos.pkg.bytes` – tài nguyên thông tin actor.
+- `111_AssetRef.bytes` – bảng tham chiếu tài nguyên.
+- `CommonActions.pkg.bytes` – tài nguyên hành động dùng chung.
+- `uisystem/...` – atlas UI / giao diện trận đấu.
+
+```diff
+ Actor_111_Infos.pkg.bytes  (đơn giản hóa; con số là ví dụ)
+
+ phần đầu
+- mục[0]  tên="111_actorinfo"  offset=0x0020  độ dài=0x0300  -> UnityFS (gốc)
++ mục[0]  tên="111_actorinfo"  offset=0x0020  độ dài=0x03D2  -> UnityFS (đã mod)
+ mục[1]  tên="..."            offset=...     độ dài=...     -> UnityFS
+ phần dữ liệu (nội dung bundle; offset phía sau dời đi khi một mục phình lên)
+```
+
+### 4. Tài nguyên XML (`Prefab_Hero/{commonresource,PassiveResource,Ultrafire}/*.xml`)
+
+Khác với các nhóm còn lại, đây là văn bản thuần. Chúng định nghĩa hành động hiệu ứng kỹ năng: các track, event và đường dẫn tài nguyên được tham chiếu. Ứng dụng mod viết lại các track để kỹ năng trỏ tới prefab đã mod, rồi nén lại thành `CommonActions.pkg.bytes`.
+
+```diff
+ Back.xml  (rút gọn; tệp thật là một dòng dài với nhiều track)
+
+- <Action><Track trackName="GetHolidayResourcePathTick0" eventType="GetHolidayResourcePathTick" ...><Event eventName="GetHolidayResourcePathTick" ...><String name="holidayResourcePathPrefix" value="" ... /></Event></Action>
++ <Action><Track trackName="GetHolidayResourcePathTick0" eventType="GetHolidayResourcePathTick" ...><Event eventName="GetHolidayResourcePathTick" ...><String name="holidayResourcePathPrefix" value="prefab_skill_effects/hero_skill_effects/111_sunshangxiang/11113/jiasu_tongyong_01" ... /></Event><SkinOrAvatarList id="11100" /></Track></Action>
+```
+
+*(Giá trị chỉ mang tính minh họa; track được chèn thay đổi tùy skin.)*
+
+## Vậy bước kiểm tra có bắt được không?
+
+| Nhận định | Kết luận | Lý do |
+| :--- | :--- | :--- |
+| "Ứng dụng có sửa tệp của game" | Đúng | Bảng so sánh trên máy thật ở trên |
+| "Nó không kích hoạt bước kiểm tra toàn vẹn" | Chưa chứng minh, và không phải do thiết kế | Ứng dụng không hề đụng vào mã game hay bản ghi máy chủ. Lần áp dụng được khảo sát không sửa các bundle skin bị kiểm tra, nên khả năng cao bước kiểm tra vẫn qua. Nhưng nếu một bảng bị sửa trỏ một mục skin sang bundle đã chỉnh, MD5 cục bộ có thể khác và bước kiểm tra sẽ bắt. |
+| "Nếu bắt được thì cũng không sao" | Chưa chứng minh | Quan sát được: báo cáo được gửi và skin bị bỏ qua. Máy chủ xử lý báo cáo thế nào thì nghiên cứu chưa lần ra. |
+
+Khác biệt quan trọng:
+
+- **Tránh được trên thực tế** không đồng nghĩa với **vượt qua**. Anh bảo vệ vẫn làm việc; ứng dụng mod chỉ thay đổi đồ đạc, chứ không đổi thẻ ID mà anh ta soi.
+- Nghiên cứu chưa thiết lập được mối liên hệ giữa bước kiểm tra này và việc khóa tài khoản. Lệch mã băm là một *phát hiện*, chưa phải hình phạt đã được chứng minh.
+
+## Một chi tiết về checksum
+
+Ứng dụng mod *có* sửa checksum đôi khi — nhưng chỉ là MD5 nằm **bên trong** các tệp container tự định nghĩa mà nó ghi lại (ví dụ phần đầu 140 byte của `heroSkin.bytes`). Giống như sửa lỗi chính tả nội bộ của tệp để game không từ chối nó là "hỏng".
+
+Đó là chuyện hoàn toàn khác với dấu vân tay của anh bảo vệ, vốn nằm ngoài tệp và được đối chiếu với danh sách trên máy chủ.
+
+## Những gì còn chưa rõ
+
+- Máy chủ có xử lý báo cáo `SendCheckMsg` không, và xử lý thế nào.
+- Hệ thống kiểm tra/sửa chữa tài nguyên riêng của game (`CBattleResourceCheckSystem`, `CheckLocalResource`, `DoLocalFix`) có phát hiện tài nguyên bị sửa và tải lại không.
+- Liệu có bundle đã sửa nào lại nằm trong đường dẫn skin bị kiểm tra với các skin khác không.
+
+## Kết luận
+
+Một ứng dụng mod có thể sửa dữ liệu game mà không kích hoạt bước kiểm tra MD5 skin, nhưng không phải vì nó đã đánh bại được gì: các tệp nó sửa phần lớn nằm ngoài tập tệp mà bước kiểm tra đối chiếu. Lớp bảo vệ vẫn còn nguyên, và hậu quả phía máy chủ của một báo cáo vẫn là câu hỏi mở, chứ chưa phải "không có chuyện gì xảy ra".

@@ -1,0 +1,177 @@
+---
+title: "Skin Integrity Checks vs. Mod Apps"
+section: "Security"
+order: 3
+summary: "A mod app rewrites files inside the game's data folder. Does the game's skin MD5 check notice? What we verified on a real phone — and what is still unknown."
+status: "draft"
+sources:
+  - "Z DARK SKIN_1.99.0/docs/integrity.md"
+  - "Z DARK SKIN_1.99.0/docs/apply.md"
+  - "docs/hero-skin-loading-research.md"
+  - "docs/architecture/24-security-and-app-integrity.md"
+---
+
+# Skin Integrity Checks vs. Mod Apps
+
+In [App Integrity](01-app-integrity-and-signing) we saw how AoV protects its **APK**. In [Runtime Anti-Cheat](02-runtime-anti-cheat-and-ram) we saw how it guards **RAM** and checks battle state.
+
+But there is a third, quieter surface in between: the **resource files** the game reads from `Android/data/com.garena.game.kgvn/files/Resources/`. They sit on normal phone storage, and any app with the right permission can write to them.
+
+That is exactly what skin mod apps do. So a fair question is:
+
+> *If an app edits the game's files, why doesn't the integrity check fire?*
+
+The honest short answer: **it edits files, but not the ones that check fingerprints. And it never disables the check.**
+
+## The guard: `CheckSkinMD5`
+
+Before a skin is loaded, `<LoadActorAssets>d__79.MoveNext` calls `GameLoader.CheckSkinMD5` for each skin entry. Think of a **club bouncer with a guest list**:
+
+| Bouncer step | Code |
+| :--- | :--- |
+| Read your ID card | Local AssetBundle MD5 from `CResourceManager.GetBelongedABFileMD5` |
+| Check your name on the list | Compare against the server's anti-cheat records (per skin, per LOD, with a `needCheck` flag) |
+| ID looks wrong | Log `Check Skin MD5 ERROR!`, set `success = false`, call `SendCheckMsg`, return `false` |
+| Consequence | `Check Skin MD5 Failed, skip load` — the skin simply is not loaded |
+
+Two details matter:
+
+- The check compares **per-skin AssetBundle files**, not every file in `Resources`.
+- A **version** mismatch only logs and still returns `true`. A **hash** mismatch is the branch that reports.
+
+The server record does not trust the phone: the expected fingerprints live on the server side, so editing a file locally cannot make the list agree.
+
+## What a mod app actually changes
+
+We connected to a real phone (SM-A750GN, Magisk root, read-only `adb` access) and compared the game's current `Resources/1.64.1` with the backup the mod app had created (`Resources_ZMODSKIN_<timestamp>`).
+
+Result: **19 files changed and 3 XML folders added**, for one applied skin:
+
+| Category | Files |
+| :--- | :--- |
+| Data tables | `heroSkin.bytes`, `HeroSkinShop.bytes`, `skillmark.bytes`, `liteBulletCfg.bytes`, `ResSkinMotionBaseCfg.bytes`, `ResBillboardSkinCfg.bytes`, `ResCharacterComponent.bytes` |
+| Sound banks | `BattleBank.bytes`, `LobbyBank.bytes`, `HeroSound.bytes`, `LobbySound.bytes` |
+| Bundles / pkg | `Actor_111_Actions.pkg.bytes`, `Actor_111_Infos.pkg.bytes`, `111_AssetRef.bytes`, `CommonActions.pkg.bytes`, `Thanos/HeroSkin_2.bytes`, three `uisystem` bundles |
+| XML resources | new `PassiveResource/`, `Ultrafire/`, `commonresource/` folders |
+
+And what was **not** touched: the per-skin model bundles under `assetbundle/show/skin/...` and `assetbundle/battle/skin/...` — the files the bouncer actually checks.
+
+## What each category is used for
+
+The four groups are not interchangeable: some are configuration, one is audio, one is packaged art, one is text.
+
+### 1. Data tables (`Databin/Client/*.bytes`)
+
+These are the game's configuration "spreadsheets". The client loads them into memory and looks objects up by id: which skin uses which prefab, what the shop shows, which projectile a skill fires, how a skin's motion behaves.
+
+| File | What the game uses it for |
+| :--- | :--- |
+| `heroSkin.bytes` | Skin registry: skin id → skin resources / prefab names |
+| `HeroSkinShop.bytes` | Skin-shop catalogue (what appears in the shop) |
+| `skillmark.bytes` | Skill targeting / indicator marks |
+| `liteBulletCfg.bytes` | Projectile ("bullet") definitions |
+| `ResSkinMotionBaseCfg.bytes` | Per-skin motion settings |
+| `ResBillboardSkinCfg.bytes` | Billboard / banner entries |
+| `ResCharacterComponent.bytes` | Character component registry (also where the mod app writes its `ZMODSKIN` marker) |
+
+Each file is a container, not a flat list. A simplified before/after view of the one the app patches most:
+
+```diff
+ heroSkin.bytes  (simplified; numbers invented)
+
+ header   140 B
+- count=3   totalSize=1240   md5=4F1C..
++ count=3   totalSize=1246   md5=9B7E..
+- 0x008C  78 00 00 00   record length = 120
++ 0x008C  7E 00 00 00   record length = 126      (+6)
+ 0x0090  6D 2B 00 00   record id = 11101
+- 0x0094  ....         old skin payload
++ 0x0094  ....         new skin payload
+- 0x0108  60 00 00 00   next record length = 96
++ 0x010E  60 00 00 00   next record length = 96   (moved +6)
+```
+
+The mod app parses this, replaces the record for the chosen skin, rebuilds the file, and repairs the header's length field and MD5 (`z.md3.*`). One wrong offset and the game rejects the file.
+
+### 2. Sound banks (`Databin/Client/Sound/*.bytes`)
+
+Audio containers. The game asks for a sound by id and the bank returns the matching clip.
+
+- `BattleBank.bytes` / `LobbyBank.bytes` – the big shared banks for battle and lobby audio.
+- `HeroSound.bytes` / `LobbySound.bytes` – hero voice / lobby voice data.
+
+The mod app **merges** the skin's voice clips into the existing bank instead of replacing it, because the same bank holds every hero's sounds.
+
+```diff
+ BattleBank.bytes  (simplified; numbers invented, file stays at the same path)
+
+ header
+- clipCount = 812   totalSize = 135900
++ clipCount = 815   totalSize = 136651
+ 105 Toro     [12 clips]   unchanged
+- 111 Violet   [ 8 clips]
++ 111 Violet   [11 clips]   +3 voice lines from the mod
+ 112 ...       [.. clips]   unchanged
+```
+
+### 3. Bundles and pkg files (`*.pkg.bytes`, `*_AssetRef.bytes`, `assetbundle/*`)
+
+Unity **AssetBundles** – the actual art packages (models, textures, animations, UI atlases). `pkg.bytes` files group one or more bundles, and `AssetRef` files map ids to asset references.
+
+- `Actor_111_Actions.pkg.bytes` – animation/action assets for hero 111.
+- `Actor_111_Infos.pkg.bytes` – actor info assets.
+- `111_AssetRef.bytes` – asset reference table.
+- `CommonActions.pkg.bytes` – shared action assets.
+- `uisystem/...` bundles – UI atlas / battle UI.
+
+```diff
+ Actor_111_Infos.pkg.bytes  (simplified; numbers invented)
+
+ header
+- entry[0]  name="111_actorinfo"  offset=0x0020  length=0x0300  -> UnityFS (original)
++ entry[0]  name="111_actorinfo"  offset=0x0020  length=0x03D2  -> UnityFS (modded)
+ entry[1]  name="..."             offset=...     length=...     -> UnityFS
+ payloads (the bundle data; later offsets shift when an entry grows)
+```
+
+### 4. XML resources (`Prefab_Hero/{commonresource,PassiveResource,Ultrafire}/*.xml`)
+
+Unlike the others, these are plain text. They define skill-effect actions: tracks, events and the resource paths they reference. The mod app rewrites tracks so a skill points at the modded prefab, then repacks the folders as `CommonActions.pkg.bytes`.
+
+```diff
+ Back.xml  (abbreviated; the real file is one long line with many tracks)
+
+- <Action><Track trackName="GetHolidayResourcePathTick0" eventType="GetHolidayResourcePathTick" ...><Event eventName="GetHolidayResourcePathTick" ...><String name="holidayResourcePathPrefix" value="" ... /></Event></Action>
++ <Action><Track trackName="GetHolidayResourcePathTick0" eventType="GetHolidayResourcePathTick" ...><Event eventName="GetHolidayResourcePathTick" ...><String name="holidayResourcePathPrefix" value="prefab_skill_effects/hero_skill_effects/111_sunshangxiang/11113/jiasu_tongyong_01" ... /></Event><SkinOrAvatarList id="11100" /></Track></Action>
+```
+
+*(Values illustrative; the exact injected tracks differ per skin.)*
+
+## So, did the check trigger?
+
+| Claim | Verdict | Why |
+| :--- | :--- | :--- |
+| "The app modifies the game files" | Correct | The device diff above |
+| "It doesn't trigger the integrity check" | Not proven, and not by design | The app never touches the game's code or server records. The inspected apply did not change the checked skin bundles, so the check would most likely pass. If a patched table remaps a skin entry to a modified bundle, the local MD5 could differ and the check would fire. |
+| "If it fired, nothing would happen" | Unproven | Observed: a report is sent and the skin is skipped. What the server does with the report is not recovered in our research. |
+
+The important distinction:
+
+- **Avoided in practice** ≠ **bypassed**. The bouncer still works; the mod app just changed the furniture, not the IDs he inspects.
+- No link between this check and an account ban has been established in the research. A mismatch is a *finding*, not a proven punishment.
+
+## One checksum nuance
+
+The mod app *does* repair checksums sometimes — but only the MD5 stored **inside** the custom container files it rewrites (the 140-byte header of `heroSkin.bytes`, for example). That is like fixing a file's internal "spelling check" so the game does not reject it as corrupt.
+
+It is a completely different thing from the bouncer's fingerprint, which lives outside the file and is compared against the server's list.
+
+## What is still unknown
+
+- Whether the server acts on a `SendCheckMsg` report, and how.
+- Whether the game's separate resource check/repair system (`CBattleResourceCheckSystem`, `CheckLocalResource`, `DoLocalFix`) notices edited resources and re-downloads them.
+- Whether any modified bundle is ever part of a checked skin path for other skins.
+
+## Takeaway
+
+A mod app can edit game data without tripping the skin MD5 check, but not because it defeated anything: the files it edits mostly fall outside the set that check fingerprints. The guard remains in place, and the server-side consequence of a report is an open question rather than a settled "nothing happens".
