@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import type { NavGroup } from '../lib/nav';
-import { getLocalePrefix, getSwitchLangHref, SECTION_LABELS, UI, type Lang } from '../lib/i18n';
+import { getLocalePrefix, getSwitchLangHref, SECTION_LABELS, SIDEBAR_TITLES, UI, type Lang } from '../lib/i18n';
 
 interface HeadingItem {
   depth: number;
@@ -25,6 +25,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const prefix = getLocalePrefix(lang);
 const t = UI[lang];
 const sectionLabels = SECTION_LABELS[lang];
+const sidebarTitles = SIDEBAR_TITLES[lang];
 const switchHref = getSwitchLangHref(Astro.url.pathname, lang);
 ---
 
@@ -84,16 +85,13 @@ const switchHref = getSwitchLangHref(Astro.url.pathname, lang);
           </svg>
         </button>
         <a
-          class="theme-toggle lang-toggle"
+          class="lang-pill"
           href={switchHref}
           aria-label={lang === 'en' ? 'Chuyển sang Tiếng Việt (VI)' : 'Switch to English (EN)'}
           title={lang === 'en' ? 'Chuyển sang Tiếng Việt (VI)' : 'Switch to English (EN)'}
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="8" cy="8" r="6" />
-            <ellipse cx="8" cy="8" rx="2.7" ry="6" />
-            <line x1="2.2" y1="8" x2="13.8" y2="8" />
-          </svg>
+          <span class:list={['lang-opt', { 'is-active': lang === 'en' }]}>EN</span>
+          <span class:list={['lang-opt', { 'is-active': lang === 'vi' }]}>VI</span>
         </a>
         <button
           type="button"
@@ -136,7 +134,7 @@ const switchHref = getSwitchLangHref(Astro.url.pathname, lang);
     {isArticle ? (
       <div class:list={['doc-shell', { 'is-wide': wide }]} data-doc-shell>
         <div class="sidebar-backdrop" data-sidebar-backdrop aria-hidden="true"></div>
-        <aside class="sidebar" transition:name="sidebar" transition:animate="none" transition:persist aria-label={t.chaptersBtn}>
+        <aside class="sidebar" transition:name={`sidebar-${lang}`} transition:animate="none" transition:persist={`sidebar-${lang}`} aria-label={t.chaptersBtn}>
           {groups.map((group, idx) => (
             <details open class="sidebar-group">
               <summary class="sidebar-summary">
@@ -150,9 +148,10 @@ const switchHref = getSwitchLangHref(Astro.url.pathname, lang);
                   <li>
                     <a
                       href={`${base}${prefix}/aov/${item.id}`}
+                      title={item.data.title}
                       class:list={['sidebar-link', { 'is-active': item.id === currentId }]}
                     >
-                      {item.data.title}
+                      {sidebarTitles[item.id] || item.data.title}
                     </a>
                   </li>
                 ))}
@@ -193,6 +192,12 @@ const switchHref = getSwitchLangHref(Astro.url.pathname, lang);
         <slot />
       </main>
     )}
+
+    <div class="lightbox" data-lightbox aria-hidden="true" aria-modal="true" role="dialog">
+      <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close">×</button>
+      <img class="lightbox-img" data-lightbox-img alt="" />
+      <div class="lightbox-cap" data-lightbox-cap></div>
+    </div>
 
     <script>
       import { initJargonTooltips } from '../lib/jargon';
@@ -243,6 +248,36 @@ const switchHref = getSwitchLangHref(Astro.url.pathname, lang);
         observerCleanup?.();
         scrollCleanup = null;
         observerCleanup = null;
+
+        const lb = document.querySelector('[data-lightbox]') as HTMLElement | null;
+        const lbImg = document.querySelector('[data-lightbox-img]') as HTMLImageElement | null;
+        const lbCap = document.querySelector('[data-lightbox-cap]') as HTMLElement | null;
+        const lbClose = document.querySelector('[data-lightbox-close]');
+        const closeLightbox = () => {
+          if (!lb) return;
+          lb.classList.remove('is-open');
+          lb.setAttribute('aria-hidden', 'true');
+        };
+        if (lb && !lb.hasAttribute('data-bound')) {
+          lb.setAttribute('data-bound', '1');
+          lb.addEventListener('click', (e) => {
+            if (e.target === lb || e.target === lbClose) closeLightbox();
+          });
+        }
+        document.querySelectorAll('.prose img').forEach((imgEl) => {
+          if (imgEl.hasAttribute('data-zoom-bound')) return;
+          imgEl.setAttribute('data-zoom-bound', '1');
+          imgEl.addEventListener('click', () => {
+            if (!lb || !lbImg || !lbCap) return;
+            const img = imgEl as HTMLImageElement;
+            lbImg.src = img.currentSrc || img.src;
+            lbImg.alt = img.alt || '';
+            const figCap = img.closest('figure')?.querySelector('figcaption')?.textContent;
+            lbCap.textContent = figCap || img.alt || '';
+            lb.setAttribute('aria-hidden', 'false');
+            requestAnimationFrame(() => lb.classList.add('is-open'));
+          });
+        });
 
         const btn = document.querySelector('[data-theme-toggle]') as HTMLElement | null;
         const syncLabel = () => {
@@ -475,6 +510,7 @@ const switchHref = getSwitchLangHref(Astro.url.pathname, lang);
             } else if (e.key === 'Escape') {
               closeSearch();
               closeMobileDrawer();
+              closeLightbox();
             }
           });
         }

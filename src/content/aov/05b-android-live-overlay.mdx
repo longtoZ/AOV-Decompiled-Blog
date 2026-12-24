@@ -1,0 +1,83 @@
+---
+title: "From Tethered Viewer to On-Device Android Overlay"
+section: "Live Viewer"
+order: 6
+summary: "How we moved pos_stream off the Windows laptop into a zero-Gradle rooted Android overlay app with live 3D bounding boxes, cooldown strips, and in-game minimap projection."
+status: "draft"
+sources:
+  - "memwatch/CAMERA_TRACE.md"
+  - "memwatch/jni/pos_stream.c"
+  - "memwatch/android_overlay/build.ps1"
+---
+
+import AndroidOverlayPipeline from '../../components/AndroidOverlayPipeline.astro';
+
+# From Tethered Viewer to On-Device Android Overlay
+
+Streaming `/proc/<pid>/mem` over ADB to a Windows Python script proved the telemetry pipeline, but it still chained the phone to a laptop. The next step was moving the entire viewer **onto the rooted Android device itself** as a floating overlay (`com.aov.memwatch`) — no PC, no Gradle, and still zero game hooks.
+
+<div class="stat-strip">
+  <div class="stat-cell"><span class="stat-num">5.4 MB</span><span class="stat-lbl">Self-contained APK (arm64 + x86_64)</span></div>
+  <div class="stat-cell"><span class="stat-num">30 Hz</span><span class="stat-lbl">On-device JSONL pipe via su -c</span></div>
+  <div class="stat-cell"><span class="stat-num">125</span><span class="stat-lbl">Heroes &amp; 373 skill icons bundled</span></div>
+  <div class="stat-cell"><span class="stat-num">0</span><span class="stat-lbl">Gradle daemon or Android Studio</span></div>
+</div>
+
+## Cutting the Cord (`ADB + Python` → `su -c` Pipe)
+
+Instead of forwarding `pos_stream` output over USB to `live_view.py`, the Android app bundles the compiled native binary directly inside `jniLibs/` as `libpos_stream.so` (for both `arm64-v8a` phones and `x86_64` emulators). Android's package installer extracts it to `/data/app/.../lib/<abi>/libpos_stream.so` with executable permissions.
+
+A foreground service (`OverlayService`) spawns the binary via `su -c`, reads its `stdout` JSONL stream line-by-line on a background thread (`PosStreamRunner`), and updates a thread-safe `MatchState` snapshot — completely eliminating ADB latency and desktop dependencies.
+
+<AndroidOverlayPipeline />
+
+### Zero-Gradle CLI Build Pipeline
+
+Rather than pulling in Android Studio and gigabytes of Gradle caches, the entire APK is compiled by a single PowerShell script (`build.ps1`) using the Android SDK & NDK command-line tools directly:
+
+```text
+aapt2 compile & link  ──▶  javac (JDK 21, target 17)  ──▶  d8 (DEX)  ──▶  zip + zipalign  ──▶  apksigner
+```
+
+## Two Overlay Modes
+
+From the launcher (`MainActivity`), the user picks the target package (`com.garena.game.kgvn` or `com.ngame.allstar.eu`), **Enemy Team** (`Red`, `Blue`, or `All`), and one of two overlay modes (persisted automatically in `SharedPreferences`):
+
+1. **Minimap Window:** A draggable, resizable floating navmesh window with hero avatars, circular HP/shield arcs, tower fill indicators, and Buff/Dragon/Slayer health bars.
+2. **3D Screen Overlay (Box + In-Game Map):** A full-screen, transparent, click-through `TYPE_APPLICATION_OVERLAY` window (`FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE | FLAG_LAYOUT_NO_LIMITS`) that draws directly over the live game screen.
+
+<figure style="margin: 1.25rem 0; text-align: center;">
+  <img src="/images/live-map-app/image-01.jpg" alt="AOV Live Map launcher screen" style="max-width: 340px; width: 100%; height: auto; border-radius: 10px; margin: 0 auto;" loading="lazy" />
+  <figcaption>AOV Live Map launcher UI: root &amp; overlay permission checks, package selector, overlay mode, enemy team filter, and one-tap minimap calibration.</figcaption>
+</figure>
+
+### What the 3D Screen Overlay Draws
+
+- **Distance-Scaled Enemy Boxes:** Projects each hero's feet `(x, y, z)` and head `(x, y + 2.2m, z)` through the live `VP` matrix, rendering a bounding box with HP, white shield, and Mana (`ep`) bars above it.
+- **5-Slot Live Cooldown Strip:** Displays `S1`, `S2`, `S3`, `Heal`, and `Spell` circles right below each enemy's box using bundled `48×48` skill icons (`373` PNGs across `124` matched heroes, falling back to `1, 2, 3, +, F` when an icon is missing), complete with locked dimming and live countdown arcs.
+- **In-Game Minimap Augmentation:** Draws enemy hero avatars with circular HP/shield rings plus compact Buff/Dragon/Slayer HP bars directly on top of AOV's built-in top-left minimap. Aspect ratios across phones, tablets, and emulators are handled automatically via Unity's `CanvasScaler` math (`224 × min(w/1280, h/720)`) + `DisplayCutout` safe-inset detection, with an optional one-tap draggable/resizable green calibration box.
+
+<figure style="margin: 1.25rem 0; text-align: center;">
+  <img src="/images/live-map-app/image-02.jpg" alt="Live match 3D bounding boxes, cooldown strips, and in-game minimap avatars" style="max-width: 100%; height: auto; border-radius: 10px; margin: 0 auto;" loading="lazy" />
+  <figcaption>3D Screen Overlay in action: enemy bounding boxes with HP/Mana bars, 5-slot skill cooldown strips, and enemy avatars with circular HP rings on the in-game minimap.</figcaption>
+</figure>
+
+<figure style="margin: 1.25rem 0; text-align: center;">
+  <img src="/images/live-map-app/image-03.jpg" alt="Live match 3D overlay with skill icons and objective HP bars" style="max-width: 100%; height: auto; border-radius: 10px; margin: 0 auto;" loading="lazy" />
+  <figcaption>In-game minimap augmentation showing Blue/Red Buff, Dragon, and Dark Slayer HP bars alongside live 3D cooldown timers.</figcaption>
+</figure>
+
+## Extracting the 3D Unity Camera
+
+Drawing 3D boxes required the live `Projection * WorldToCamera` (`VP`) matrix from Unity's `MainCamera`. We traced two complementary paths in `pos_stream.c`:
+
+1. **`libil2cpp.so` Chain:** Walking `CameraSystem.MainCamera` (`methodInfo` → `klass` → `rgctx` → `static_fields` → `MainCamera` → `m_CachedPtr` at `+0x8`) directly to the native `Unity::Camera`.
+2. **Version-Independent `libunity.so` Fallback:** Signature-scanning `libunity.so`'s `.text` for `FindMainCamera` (`tag == 5`), resolving `g_TagManager`, walking its hash table (`cap = (mask >> 3) + 1`, 24-byte buckets), and collecting perspective `Camera*` candidates (`proj[11] == -1, proj[15] == 0`) — cycling automatically if a candidate's view translation stays static.
+
+Once the native `Camera*` is locked, reading `m_WorldToCameraMatrix` (`+0x80`) and `m_ProjectionMatrix` (`+0xc0`) takes a single contiguous `128-byte` `pread` per tick.
+
+## Keeping It Fast & Responsive on Mobile
+
+- **Pre-Clipped Circular Bitmaps:** Hero avatars and skill icons are clipped into circles once on load via `PorterDuff.Mode.SRC_IN`, removing ~25 per-frame `canvas.clipPath()` GPU passes.
+- **Snapshot Caching & Vsync Coalescing:** `MatchState` reuses its immutable `Snapshot` until mutated, and `requestRedraw()` coalesces multiple JSON lines from the same tick onto a single `postOnAnimation()` vsync frame.
+- **Notification Controls:** A persistent foreground notification lets the player **Switch Side** (`Red ↔ Blue`, automatically flipping 180° when the camera matrix is mirrored), **Stop Overlay**, or **Exit** (killing both `libpos_stream.so` and the app process cleanly) without leaving the match.

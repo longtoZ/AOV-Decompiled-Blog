@@ -1,0 +1,83 @@
+---
+title: "Từ trình xem trên PC đến Android Overlay chạy trực tiếp"
+section: "Live Viewer"
+order: 6
+summary: "Cách chúng tôi đưa pos_stream rời khỏi laptop Windows thành một ứng dụng Android overlay không cần Gradle, có khung 3D trực tiếp, hồi chiêu kỹ năng và bản đồ nhỏ trong game."
+status: "draft"
+sources:
+  - "memwatch/CAMERA_TRACE.md"
+  - "memwatch/jni/pos_stream.c"
+  - "memwatch/android_overlay/build.ps1"
+---
+
+import AndroidOverlayPipeline from '../../components/AndroidOverlayPipeline.astro';
+
+# Từ trình xem trên PC đến Android Overlay chạy trực tiếp
+
+Việc truyền `/proc/<pid>/mem` qua ADB sang script Python trên Windows đã chứng minh luồng dữ liệu hoạt động ổn định, nhưng vẫn buộc điện thoại phải cắm dây với máy tính. Bước tiến hóa tiếp theo là đưa toàn bộ trình xem **lên chính thiết bị Android đã root** dưới dạng cửa sổ nổi (`com.aov.memwatch`) — không cần PC, không cần Gradle và vẫn hoàn toàn không hook vào game.
+
+<div class="stat-strip">
+  <div class="stat-cell"><span class="stat-num">5.4 MB</span><span class="stat-lbl">APK độc lập (arm64 + x86_64)</span></div>
+  <div class="stat-cell"><span class="stat-num">30 Hz</span><span class="stat-lbl">Đọc JSONL trực tiếp qua su -c</span></div>
+  <div class="stat-cell"><span class="stat-num">125</span><span class="stat-lbl">Tướng &amp; 373 icon chiêu thức</span></div>
+  <div class="stat-cell"><span class="stat-num">0</span><span class="stat-lbl">Gradle daemon hay Android Studio</span></div>
+</div>
+
+## Cắt dây cáp (`ADB + Python` → đường ống `su -c`)
+
+Thay vì đẩy đầu ra của `pos_stream` qua USB cho `live_view.py`, ứng dụng Android đóng gói thẳng file thực thi native vào `jniLibs/` dưới tên `libpos_stream.so` (cho cả điện thoại `arm64-v8a` lẫn giả lập `x86_64`). Trình cài đặt của Android tự động giải nén nó ra `/data/app/.../lib/<abi>/libpos_stream.so` kèm quyền thực thi.
+
+Một foreground service (`OverlayService`) khởi chạy binary bằng `su -c`, đọc từng dòng JSONL từ `stdout` trên luồng nền (`PosStreamRunner`) và cập nhật `MatchState` an toàn đa luồng — loại bỏ hoàn toàn độ trễ ADB và sự phụ thuộc vào máy tính.
+
+<AndroidOverlayPipeline />
+
+### Quy trình build CLI không cần Gradle
+
+Thay vì cài Android Studio và hàng gigabyte bộ nhớ đệm Gradle, toàn bộ APK được biên dịch bằng một script PowerShell duy nhất (`build.ps1`) gọi trực tiếp các công cụ dòng lệnh của Android SDK & NDK:
+
+```text
+aapt2 compile & link  ──▶  javac (JDK 21, target 17)  ──▶  d8 (DEX)  ──▶  zip + zipalign  ──▶  apksigner
+```
+
+## Hai chế độ Overlay
+
+Từ màn hình chính (`MainActivity`), người dùng chọn gói game (`com.garena.game.kgvn` hoặc `com.ngame.allstar.eu`), **Đội Địch** (`Red`, `Blue` hoặc `All`) và một trong hai chế độ hiển thị (được tự động lưu trong `SharedPreferences`):
+
+1. **Minimap Window:** Cửa sổ navmesh nổi có thể kéo thả, phóng to thu nhỏ với avatar tướng, vòng tròn HP/giáp, mức máu trụ và thanh máu Bùa Xanh/Đỏ, Rồng, Tà Thần.
+2. **3D Screen Overlay (Box + In-Game Map):** Lớp phủ toàn màn hình trong suốt, xuyên thao tác chạm (`FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE | FLAG_LAYOUT_NO_LIMITS`) vẽ trực tiếp lên màn hình trận đấu.
+
+<figure style="margin: 1.25rem 0; text-align: center;">
+  <img src="/images/live-map-app/image-01.jpg" alt="Màn hình chính của ứng dụng AOV Live Map" style="max-width: 340px; width: 100%; height: auto; border-radius: 10px; margin: 0 auto;" loading="lazy" />
+  <figcaption>Giao diện chính của AOV Live Map: kiểm tra quyền root &amp; hiển thị trên ứng dụng khác, chọn gói game, chế độ overlay, đội địch và căn chỉnh minimap.</figcaption>
+</figure>
+
+### Những gì 3D Screen Overlay hiển thị
+
+- **Khung 3D co giãn theo khoảng cách:** Chiếu tọa độ chân `(x, y, z)` và đầu `(x, y + 2.2m, z)` của từng tướng qua ma trận `VP` trực tiếp, vẽ khung chữ nhật kèm thanh máu, giáp trắng và thanh Năng lượng/Mana (`ep`) phía trên.
+- **Dải 5 ô hồi chiêu trực tiếp:** Hiển thị `Chiêu 1`, `Chiêu 2`, `Chiêu 3`, `Hồi máu` và `Phép bổ trợ` ngay dưới khung mỗi tướng địch bằng bộ icon `48×48` tích hợp sẵn (`373` ảnh PNG cho `124` tướng khớp ID, tự động fallback về `1, 2, 3, +, F` nếu thiếu), kèm làm mờ khi chưa nâng chiêu và vòng đếm ngược giây hồi chiêu.
+- **Bổ trợ trên minimap gốc của game:** Vẽ avatar tướng địch kèm vòng tròn HP/giáp và thanh máu Bùa/Rồng/Tà Thần ngay trên minimap góc trên bên trái của Liên Quân. Tỷ lệ màn hình khác nhau (điện thoại tai thỏ, máy tính bảng, giả lập) được tính tự động theo công thức `CanvasScaler` của Unity (`224 × min(w/1280, h/720)`) + `DisplayCutout`, kèm hộp căn chỉnh thủ công 1 chạm nếu cần.
+
+<figure style="margin: 1.25rem 0; text-align: center;">
+  <img src="/images/live-map-app/image-02.jpg" alt="Khung 3D, dải hồi chiêu và avatar trên minimap trong trận đấu thực tế" style="max-width: 100%; height: auto; border-radius: 10px; margin: 0 auto;" loading="lazy" />
+  <figcaption>Chế độ 3D Screen Overlay thực tế: khung bao tướng địch kèm thanh máu/Mana, dải 5 ô hồi chiêu và avatar kèm vòng tròn HP trên minimap gốc.</figcaption>
+</figure>
+
+<figure style="margin: 1.25rem 0; text-align: center;">
+  <img src="/images/live-map-app/image-03.jpg" alt="Lớp phủ 3D trực tiếp với icon chiêu thức và thanh máu Bùa/Rồng/Tà Thần" style="max-width: 100%; height: auto; border-radius: 10px; margin: 0 auto;" loading="lazy" />
+  <figcaption>Minimap gốc được bổ sung thanh máu Bùa Xanh/Đỏ, Rồng, Tà Thần cùng bộ đếm hồi chiêu trực tiếp trên màn hình.</figcaption>
+</figure>
+
+## Trích xuất Camera 3D của Unity
+
+Để vẽ khung 3D đúng phối cảnh, `pos_stream.c` lấy trực tiếp ma trận `Projection * WorldToCamera` (`VP`) từ `MainCamera` của Unity qua hai hướng bổ trợ nhau:
+
+1. **Chuỗi con trỏ `libil2cpp.so`:** Lần theo `CameraSystem.MainCamera` (`methodInfo` → `klass` → `rgctx` → `static_fields` → `MainCamera` → `m_CachedPtr` ở `+0x8`) tới đối tượng `Unity::Camera` gốc.
+2. **Dự phòng độc lập phiên bản từ `libunity.so`:** Quét chữ ký trong `.text` của `libunity.so` để tìm `FindMainCamera` (`tag == 5`), suy ra `g_TagManager`, duyệt bảng băm (`cap = (mask >> 3) + 1`, bucket 24 byte) và thu thập các `Camera*` phối cảnh (`proj[11] == -1, proj[15] == 0`) — tự động xoay vòng ứng viên nếu ma trận tịnh tiến đứng yên.
+
+Khi đã khóa đúng `Camera*`, mỗi tick chỉ cần **1 lệnh `pread` liên tiếp `128 byte`** để đọc cả `m_WorldToCameraMatrix` (`+0x80`) lẫn `m_ProjectionMatrix` (`+0xc0`).
+
+## Tối ưu hiệu năng & trải nghiệm trên di động
+
+- **Cắt tròn Bitmap sẵn khi tải:** Avatar tướng và icon chiêu thức được cắt tròn một lần bằng `PorterDuff.Mode.SRC_IN` khi nạp vào cache, loại bỏ ~25 lần gọi `canvas.clipPath()` mỗi khung hình.
+- **Cache Snapshot & gộp vẽ theo Vsync:** `MatchState` dùng lại `Snapshot` cho đến khi có dữ liệu mới, và `requestRedraw()` gộp nhiều dòng JSON cùng một tick vào duy nhất một lần vẽ `postOnAnimation()`.
+- **Điều khiển ngay trên thanh thông báo:** Thông báo thường trực cho phép bấm **Switch Side** (`Red ↔ Blue`, tự xoay minimap 180° khi camera bị đảo chiều), **Stop Overlay**, hoặc **Exit** (dừng sạch cả `libpos_stream.so` lẫn tiến trình ứng dụng) mà không cần thoát trận đấu.

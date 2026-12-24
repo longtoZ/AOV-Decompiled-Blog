@@ -1,8 +1,8 @@
 ---
-title: "Hành trình 6 tuần: Từ file APK trống đến Minimap trực tiếp"
+title: "Hành trình dự án: Từ file APK trống đến Android 3D Overlay"
 section: "Journey & Lab"
 order: 1
-summary: "Toàn bộ câu chuyện về sáu tuần đầy ngõ cụt, lệnh cấm, những cú rẽ hướng và bước đột phá từ ngày 29 tháng 10 đến 19 tháng 12 năm 2026."
+summary: "Câu chuyện vẫn đang tiếp diễn về những ngõ cụt, lệnh cấm, cú rẽ hướng và bước đột phá—từ giải nén APK đến ứng dụng Android 3D overlay độc lập."
 status: "draft"
 sources:
   - "JOURNEY-SUMMARY.md"
@@ -11,13 +11,13 @@ sources:
 
 import JourneyTimelineDiagram from '../../components/JourneyTimelineDiagram.astro';
 
-# Hành trình 6 tuần: Từ file APK trống đến Minimap trực tiếp
+# Hành trình dự án: Từ file APK trống đến Android 3D Overlay
 
 Mọi bài blog kỹ thuật đều khiến một dự án trông thật gọn gàng khi nhìn lại. Bạn đọc Chương 1, rồi Chương 2, và có cảm giác như tác giả đi thẳng qua một hành lang sáng đèn từ đầu đến cuối.
 
-Dịch ngược thực tế không bao giờ trông như vậy. Nó giống như sáu tuần của những phỏng đoán lúc nửa đêm, những công cụ hỏng hóc, những lệnh cấm bất ngờ và những cú chuyển hướng đột ngột khi một ngõ cụt buộc bạn phải đặt ra một câu hỏi hay hơn nhiều.
+Dịch ngược thực tế không bao giờ trông như vậy. Nó giống như những tuần lễ của phỏng đoán lúc nửa đêm, những công cụ hỏng hóc, những lệnh cấm bất ngờ và những cú chuyển hướng đột ngột khi một ngõ cụt buộc bạn phải đặt ra một câu hỏi hay hơn nhiều.
 
-Hành trình của chúng tôi bắt đầu với một mục tiêu tưởng chừng đơn giản: **biến các gói tin mạng của Arena of Valor thành vị trí chính xác, theo thời gian thực của cả mười tướng trên một máy tính Windows**. Giữa lần thăm dò `frida-server` đầu tiên vào **29 tháng 10** và ngày hoàn thiện blog bản đồ 3D tương tác vào **19 tháng 12 năm 2026**, việc theo đuổi mục tiêu duy nhất đó đã đưa chúng tôi đi qua sáu hồi rất khác nhau.
+Hành trình của chúng tôi bắt đầu vào **29 tháng 10, 2026** với một mục tiêu tưởng chừng đơn giản: **biến dữ liệu trận đấu Arena of Valor thành vị trí chính xác, theo thời gian thực của cả mười tướng**. Việc theo đuổi mục tiêu đó đã đưa chúng tôi đi từ những lần bị khóa tài khoản với Frida tới trình xem trên PC, dựng lại bản đồ 3D và cuối cùng là một ứng dụng **Android 3D overlay** chạy độc lập ngay trên điện thoại.
 
 <JourneyTimelineDiagram />
 
@@ -150,6 +150,10 @@ Khi bài toán quan sát bộ nhớ trực tiếp đã thông suốt, chúng tô
 
 ### Hoàn thiện Blog Tương tác Song ngữ (18–19/12)
 
-Trong hai ngày cuối cùng, chúng tôi gom sáu tuần nhật ký nghiên cứu, công cụ C, script Python giải mã và tài nguyên trích xuất thành **21 chương song ngữ (`EN` & `VI`)** — kết hợp diễn giải dễ hiểu với các bản demo tương tác (nhịp lockstep, navmesh 3D, Fog of War, giải mã XOR), cùng khu trưng bày **Thư viện Tài nguyên** và **Tiến hóa Bản đồ**.
+Tiếp đó, chúng tôi gom toàn bộ nhật ký nghiên cứu, công cụ C, script Python giải mã và tài nguyên trích xuất thành **các chương song ngữ (`EN` & `VI`)** — kết hợp diễn giải dễ hiểu với các bản demo tương tác (nhịp lockstep, navmesh 3D, Fog of War, giải mã XOR), cùng khu trưng bày **Thư viện Tài nguyên** và **Tiến hóa Bản đồ**.
 
-Sáu tuần sau khi bị cấm tài khoản ngay ngày đầu tiên, cuối cùng chúng tôi đã có một khung cửa sổ sạch sẽ, không chạm vào game, nhìn thấu từng nhịp đập của một trận đấu 5v5 — cùng một bản ghi tương tác trọn vẹn về cách mọi thứ vận hành.
+### Tháo dây cáp: Ứng dụng Android 3D Overlay độc lập (23–24/12)
+
+Cuối cùng, chúng tôi bỏ hẳn dây cáp USB bằng cách đóng gói `pos_stream` (`libpos_stream.so`) vào một ứng dụng Android overlay không cần Gradle (`com.aov.memwatch`), trích xuất trực tiếp ma trận `VP` từ `MainCamera` của Unity để chiếu khung bao 3D tướng địch, thanh HP/Mana, dải 5 ô hồi chiêu kỹ năng và thanh máu Bùa/Rồng/Tà Thần ngay trên màn hình trận đấu.
+
+Từ việc bị cấm tài khoản ngay ngày đầu tiên cho tới khi chạy được 3D overlay độc lập trên thiết bị, cuối cùng chúng tôi đã có một khung cửa sổ sạch sẽ, không chạm vào game, nhìn thấu từng nhịp đập của trận đấu 5v5 — cùng một bản ghi sống động vẫn đang tiếp tục được mở rộng.

@@ -1,8 +1,8 @@
 ---
-title: "The 6-Week Journey: From Blank APK to Live Minimap"
+title: "The Project Journey: From Blank APK to Live 3D Overlay"
 section: "Journey & Lab"
 order: 1
-summary: "The full story of six weeks of dead ends, bans, pivots, and breakthroughs between October 29 and December 19, 2026."
+summary: "The ongoing story of dead ends, bans, pivots, and breakthroughs—from unpacking the APK to a standalone rooted Android 3D overlay."
 status: "draft"
 sources:
   - "JOURNEY-SUMMARY.md"
@@ -11,13 +11,13 @@ sources:
 
 import JourneyTimelineDiagram from '../../components/JourneyTimelineDiagram.astro';
 
-# The 6-Week Journey: From Blank APK to Live Minimap
+# The Project Journey: From Blank APK to Live 3D Overlay
 
 Every technical blog makes a project look neat in hindsight. You read Chapter 1, then Chapter 2, and it feels as if the author walked straight down a well-lit hallway from start to finish.
 
-Real reverse engineering never looks like that. It looks like six weeks of late-night guesses, broken tools, unexpected bans, and sudden pivots where a dead end forces you to ask a much better question.
+Real reverse engineering never looks like that. It looks like weeks of late-night guesses, broken tools, unexpected bans, and sudden pivots where a dead end forces you to ask a much better question.
 
-Our journey began with one deceptively simple goal: **turn Arena of Valor network packets into exact, real-time positions of all ten heroes on a Windows PC**. Between the first `frida-server` probe on **October 29** and shipping the interactive 3D map blog on **December 19, 2026**, chasing that single goal took us through six very different acts.
+Our journey began on **October 29, 2026** with one deceptively simple goal: **turn Arena of Valor network packets into exact, real-time positions of all ten heroes**. Chasing that goal took us from early Frida bans to desktop streaming, 3D map reconstruction, and finally an untethered **Android 3D overlay** running right on the phone.
 
 <JourneyTimelineDiagram />
 
@@ -150,6 +150,10 @@ With live memory observation solved, we turned our AssetBundle decryption pipeli
 
 ### Shipping the Bilingual Interactive Blog (Dec 18–19)
 
-In the final two days, we turned six weeks of scattered markdown logs, C readers, Python decoders, and extracted assets into **21 bilingual chapters (`EN` & `VI`)**—pairing plain-language explanations with interactive demos (lockstep ticks, 3D navmesh, Fog of War, XOR unscrambling), the **Asset Gallery**, and the **Map Evolution** showcase.
+In the days that followed, we turned scattered markdown logs, C readers, Python decoders, and extracted assets into **bilingual chapters (`EN` & `VI`)**—pairing plain-language explanations with interactive demos (lockstep ticks, 3D navmesh, Fog of War, XOR unscrambling), the **Asset Gallery**, and the **Map Evolution** showcase.
 
-Six weeks after getting banned on day one, we finally had a clean, zero-touch window into every heartbeat of a 5v5 match—and a complete interactive record of how it works.
+### Going Untethered: Standalone Android 3D Overlay (Dec 23–24)
+
+Finally, we cut the USB cable altogether by bundling `pos_stream` (`libpos_stream.so`) inside a zero-Gradle rooted Android overlay app (`com.aov.memwatch`), extracting Unity's live `MainCamera` `VP` matrix to project 3D enemy bounding boxes, HP/Mana bars, 5-slot skill cooldown strips, and Buff/Dragon/Slayer health bars directly over the game screen.
+
+From getting banned on day one to running an untethered 3D overlay on-device, we finally have a clean, zero-touch window into every heartbeat of a 5v5 match—and a living record that continues to grow as we explore further.

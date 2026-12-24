@@ -10,8 +10,8 @@ const SECTION_ORDER = [
   'Security',
   'Live Viewer',
   'Journey & Lab',
-  'Reference',
   'Showcase',
+  'Reference',
 ];
 
 export function sortEntries<T extends AovEntry>(entries: T[]): T[] {
